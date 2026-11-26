@@ -674,8 +674,9 @@ $('#scene').addEventListener('pointerdown',tap);
 // 連點不要縮放：iOS（含 Threads 內建瀏覽器）會忽略 user-scalable=no，改在事件上擋
 $('#scene').addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 $('#scene').addEventListener('touchend',e=>e.preventDefault(),{passive:false});
-document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+$('#scene').addEventListener('dblclick',e=>e.preventDefault());
+// 已經被放大的話，載入時把畫面縮回原尺寸（之後仍可自己雙指縮放）
+(()=>{const m=document.querySelector('meta[name=viewport]');if(!m||!window.visualViewport||visualViewport.scale<=1.01)return;const c=m.content;m.content='width=device-width,initial-scale=1,maximum-scale=1';setTimeout(()=>m.content=c,400)})();
 setInterval(flush,1500);
 function flush(){if((!pendUp&&!pendDn)||!backend)return;const u=Math.min(pendUp,60),d=Math.min(pendDn,60);pendUp-=u;pendDn-=d;sentUp+=u;sentDn+=d;
  backend.add(u,d).then(()=>{if(!ME.counted){ME.counted=true;store.set('tb_cnt_'+SESS.key,'1')}}).catch(()=>{pendUp+=u;pendDn+=d;sentUp=Math.max(0,sentUp-u);sentDn=Math.max(0,sentDn-d)})}
