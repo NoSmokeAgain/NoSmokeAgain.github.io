@@ -22,7 +22,8 @@
 <style>
 :root{--gold:#e8c06a;--gold2:#fbe7b5;--gold3:#b8893a;--ink:#2a0a05;--lac:#7a0e0c;--serif:"Noto Serif TC","Songti TC","PMingLiU",serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#scene{touch-action:none}
 body{color:#f6e6d0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
  background:
   radial-gradient(60% 38% at 50% 34%,rgba(255,170,80,.20),transparent 70%),
@@ -670,6 +671,11 @@ function useFu(){const [sx,sy]=svgPt(200,540),pr=$('#plaqueTxt').getBoundingClie
  const f=document.createElement('div');f.className='fuFly';f.textContent='跌';f.style.left=sx+'px';f.style.top=sy+'px';f.style.setProperty('--tx',(tx-sx)+'px');f.style.setProperty('--ty',(ty-sy)+'px');f.style.setProperty('--r',((Math.random()-.5)*30)+'deg');document.body.appendChild(f);
  setTimeout(()=>{SFX.fu();buzz(12);floatTxt('放空 −1',tx-30,ty+20,'dn');give(0,1)},260);setTimeout(()=>f.remove(),1200)}
 $('#scene').addEventListener('pointerdown',tap);
+// 連點不要縮放：iOS（含 Threads 內建瀏覽器）會忽略 user-scalable=no，改在事件上擋
+$('#scene').addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+$('#scene').addEventListener('touchend',e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 setInterval(flush,1500);
 function flush(){if((!pendUp&&!pendDn)||!backend)return;const u=Math.min(pendUp,60),d=Math.min(pendDn,60);pendUp-=u;pendDn-=d;sentUp+=u;sentDn+=d;
  backend.add(u,d).then(()=>{if(!ME.counted){ME.counted=true;store.set('tb_cnt_'+SESS.key,'1')}}).catch(()=>{pendUp+=u;pendDn+=d;sentUp=Math.max(0,sentUp-u);sentDn=Math.max(0,sentDn-d)})}
