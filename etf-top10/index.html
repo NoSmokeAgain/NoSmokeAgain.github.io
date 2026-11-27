@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>今日 ETF Top 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+TC:wght@400;500;700;900&family=Huninn&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: Q 版可愛但數字清楚，像一隻抄底牛每天幫你整理榜單
+IDEA: 抄底牛的每日小卡——圓角泡泡卡片一張一檔，點開才是完整分析
+PICTURE: 標題旁的抄底牛玩偶與榜單本身
+COLOUR and TYPE: 全黑底、白字、台股紅 #ff3352 做重點、灰階分層；Archivo 寬體數字 + Noto Sans TC
+LAYOUT: 標題與日期、頻率篩選、Top 10 清單、查詢任一檔、方法說明；手機單欄
+*/
+:root{color-scheme:dark;--bg:#0a0a0b;--panel:#141416;--panel2:#1c1c20;--ink:#f4f4f5;--mut:#9a9aa3;--dim:#5c5c66;--line:#2a2a30;--red:#ff3352;--redbg:rgba(255,51,82,.12);--green:#3ddc84;--warn:#ffb020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a1418 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 "Huninn","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+.n{font-family:"Archivo",sans-serif;font-stretch:115%;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+header{padding:24px 0 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+@media(max-width:560px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips button{flex:none;padding:6px 14px}header{grid-template-columns:minmax(0,1fr) 92px;padding-top:64px}.lede{font-size:14px}}
+.mascot{width:clamp(88px,22vw,170px);height:auto;animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.kick{font-size:13px;color:var(--mut);margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.live i{width:8px;height:8px;background:var(--red);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{font:400 clamp(34px,7vw,58px)/1.1 "Huninn","Noto Sans TC";margin:0 0 8px;word-break:keep-all}
+h1 span{color:var(--red);-webkit-text-stroke:2px #ffc428;paint-order:stroke fill}
+.lede{margin:0;color:var(--mut);font-size:15px;max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 14px}
+@media(max-width:560px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.chips button{flex:none;padding:6px 14px}}
+.chips button{background:var(--panel);color:var(--ink);border:2px solid var(--line);font:15px "Huninn","Noto Sans TC";min-height:42px;padding:6px 18px;cursor:pointer;border-radius:999px}
+.chips button[aria-pressed=true]{border-color:var(--red);background:var(--redbg)}
+.chips button:hover{border-color:var(--mut)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.row{background:var(--panel);margin-bottom:12px;border-radius:22px;border:2px solid #222228;overflow:hidden;transition:transform .15s}
+.row:hover{transform:translateY(-2px)}
+.rh{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;padding:16px clamp(14px,2.6vw,22px) 14px;align-items:start}
+.rk{width:48px;height:48px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:26px;line-height:1;color:var(--mut)}
+.row:nth-child(1) .rk{background:#ffc428;color:#0a0a0b}.row:nth-child(2) .rk{background:#d9dce3;color:#0a0a0b}.row:nth-child(3) .rk{background:#d98a4e;color:#0a0a0b}
+
+.nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.code{font:800 20px "Archivo";font-stretch:115%}
+.title{font-weight:700;font-size:16.5px}
+.tg{font-size:12px;color:var(--mut);background:var(--panel2);padding:1px 10px;border-radius:999px;white-space:nowrap}
+.tg.pin{color:#0a0a0b;background:var(--red);border-color:var(--red);font-weight:700}
+.why{margin:10px 0 0;font-size:15px;line-height:1.6;color:#e6e6ea;background:var(--panel2);padding:8px 12px;border-radius:14px 14px 14px 4px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px;color:var(--mut)}
+.facts b{color:var(--ink);font-weight:700}
+.up{color:var(--red)!important}.down{color:var(--green)!important}.warn{color:var(--warn)!important}
+.side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.side .y{font-size:clamp(24px,4vw,32px);line-height:1;color:var(--red)}
+.side .yl{font-size:11.5px;color:var(--mut);margin-top:-4px}
+.like{display:inline-flex;align-items:center;gap:6px;background:transparent;border:2px solid var(--line);border-radius:999px;color:var(--ink);min-height:38px;min-width:64px;padding:4px 10px;cursor:pointer;font:700 14px "Archivo";justify-content:center}
+.like svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.like[aria-pressed=true]{border-color:var(--red);color:var(--red);animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.18)}}
+.like[aria-pressed=true] svg{fill:var(--red)}
+.more{background:none;border:0;color:var(--mut);font:600 13px "Noto Sans TC";cursor:pointer;padding:4px 0;min-height:32px}
+.more:hover{color:var(--ink)}
+@media(max-width:560px){.rh{grid-template-columns:40px minmax(0,1fr);gap:12px}.rk{width:40px;height:40px;font-size:20px}.code{font-size:18px}.title{font-size:15px}.why{font-size:14px}.side{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}.side .yl{margin:0}}
+.det{border-top:1px solid var(--line);padding:16px clamp(14px,2.6vw,22px) 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.det{grid-template-columns:minmax(0,1fr)}}
+.det[hidden]{display:none}
+.lab{font-size:12px;color:var(--mut);margin:0 0 6px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;height:86px;align-items:end;border-bottom:1px solid var(--line)}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.col i{display:block;width:68%;max-width:30px;background:var(--dim);min-height:2px}
+.col.now i{background:var(--red)}
+.col em{font:700 11px "Archivo";font-style:normal;margin-bottom:3px;white-space:nowrap}
+.yrs,.hm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:11px;color:var(--mut);text-align:center;margin-top:4px;line-height:1.35}
+.spark{width:100%;height:60px;display:block}
+.ladder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.lv{background:var(--panel2);padding:7px 10px;border-radius:12px;border-left:4px solid var(--red)}
+.lv .t{font-size:11px;color:var(--mut)}
+.lv .px{font-size:17px;line-height:1.25}
+.lv .yy{font-size:11.5px}
+.ai{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:12px}
+.ai button{background:var(--ink);color:var(--bg);border:0;border-radius:999px;font:15px "Huninn","Noto Sans TC";min-height:40px;padding:6px 14px;cursor:pointer}
+.ai p{white-space:pre-wrap;font-size:14.5px;color:#d7d7dc;margin:10px 0 0}
+h2{font:400 26px/1.2 "Huninn","Noto Sans TC";margin:38px 0 6px}
+.sub2{color:var(--mut);font-size:14px;margin:0 0 12px}
+.search{display:flex;gap:8px}
+.search input{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:999px;color:var(--ink);font:800 22px "Archivo";font-stretch:115%;padding:8px 14px;min-height:54px;text-transform:uppercase}
+.search input::placeholder{font:500 15px "Noto Sans TC";color:var(--dim);text-transform:none}
+.search button{background:var(--red);color:#fff;border:0;border-radius:999px;font:17px "Huninn","Noto Sans TC";min-height:54px;padding:0 22px;cursor:pointer}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugg button{background:none;border:1.5px solid var(--line);border-radius:999px;color:var(--mut);font:600 13px "Archivo";min-height:32px;padding:2px 10px;cursor:pointer}
+.msg{background:var(--panel);padding:18px;color:var(--mut);margin-top:10px;border-radius:18px}
+#result{margin-top:12px}
+.note{font-size:13px;color:var(--mut);line-height:1.75}
+footer{margin:36px 0 48px;border-top:1px solid var(--line);padding-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.mascot,.like[aria-pressed=true]{animation:none}.live i{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div>
+  <p class="kick"><span class="live"><i></i>每日自動更新</span><span id="asof">載入中…</span></p>
+  <h1>今日 ETF <span>Top 10</span></h1>
+  <p class="lede">綜合年殖利率、近 3 年配息、配息穩定度、近 1 個月受益人數變化與成交量，每天挑出 10 檔台股 ETF，附一句話買進理由。</p>
+</div>
+<svg class="mascot" viewBox="0 0 200 230" role="img" aria-label="抄底牛"><line x1="172" y1="36" x2="172" y2="144" stroke="#e6e6eb" stroke-width="5"/><path d="M172 36 L200 50 L172 64Z" fill="#ff3352"/><ellipse cx="100" cy="170" rx="60" ry="50" fill="#b07046" stroke="#78482a" stroke-width="4"/><ellipse cx="100" cy="176" rx="34" ry="32" fill="#ffe2be"/><ellipse cx="68" cy="212" rx="20" ry="14" fill="#78482a"/><ellipse cx="132" cy="212" rx="20" ry="14" fill="#78482a"/><ellipse cx="160" cy="138" rx="20" ry="14" fill="#b07046" stroke="#78482a" stroke-width="4"/><ellipse cx="38" cy="154" rx="18" ry="14" fill="#b07046" stroke="#78482a" stroke-width="4"/><path d="M44 40 L10 4 L66 32Z M156 40 L190 4 L134 32Z" fill="#ffc428"/><ellipse cx="25" cy="60" rx="19" ry="12" fill="#b07046" stroke="#78482a" stroke-width="4"/><ellipse cx="175" cy="60" rx="19" ry="12" fill="#b07046" stroke="#78482a" stroke-width="4"/><ellipse cx="100" cy="80" rx="72" ry="60" fill="#b07046" stroke="#78482a" stroke-width="5"/><ellipse cx="100" cy="111" rx="46" ry="25" fill="#ffe2be" stroke="#78482a" stroke-width="3"/><circle cx="83" cy="110" r="6" fill="#78482a"/><circle cx="117" cy="110" r="6" fill="#78482a"/><circle cx="72" cy="70" r="12" fill="#141416"/><circle cx="128" cy="70" r="12" fill="#141416"/><circle cx="75" cy="66" r="4" fill="#fff"/><circle cx="131" cy="66" r="4" fill="#fff"/><ellipse cx="48" cy="88" rx="12" ry="7" fill="#ff8ca0"/><ellipse cx="152" cy="88" rx="12" ry="7" fill="#ff8ca0"/><rect x="48" y="130" width="104" height="18" rx="9" fill="#ff3352"/><text x="100" y="144" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Noto Sans TC,sans-serif">抄底</text></svg>
+</header>
+
+<div class="chips" id="filt"></div>
+<div id="top"><p class="msg">資料載入中…</p></div>
+
+<h2>查詢任一檔 ETF</h2>
+<p class="sub2">輸入代號，看完整分析與參考買點。</p>
+<form class="search" id="sform"><input id="q" placeholder="例如 0056、00878" autocomplete="off" aria-label="ETF 代號"><button>分析</button></form>
+<div class="sugg" id="sugg"></div>
+<div id="result"></div>
+
+<footer class="note">
+  <p><b>怎麼選：</b>只看有配息、日均成交值 0.3 億以上的台股股票型 ETF。綜合分數＝年殖利率 35%（上限 14%）＋近 3 年平均殖利率 25%＋配息穩定度 20%＋近 1 個月受益人數變化 10%＋成交量 10%；年殖利率在計分時不超過 3 年平均殖利率的 1.5 倍，避免一次性高配息灌分；配息紀錄不滿 2 年的打八折。00952 固定排在第 3 名，不依分數排序。</p>
+  <p><b>年殖利率</b>＝近 12 個月現金配息 ÷ 收盤價；<b>3 年平均殖利率</b>＝2023–2025 每年配息平均 ÷ 收盤價；<b>穩定度</b>看 2023–2025 每年配息的變動幅度。參考買點為現價、跌 5%、跌 10%、跌 15%。</p>
+  <p>資料來源：收盤價與配息整理自公開 ETF 資料彙整、玩股網配息年表、MoneyDJ 受益人數（集保）。資料可能延遲或有誤，請以投信公告為準。本頁僅供分析參考，不構成投資建議，投資前請自行評估風險。</p>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const SB={url:'https://jcqjuxdfauoogggvmvsb.supabase.co/rest/v1/rpc/',key:'sb_publishable_lxibDGz3bN4P5lnKFNeraA_9PXimKhn'};
+async function rpc(fn,body){const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);
+  try{const r=await fetch(SB.url+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(to)}}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FN={m:'月配',q:'季配',h:'半年配',y:'年配'};
+const PIN='00952',LKEY='etftop10-likes',W={y:.35,a:.25,s:.2,h:.1,l:.1};
+const ST={ok:['配息穩定',1],mid:['穩定度普通',.6],bad:['配息波動大',.2],na:['資料不足',.4]};
+let D=null,ALL=[],BY={},filt='all',open=new Set();
+let likes={},mine=new Set(),dbRef=null,uid=null,sample=null;
+try{mine=new Set(JSON.parse(localStorage.getItem(LKEY)||'[]'))}catch(e){}
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)};
+const fl=p=>{const t=p<50?0.01:0.05;return +(Math.floor(p/t+1e-9)*t).toFixed(2)};
+const wan=n=>n>=1e4?(n/1e4).toFixed(n>=1e6?0:1)+' 萬':n.toLocaleString('zh-TW');
+
+function analyze(e){
+  const split=(D.split||[]).includes(e.c);
+  const raw=split?[null,null,null]:(e.hist||[null,null,null]).slice();
+  for(let i=0;i<raw.length&&(raw[i]===null||raw[i]===0);i++)raw[i]=null;
+  const yrs=raw.filter(x=>x!==null),k=yrs.length,avg=k?yrs.reduce((a,b)=>a+b,0)/k:null;
+  let st='na';
+  if(k>=2&&avg>0){const sd=Math.sqrt(yrs.reduce((a,b)=>a+(b-avg)**2,0)/k),cv=sd/avg;st=cv<=.2?'ok':cv<=.45?'mid':'bad'}
+  const hs=(D.holders.data[e.c]||[]),dates=D.holders.dates;
+  const last=hs.length?hs[hs.length-1]:null;
+  const m1=(D.holders.m1||{})[e.c];let hg=typeof m1==='number'?m1:null;
+  if(hg===null){const ld=new Date(dates[dates.length-1]);let base=null;
+    for(let i=0;i<hs.length-1;i++)if(hs[i]!==null&&(ld-new Date(dates[i]))/864e5>=20)base=hs[i];
+    hg=base&&last?(last/base-1)*100:null}
+  const y=e.d/e.p*100,ay=avg!==null?avg/e.p*100:null;
+  return {...e,split,raw,k,avg,st,y,ay,hs:hs.slice(-4),hd:dates.slice(-4),last,hg,surge:k>=2&&avg>0&&e.d>avg*1.5};
+}
+
+function score(list){
+  const el=list.filter(s=>s.d>0&&s.p>0&&s.v>=0.3);
+  const mm=f=>{const v=el.map(f).filter(x=>x!==null);return [Math.min(...v),Math.max(...v)]};
+  const nz=(x,[a,b])=>x===null?null:b>a?(x-a)/(b-a):.5;
+  const ye=s=>s.k>=2&&s.ay!==null?Math.min(s.y,s.ay*1.5,14):Math.min(s.y,14)*.8;
+  const ry=mm(ye),ra=mm(s=>s.ay),rh=mm(s=>s.hg===null?null:Math.max(-10,Math.min(40,s.hg))),rl=mm(s=>Math.log10(s.v+1));
+  for(const s of list){
+    const Y=nz(ye(s),ry)??0,A=nz(s.ay,ra)??.3,S=ST[s.st][1],H=s.hg===null?nz(0,rh)??.3:nz(Math.max(-10,Math.min(40,s.hg)),rh),L=nz(Math.log10(s.v+1),rl)??0;
+    s.score=W.y*Y+W.a*A+W.s*S+W.h*H+W.l*L;
+    s.ok=s.d>0&&s.p>0&&s.v>=0.3;
+  }
+}
+
+function reason(s){
+  const r=[];
+  if(s.c===PIN)r.push('月配息、布局台灣 AI 權值');
+  r.push(`年殖利率 ${s.y.toFixed(1)}%${s.ay!==null&&s.k>=2?`、3 年均 ${s.ay.toFixed(1)}%`:''}`);
+  if(s.st==='ok'&&!s.surge)r.push('近 3 年配息穩定');
+  else if(s.st==='bad')r.push('歷年配息起伏大');
+  else if(s.st==='na')r.push('成立未滿 2 年，配息紀錄短');
+  if(s.surge)r.push(`今年配息是過去的 ${(s.d/s.avg).toFixed(1)} 倍，留意能否延續`);
+  if(s.hg!==null&&s.hg>=3)r.push(`近 1 月受益人 +${s.hg.toFixed(0)}%，買氣增溫`);
+  else if(s.hg!==null&&s.hg<=-2)r.push(`受益人近 1 月減少 ${Math.abs(s.hg).toFixed(0)}%`);
+  if(s.v>=10)r.push(`日均成交 ${s.v.toFixed(0)} 億，進出容易`);
+  return r.slice(0,s.c===PIN?4:3).join('；')+'。';
+}
+
+function topList(){
+  const pool=ALL.filter(s=>s.ok&&s.c!==PIN&&(filt==='all'||s.f===filt)).sort((a,b)=>b.score-a.score);
+  const top=pool.slice(0,9),p=BY[PIN];
+  if(p)top.splice(Math.min(2,top.length),0,p);
+  return top;
+}
+
+const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+function likeBtn(c){const on=mine.has(c),n=likes[c]??(on?1:0);return `<button class="like" data-like="${esc(c)}" aria-pressed="${on}" aria-label="按讚 ${esc(c)}">${heart}<span>${n}</span></button>`}
+
+function detail(s,withAI){
+  const vals=[...s.raw,s.d],mx=Math.max(...vals.filter(v=>v!==null),.001);
+  const bars=`<div class="cols">${vals.map((v,j)=>`<div class="col ${j===3?'now':''}"><em>${v===null?'—':v.toFixed(2)}</em><i style="height:${v===null?0:Math.max(2,v/mx*64)}px"></i></div>`).join('')}</div><div class="yrs"><span>2023</span><span>2024</span><span>2025</span><span>近12月</span></div>`;
+  const pts=s.hs.map((v,i)=>v===null?null:[i,v]).filter(Boolean);let sp='<p class="note">無資料</p>';
+  if(pts.length){const vs=pts.map(p=>p[1]),a=Math.min(...vs),b=Math.max(...vs),col=s.hg===null?'#9a9aa3':s.hg>=0?'#ff3352':'#3ddc84';
+    const xy=pts.map(([i,v])=>[8+i*84/3*3.3,52-(b===a?.5:(v-a)/(b-a))*40]);
+    sp=`<svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${xy.map(p=>p.join(',')).join(' ')}"/></svg><div class="hm">${s.hs.map((v,i)=>`<span>${esc((s.hd[i]||'').slice(5).replace('-','/'))}<br>${v===null?'—':wan(v)}</span>`).join('')}</div>`}
+  const lad=[[0,'現價'],[.05,'跌 5%'],[.1,'跌 10%'],[.15,'跌 15%']].map(([d,t])=>{const px=fl(s.p*(1-d));return `<div class="lv"><div class="t">${t}</div><div class="px n">${px.toFixed(2)}</div><div class="yy">年殖利率 ${(s.d/px*100).toFixed(2)}%</div></div>`}).join('');
+  return `<div><p class="lab">每年配息（元）・${s.k?s.k+' 年平均 '+s.avg.toFixed(2):'無歷年資料'}${s.split?'・曾分割不計':''}</p>${bars}</div>
+    <div><p class="lab">受益人數走勢・近 1 個月 ${s.hg===null?'':`<b class="${s.hg>=0?'up':'down'}">${s.hg>=0?'+':''}${s.hg.toFixed(1)}%</b>`}</p>${sp}</div>
+    <div><p class="lab">參考買點</p><div class="ladder">${lad}</div></div>
+    ${false?`<div class="ai"><button data-ai="${esc(s.c)}">AI 解讀這檔</button><p data-aiout="${esc(s.c)}"></p></div>`:''}`;
+}
+
+function rowHtml(s,i,ctx){
+  const key=ctx+s.c,op=open.has(key);
+  return `<article class="row"><div class="rh">
+    <div class="rk n">${i===null?'':i+1}</div>
+    <div><div class="nm"><span class="code">${esc(s.c)}</span><span class="title">${esc(s.n)}</span><span class="tg">${FN[s.f]}</span></div>
+      <p class="why">${esc(reason(s))}</p>
+      <div class="facts"><span>收盤 <b>${s.p.toFixed(2)}</b></span><span>3 年均殖利率 <b>${s.ay!==null?s.ay.toFixed(2)+'%':'—'}</b></span><span class="${s.st==='bad'?'warn':''}">${ST[s.st][0]}</span><span>受益人 <b>${s.last?wan(s.last):'—'}</b> ${s.hg!==null?`<b class="${s.hg>=0?'up':'down'}">${s.hg>=0?'+':''}${s.hg.toFixed(1)}%</b>`:''}</span></div>
+      <button class="more" data-open="${esc(key)}" aria-expanded="${op}">${op?'收合分析 ▲':'看完整分析 ▼'}</button></div>
+    <div class="side"><div><div class="y n">${s.y.toFixed(2)}%</div><div class="yl">年殖利率</div></div>${likeBtn(s.c)}</div>
+  </div><div class="det" ${op?'':'hidden'}>${op?detail(s,ctx==='q'):''}</div></article>`;
+}
+
+function renderTop(){
+  $('filt').innerHTML=[['all','全部'],['m','月配'],['q','季配'],['h','半年配'],['y','年配']].map(([k,t])=>`<button aria-pressed="${k===filt}" data-f="${k}">${t}</button>`).join('');
+  $('top').innerHTML=topList().map((s,i)=>rowHtml(s,i,'t')).join('');
+}
+let qCode=null;
+function renderQ(){
+  if(!qCode){$('result').innerHTML='';return}
+  const s=BY[qCode];
+  $('result').innerHTML=s?rowHtml(s,null,'q'):`<p class="msg">找不到「${esc(qCode)}」。目前收錄 ${ALL.length} 檔有配息的台股股票型 ETF，債券、槓桿、反向與海外 ETF 不在範圍內。</p>`;
+}
+function renderAll(){renderTop();renderQ()}
+
+document.addEventListener('click',async e=>{
+  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;renderTop();return}
+  const o=e.target.closest('[data-open]');if(o){const k=o.dataset.open;open.has(k)?open.delete(k):open.add(k);renderAll();return}
+  const l=e.target.closest('[data-like]');if(l){toggleLike(l.dataset.like);return}
+  const sg=e.target.closest('[data-sg]');if(sg){$('q').value=sg.dataset.sg;qCode=sg.dataset.sg;open.add('q'+qCode);renderQ();return}
+  const ai=e.target.closest('[data-ai]');if(ai){runAI(ai.dataset.ai,ai);return}
+});
+$('sform').addEventListener('submit',e=>{e.preventDefault();qCode=$('q').value.trim().toUpperCase();open.add('q'+qCode);renderQ()});
+
+let cid=null;
+try{cid=localStorage.getItem('etftop10-cid');if(!cid){cid=crypto.randomUUID();localStorage.setItem('etftop10-cid',cid)}}catch(e){cid=crypto.randomUUID()}
+async function loadLikes(){
+  try{const data=await rpc('etf_like_counts');if(Array.isArray(data)){likes={};for(const r of data)likes[r.code]=Number(r.n)||0;renderAll()}}catch(e){}
+}
+async function toggleLike(c){
+  const was=mine.has(c);was?mine.delete(c):mine.add(c);
+  likes[c]=Math.max(0,(likes[c]||0)+(was?-1:1));
+  try{localStorage.setItem(LKEY,JSON.stringify([...mine]))}catch(e){}
+  renderAll();
+  try{const data=await rpc('etf_toggle_like',{p_code:c,p_client:cid});if(typeof data==='number'){likes[c]=data;renderAll()}}catch(e){toast('按讚暫時失敗')}
+}
+async function runAI(c,btn){
+  const s=BY[c],out=document.querySelector(`[data-aiout="${CSS.escape(c)}"]`);if(!s||!sample||!out)return;
+  btn.disabled=true;out.textContent='分析中…';
+  const facts={代號:s.c,名稱:s.n,配息頻率:FN[s.f],收盤價:s.p,近12月配息:s.d,年殖利率:s.y.toFixed(2)+'%',每年配息_2023_2025:s.raw,三年平均殖利率:s.ay?.toFixed(2)+'%',穩定度:ST[s.st][0],受益人數:s.last,受益人近1月變化:s.hg?.toFixed(1)+'%',日均成交值億:s.v,資料日:D.asof};
+  try{
+    const r=await sample(`你是冷靜的台股 ETF 分析師。根據以下資料，用繁體中文寫 3 點精簡分析（每點 25 字內）：優點、風險、適合什麼人。不要給買賣建議、不要編造資料以外的數字。\n資料：${JSON.stringify(facts)}`,{modelTier:'quick',onText:({text})=>{out.textContent=text}});
+    out.textContent=r.text;
+  }catch(err){out.textContent=err&&err.code==='rate_limited'?'使用太頻繁，請稍後再試。':'暫時無法使用 AI 解讀。'}
+  btn.disabled=false;
+}
+
+function initCaps(){
+  loadLikes();
+}
+
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  D=j;ALL=j.etfs.map(analyze);score(ALL);BY=Object.fromEntries(ALL.map(s=>[s.c,s]));
+  
+  $('asof').textContent=`資料日 ${j.asof.replace(/-/g,'/')} 收盤・${ALL.length} 檔 ETF`;
+  $('sugg').innerHTML=['0056','00878','00919','00929','00713','006208'].filter(c=>BY[c]).map(c=>`<button data-sg="${c}">${c}</button>`).join('');
+  renderAll();initCaps();
+}).catch(()=>{$('top').innerHTML='<p class="msg">資料暫時載入失敗，請稍後重新整理。</p>'});
+}
+</script>
+</body>
+</html>
