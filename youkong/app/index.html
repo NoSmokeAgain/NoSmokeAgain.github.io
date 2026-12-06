@@ -204,6 +204,19 @@ function blocker(u, cat) {
   if (!S.bank[u] && pendingPayout(u) >= CAP) return 'bank';
   return null;
 }
+const RTAGS = { provider: ['準時', '溝通清楚', '細心', '照片回報', '會再找'], buyer: ['說明清楚', '準時交接', '好溝通', '付款順利'] };
+const reviewVisible = (r) => (S.reviews || []).some((x) => x.order === r.order && x.from !== r.from) || S.now - r.at >= 7 * 24 * H;
+function ratingOf(u) { const rs = (S.reviews || []).filter((r) => r.to === u && reviewVisible(r)); return rs.length ? { avg: (rs.reduce((a, r) => a + r.stars, 0) / rs.length).toFixed(1), n: rs.length } : null; }
+function reviewBox(o) {
+  const mine = (S.reviews || []).find((r) => r.order === o.id && r.from === me());
+  if (mine) return `<div class="card"><b>你的評價</b><div>${'★'.repeat(mine.stars)}${'☆'.repeat(5 - mine.stars)} ${mine.tags.map(esc).join('、')}</div><p class="small">${(S.reviews || []).some((r) => r.order === o.id && r.from !== me()) ? '雙方都評完，已公開。' : '對方也評價後，或 7 天後才公開（盲評）。'}</p></div>`;
+  if (S.now - o.completedAt > 14 * 24 * H) return '';
+  const role = me() === o.buyer ? 'provider' : 'buyer';
+  const st = view.stars || 0;
+  return `<div class="card"><b>評價${me() === o.buyer ? '這位幫手' : '這位委託人'}</b><div class="row" style="margin:6px 0">${[1, 2, 3, 4, 5].map((n) => `<button class="btn2" style="width:44px;margin:0;color:${n <= st ? 'var(--or)' : 'var(--mute)'}" data-a="star" data-v="${n}" aria-label="${n} 星">★</button>`).join('')}</div>
+    <div class="cats">${RTAGS[role].map((t) => `<label class="row small"><input type="checkbox" name="rt" value="${t}" style="width:auto;min-height:0">${t}</label>`).join('')}</div>
+    <input id="rc" placeholder="想說的話（選填）" style="margin-top:8px"><button class="btn" data-a="review" data-o="${o.id}" ${st ? '' : 'disabled'}>送出評價</button><p class="small">盲評：對方也評價後或 7 天後才公開，雙方看不到彼此先寫了什麼。</p></div>`;
+}
 const helpersFor = (t) => Object.entries(S.helpers || {}).filter(([u, h]) => u !== t.buyer && h.city === t.city && h.districts.includes(t.district) && h.categories.includes(t.category) && (S.kyc[u] || 'none') !== 'none' && (CAT[t.category].venue !== 'home' || S.kyc[u] === 'full'));
 const L1 = 'ABCDEFGHJKLMNPQRSTUVXYWZIO';
 function validId(id) { const s = String(id).toUpperCase(); if (!/^[A-Z][12389]\d{8}$/.test(s)) return false; const n = L1.indexOf(s[0]) + 10; const d = [Math.floor(n / 10), n % 10, ...s.slice(1).split('').map(Number)]; return d.reduce((a, x, i) => a + x * [1, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1][i], 0) % 10 === 0; }
@@ -254,7 +267,7 @@ const V = {
       const inv = (S.invites || []).filter((i) => i.task === t.id);
       return `<div class="card"><b>邀請附近幫手</b><p class="small">依縣市、行政區、類別和驗證等級篩選；到府類只列完整驗證的人。每則最多邀 10 位。</p>${hs.length ? hs.map(([u, h]) => {
         const sent = inv.find((i) => i.provider === u);
-        return `<div class="row" style="margin-top:10px;align-items:flex-start"><div style="flex:1"><b>${esc(h.nickname)}</b> <span class="pill ${S.kyc[u] === 'full' ? 'g' : 'm'}">${S.kyc[u] === 'full' ? '完整驗證' : '快速驗證'}</span><div class="small">${esc(h.districts.join('、'))} · ${esc(h.availability)}</div><div class="small">${esc(h.bio)}</div></div>${sent ? `<span class="small">${sent.status === 'quoted' ? '已報價' : '已邀請'}</span>` : `<button class="btn2" style="width:auto;padding:0 14px;margin:0" data-a="invite" data-t="${t.id}" data-p="${u}">邀請</button>`}</div>`;
+        return `<div class="row" style="margin-top:10px;align-items:flex-start"><div style="flex:1"><b>${esc(h.nickname)}</b> ${ratingOf(u) ? `<span class="small" style="color:var(--or)">★ ${ratingOf(u).avg}（${ratingOf(u).n}）</span>` : '<span class="small">尚無評價</span>'} <span class="pill ${S.kyc[u] === 'full' ? 'g' : 'm'}">${S.kyc[u] === 'full' ? '完整驗證' : '快速驗證'}</span><div class="small">${esc(h.districts.join('、'))} · ${esc(h.availability)}</div><div class="small">${esc(h.bio)}</div></div>${sent ? `<span class="small">${sent.status === 'quoted' ? '已報價' : '已邀請'}</span>` : `<button class="btn2" style="width:auto;padding:0 14px;margin:0" data-a="invite" data-t="${t.id}" data-p="${u}">邀請</button>`}</div>`;
       }).join('') : '<p class="small">這個區域暫時沒有符合的幫手。切到「接案 阿哲」在我的街區建立接案檔案，就會出現在這裡。</p>'}</div>`;
     })() + (ths.length ? ths.map((p) => { const l = thread(t.id, p).at(-1); return `<button class="card tap" data-a="nego" data-t="${t.id}" data-p="${p}"><div class="row"><b>${USERS[p].name} 的報價</b><span class="sp"></span><span class="price">${twd(l.amount)}</span></div><div class="small">第 ${l.v} 版 · ${l.by === me() ? '你提出' : '等你回覆'}</div></button>`; }).join('') : `<div class="card mute">還沒有人報價。可以邀請附近幫手，或切換到「接案 小葵」來報價。</div>`);
     else if (blocker(me(), t.category) === 'basic') act = `<div class="card"><b>快速驗證，大約 30 秒</b><p class="small">填身分證上的資料，由驗證業者比對戶政資料。不用綁銀行卡，第一次領錢時再綁。平台不存身分證字號。</p>
@@ -357,6 +370,7 @@ const V = {
         ${o.status === 'completed' && o.pay === 'pending_payout' ? `<p class="small">完工後 48 小時觀察期結束才撥款。可按上方「快轉 49 時」。</p>` : ''}</div>
       ${ds.map((d) => `<div class="card"><div class="row"><b>問題回報</b><span class="sp"></span><span class="pill">${d.status}</span></div><p class="small">${esc(d.cat)}：${esc(d.text)}</p>${d.decision ? `<p class="small">裁決：${esc(d.decision)}</p>` : ''}</div>`).join('')}
       ${(buyer || prov) && o.pay !== 'unpaid' ? `<button class="btn2" data-a="dispute">回報問題</button><button class="btn2" data-a="nego" data-t="${o.task}" data-p="${o.provider}">站內聊天</button>` : ''}
+      ${(buyer || prov) && o.status === 'completed' ? reviewBox(o) : ''}
       ${prov && o.status === 'completed' ? shareBtn('helper', '分享接案心得到 Threads', `今天在「有空」接了${t.district}的${catLabel(t.category)}任務，${t.dur} 分鐘。台中有空的人也可以來接案`, '?join=helper', '台中接案') : ''}
       ${ops ? ledgerTable(o.id) : ''}
       <p class="small" style="margin-top:12px;color:var(--or)">緊急狀況（人身、寵物走失或受傷）請先撥 110／119 或聯絡動物醫院，再回報平台。</p>`;
@@ -448,6 +462,12 @@ const ACT = {
     S.kyc[me()] = 'basic'; save(); render();
   },
   kycFull() { S.kyc[me()] = 'full'; save(); render(); },
+  star(e) { view.stars = +e.dataset.v; render(); },
+  review(e) {
+    const o = order(e.dataset.o), tags = [...document.querySelectorAll('[name=rt]:checked')].map((x) => x.value);
+    (S.reviews ||= []).push({ order: o.id, from: me(), to: me() === o.buyer ? o.provider : o.buyer, stars: view.stars, tags, comment: filterText($('#rc').value), at: S.now });
+    view.stars = 0; save(); render();
+  },
   invite(e) {
     const inv = (S.invites ||= []);
     if (inv.filter((i) => i.task === e.dataset.t).length >= 10) return alertBox('每則需求最多邀請 10 位');
@@ -571,6 +591,7 @@ V.done = () => {
     <h1>任務完成</h1><div>${esc(t.title)} · ${t.district} · ${t.dur} 分</div><div class="mute">實刷 ${twd(o.charge)}</div></div>
     <div class="card">48 小時觀察期結束後計入等級。按上方「快轉 49 時」就會撥款給接案者，並顯示升級。</div>
     <button class="btn2" data-a="fav">收藏這位幫手</button>${shareBtn('done', '分享到 Threads', `在「有空」找到${t.district}的鄰居幫忙${catLabel(t.category)}，${t.dur} 分鐘 ${twd(o.price)}。用我的連結註冊，首單完工我們都有回饋`, '')}${flash ? `<div class="ok">${esc(flash)}</div>` : ''}
+    ${reviewBox(o)}
     <button class="btn" data-a="order" data-o="${o.id}">查看訂單</button>`;
 };
 function sheet(h) { $('#layer').innerHTML = `<div class="sheet" data-a="closebg"><div role="dialog" aria-modal="true">${h}</div></div>`; }
