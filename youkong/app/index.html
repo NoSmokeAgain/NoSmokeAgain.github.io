@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有空 測試版</title>
+<meta name="description" content="有空的網頁測試版：一個人切換買方、接案者、營運三種角色，走完一筆遛狗任務。不會真實扣款。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE 城市任務看板，像真的 App
+   IDEA 一支手機上的接案 App，上方切換角色就能一人走完流程
+   PICTURE App 本身
+   COLOUR 深藍黑底、橘色任務定位、萊姆主操作（App 固定深色）
+   TYPE Noto Sans TC；LAYOUT 單欄手機寬，底部分頁 */
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141b2e;--line:#26304a;--ink:#eef1f8;--mute:#aab3c8;--or:#ff8a3d;--lime:#c6f432;--red:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#060913;color:var(--ink);font:16px/1.5 "Noto Sans TC",-apple-system,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.top{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 12px}
+.roles{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.roles button{flex:none;border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px;cursor:pointer}
+.roles button.on{background:var(--or);color:#111;border-color:var(--or);font-weight:600}
+.clock{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:6px;font-size:13px;color:var(--mute)}
+.clock .row{flex-wrap:nowrap;gap:4px}.clock button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 8px;white-space:nowrap;font-size:13px;cursor:pointer;min-height:32px}
+main{flex:1;padding:14px 14px 96px}
+h1{font-size:24px;line-height:1.15;margin:4px 0 12px;font-weight:800}
+h2{font-size:17px;margin:18px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.tap{cursor:pointer;display:block;width:100%;text-align:left}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.mute{color:var(--mute);font-size:14px}
+.small{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--or);color:#111;white-space:nowrap}
+.pill.g{background:var(--lime)}.pill.m{background:var(--line);color:var(--ink)}
+.price{color:var(--lime);font-weight:800;white-space:nowrap}
+.big{font-size:40px;font-weight:800;line-height:1.1}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--lime);color:#111;font-weight:800;font-size:17px;cursor:pointer;margin-top:10px}
+.btn:disabled{opacity:.4}
+.btn2{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:none;font-weight:600;cursor:pointer;margin-top:8px}
+.btn2.r{color:var(--red);border-color:#5a2a33}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}.kv b{white-space:nowrap}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font-size:16px;background:#0f1526;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:40px;border:1px solid var(--line);background:none;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--lime);color:#111;font-weight:700;border-color:var(--lime)}
+.hero{border-radius:20px;padding:18px;background:linear-gradient(140deg,#1b2440,#0b1020 70%);border:1px solid var(--line);position:relative;overflow:hidden;margin-bottom:14px}
+.hero svg{position:absolute;right:-10px;bottom:-6px;width:170px;height:120px;opacity:.9}
+.hero .t{font-size:13px;color:var(--or);font-weight:700}
+.hero h1{position:relative;max-width:65%}
+.back{background:none;border:0;color:var(--lime);font-size:15px;padding:6px 0;cursor:pointer;min-height:40px}
+.err{background:rgba(255,107,107,.18);border:1px solid #5a2a33;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+.ok{background:rgba(198,244,50,.12);border:1px solid #4d5f1a;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;display:flex;background:rgba(11,16,32,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{flex:1;background:none;border:0;color:var(--mute);font-size:11px;padding:4px 0;min-height:48px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button.on{color:var(--lime)}
+.tabs svg{width:22px;height:22px}
+.dot{position:relative}.dot::after{content:"";position:absolute;top:0;right:30%;width:8px;height:8px;border-radius:50%;background:var(--or)}
+.steps{display:flex;gap:4px;margin-top:10px}.steps div{flex:1;text-align:center;font-size:12px;color:var(--mute)}
+.steps i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:4px}.steps .d i{background:var(--lime)}.steps .d{color:var(--ink)}
+.msg{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--line);margin:4px 0;font-size:15px}
+.msg.me{margin-left:auto;background:rgba(198,244,50,.2)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--panel);width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.cele{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.cele .burst{position:absolute;width:10px;height:10px;border-radius:50%;animation:fly 1.4s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
+.cele .house{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.code{font:800 46px/1 ui-monospace,Menlo,monospace;color:var(--lime);letter-spacing:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.th{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.note{font-size:12px;color:var(--mute);text-align:center;margin:14px 0 0}
+</style>
+<div class="app">
+  <div class="top">
+    <div class="roles" id="roles" role="tablist" aria-label="切換測試角色"></div>
+    <div class="clock"><span id="clk"></span><span class="row"><button data-a="skip15">＋15 分</button><button data-a="skip49">快轉 49 時</button><button data-a="reset">重設</button></span></div>
+  </div>
+  <main id="main" aria-live="polite"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="layer"></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const twd = (n) => 'NT$' + Number(n || 0).toLocaleString('zh-TW');
+const H = 3600e3;
+const DISTRICTS = ['北屯區','西屯區','南屯區','北區','中區','東區','南區','西區','太平區','大里區','潭子區','大雅區'];
+const USERS = {
+  b: { name: '北屯阿明', label: '買方 阿明' },
+  p: { name: '小葵', label: '接案 小葵（已驗證）', verified: true },
+  q: { name: '阿哲', label: '接案 阿哲（未驗證）', verified: false },
+  x: { name: '西屯小林' },
+  ops: { label: '營運後台' },
+};
+const fmt = (t) => new Date(t).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+
+function fresh() {
+  const now = Date.now();
+  const t = (id, buyer, district, title, size, n, dur, budget, hrs) => ({ id, buyer, district, title, dur, budget, starts: now + hrs * H, status: 'published', dog: { n, size, pulls: false, notes: '親人，看到機車會想追' }, priv: { handover: district + '某社區大門口（示範）', contact: '0900-000-000（示範）' } });
+  return {
+    now, role: 'b', seq: 1,
+    tasks: [t('t1','x','北屯區','兩隻米克斯早晨散步','中型',2,60,600,20), t('t2','x','西屯區','黃金獵犬公園散步','大型',1,60,550,30), t('t3','x','北區','老狗慢慢走 30 分鐘','小型',1,30,300,44), t('t4','b','北屯區','傍晚遛柴犬一小時','小型',1,60,500,26)],
+    quotes: [], orders: [], refunds: [], disputes: [], ledger: [], msgs: [],
+    coupons: [{ id: 'c1', owner: 'b', amount: 5, min: 100, status: 'available', note: '測試券' }],
+    levelSeen: { b: 0 }, verified: { p: true, q: false },
+  };
+}
+let S; try { S = JSON.parse(localStorage.getItem('yk-test')) } catch {} if (!S || !S.tasks) S = fresh();
+const save = () => { try { localStorage.setItem('yk-test', JSON.stringify(S)) } catch {} };
+const id = (p) => p + (S.seq++);
+let view = { name: 'home' }, stack = [], flash = null, err = null;
+
+/* ---------- 交易規則（與 API 相同） ---------- */
+const comm = (r) => r > 0 ? Math.round(r * 0.05) : 0;
+const refTotals = (oid) => S.refunds.filter((r) => r.order === oid).reduce((a, r) => ({ s: a.s + r.service, c: a.c + r.card, k: a.k + r.coupon }), { s: 0, c: 0, k: 0 });
+const bal = (oid) => S.ledger.filter((l) => l.order === oid).reduce((m, l) => (m[l.acct] = (m[l.acct] || 0) + l.amt, m), {});
+function reconcile(o, memo) {
+  const t = refTotals(o.id), ret = o.price - t.s, c = comm(ret);
+  const target = { card_charged: o.charge, card_refunded: t.c, promo_expense: o.coupon - t.k, provider_payable: ret - c, platform_commission: c };
+  const b = bal(o.id);
+  for (const [a, v] of Object.entries(target)) if (v - (b[a] || 0)) S.ledger.push({ order: o.id, acct: a, amt: v - (b[a] || 0), memo, at: S.now });
+  return target;
+}
+function refund(o, service, reason) {
+  const t = refTotals(o.id), remain = o.price - t.s;
+  if (service <= 0 || service > remain) throw '退款超過剩餘服務價金';
+  let card;
+  if (service === remain) card = o.charge - t.c;
+  else card = Math.max(0, Math.min(o.charge, Math.round((t.s + service) * o.charge / o.price)) - t.c);
+  S.refunds.push({ order: o.id, service, card, coupon: service - card, reason, at: S.now });
+  const tg = reconcile(o, '退款：' + reason);
+  const b = bal(o.id), owed = (b.provider_paid_out || 0) - tg.provider_payable - (b.provider_clawback || 0);
+  if (owed > 0) S.ledger.push({ order: o.id, acct: 'provider_clawback', amt: owed, memo: '撥款後退款，向接案者追回', at: S.now });
+  if (tg.provider_payable === 0 && tg.platform_commission === 0) {
+    if (o.couponId) { const c = S.coupons.find((x) => x.id === o.couponId); if (c) c.status = 'available'; }
+    o.qualifies = false;
+  }
+  return card;
+}
+const openDispute = (oid) => S.disputes.some((d) => d.order === oid && ['已受理', '審理'].includes(d.status));
+function tick() {
+  for (const o of S.orders) {
+    if (o.status === 'pending_payment' && S.now > o.deadline) { o.status = 'cancelled'; o.cancel = '付款逾時'; task(o.task).status = 'negotiating'; }
+    if (o.status === 'awaiting_confirm' && S.now - o.doneAt > 24 * H && !openDispute(o.id)) { o.status = 'completed'; o.completedAt = S.now; o.pay = 'pending_payout'; }
+    const recentDecision = S.disputes.some((d) => d.order === o.id && d.status === '已裁決' && S.now - d.at < 7 * 24 * H);
+    if (o.status === 'completed' && o.pay === 'pending_payout' && S.now - o.completedAt >= 48 * H && !openDispute(o.id) && !recentDecision) {
+      const b = bal(o.id), amt = (b.provider_payable || 0) - (b.provider_paid_out || 0);
+      if (amt > 0) S.ledger.push({ order: o.id, acct: 'provider_paid_out', amt, memo: '撥款給接案者', at: S.now });
+      o.pay = 'paid_out';
+      if (o.price - refTotals(o.id).s > 0) o.qualifies = true;
+    }
+  }
+}
+const task = (tid) => S.tasks.find((t) => t.id === tid);
+const order = (oid) => S.orders.find((o) => o.id === oid);
+const thread = (tid, pid) => S.quotes.filter((q) => q.task === tid && q.provider === pid).sort((a, b) => a.v - b.v);
+const levelCount = (u) => S.orders.filter((o) => o.buyer === u && o.qualifies).length;
+const LEVELS = [['新鄰居', 0, ['發任務', '看行情', '收報價']], ['街區熟客', 1, ['收藏幫手', '一鍵再約（重新確認檔期與價格）']], ['街區常客', 3, ['儲存與再次使用常用任務']]];
+const levelOf = (n) => { let i = 0; LEVELS.forEach((l, j) => { if (n >= l[1]) i = j; }); return { i, name: LEVELS[i][0], perks: LEVELS.slice(0, i + 1).flatMap((l) => l[2]), next: LEVELS[i + 1] ? { name: LEVELS[i + 1][0], need: LEVELS[i + 1][1] - n } : null }; };
+const filterText = (s) => s.replace(/(09\d{2}[-\s]?\d{3}[-\s]?\d{3})|(line\s*id)|(加賴)|(私訊我)/gi, '［已隱藏聯絡方式］');
+const REF = { b: 'AMING500', p: 'XIAOKUI', q: 'AZHE' };
+const SITE = 'https://happydog.tw/youkong';
+function threadsHref(where, text, path, tag) {
+  const link = `${SITE}/${path}${path.includes('?') ? '&' : '?'}ref=${REF[me()] || ''}&utm_source=threads&utm_medium=share&utm_campaign=${where}`;
+  const q = new URLSearchParams({ text, url: link, tag: tag || '台中遛狗' });
+  return 'https://www.threads.com/intent/post?' + q.toString().replace(/\+/g, '%20');
+}
+const TH_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8.5c-.8-2.6-2.8-4-5.6-4C7.6 4.5 5 7.3 5 12s2.6 7.5 6.4 7.5c3.1 0 5.4-1.8 5.4-4.4 0-2.4-1.9-3.8-4.6-3.8-2.1 0-3.5 1-3.5 2.4 0 1.3 1.1 2.1 2.6 2.1 2.6 0 3.6-2.2 3.4-5"/></svg>`;
+const shareBtn = (where, label, text, path, tag) => `<a class="btn2 th" href="${threadsHref(where, text, path, tag)}" target="_blank" rel="noopener" data-share="${where}">${TH_ICON}${label}</a>`;
+const ORD = { pending_payment: '待付款', booked: '已預約', in_progress: '進行中', awaiting_confirm: '待確認', completed: '完成', cancelled: '取消' };
+const PAY = { unpaid: '待付款', paid: '已付款', pending_payout: '待撥', paid_out: '已撥' };
+
+/* ---------- 畫面 ---------- */
+const go = (name, p = {}) => { stack.push(view); view = { name, ...p }; err = null; render(); scrollTo(0, 0); };
+const back = () => { view = stack.pop() || { name: 'home' }; err = null; render(); };
+const backBtn = () => stack.length ? `<button class="back" data-a="back">‹ 返回</button>` : '';
+const kv = (k, v) => `<div class="kv"><span class="mute">${k}</span><b>${v}</b></div>`;
+const me = () => S.role;
+
+const V = {
+  home() {
+    const list = S.tasks.filter((t) => ['published', 'negotiating'].includes(t.status) && t.starts > S.now && (!view.d || t.district === view.d));
+    return `<div class="hero"><div class="t">台中北屯 · 試營運</div><h1>今天誰剛好有空，幫你遛狗？</h1>
+      <svg viewBox="0 0 170 120" aria-hidden="true"><rect x="10" y="40" width="38" height="80" fill="#1f2a4a"/><rect x="52" y="20" width="44" height="100" fill="#26335a"/><rect x="100" y="55" width="34" height="65" fill="#1f2a4a"/><rect x="138" y="35" width="30" height="85" fill="#26335a"/>
+      ${[[18,52],[30,52],[18,70],[60,32],[74,32],[60,50],[82,68],[108,66],[118,80],[146,48],[146,66]].map(([x,y])=>`<rect x="${x}" y="${y}" width="8" height="8" fill="#ff8a3d" opacity=".8"/>`).join('')}
+      <circle cx="76" cy="10" r="7" fill="#ff8a3d"/><path d="M76 17 L76 30" stroke="#ff8a3d" stroke-width="3"/></svg>
+      <div class="row" style="position:relative"><button class="btn" style="flex:1" data-a="tab" data-t="post">發布需求</button></div></div>
+      <div class="row"><select data-c="district" aria-label="行政區">${['', ...DISTRICTS].map((d) => `<option value="${d}" ${d === (view.d || '') ? 'selected' : ''}>${d || '全部行政區'}</option>`).join('')}</select></div>
+      <h2>附近遛狗任務 · ${list.length} 筆</h2>
+      ${list.length ? list.map((t) => card(t)).join('') : `<div class="card mute">這附近還沒有任務，換個行政區或自己發一個。</div>`}`;
+  },
+  task() {
+    const t = task(view.id), mine = t.buyer === me();
+    const ths = [...new Set(S.quotes.filter((q) => q.task === t.id).map((q) => q.provider))];
+    let act = '';
+    if (me() === 'ops') act = '';
+    else if (mine) act = ths.length ? ths.map((p) => { const l = thread(t.id, p).at(-1); return `<button class="card tap" data-a="nego" data-t="${t.id}" data-p="${p}"><div class="row"><b>${USERS[p].name} 的報價</b><span class="sp"></span><span class="price">${twd(l.amount)}</span></div><div class="small">第 ${l.v} 版 · ${l.by === me() ? '你提出' : '等你回覆'}</div></button>`; }).join('') : `<div class="card mute">還沒有人報價。切換到「接案 小葵」來報價看看。</div>`;
+    else if (!S.verified[me()]) act = `<div class="card"><b>完成身分驗證後才能報價</b><p class="mute">正式版由 eKYC 業者驗證身分、成年與同名銀行帳戶。</p><button class="btn" data-a="kyc">模擬驗證通過</button></div>`;
+    else {
+      const l = thread(t.id, me()).at(-1);
+      act = l ? `<button class="btn" data-a="nego" data-t="${t.id}" data-p="${me()}">查看洽談（第 ${l.v} 版 ${twd(l.amount)}）</button>`
+        : `<div class="card"><label for="qa">你的報價（元）</label><input id="qa" inputmode="numeric" value="${t.budget}"><button class="btn" data-a="quote" data-t="${t.id}">送出報價</button><p class="small">成交後平台向接案方收 5% 服務費。</p></div>`;
+    }
+    return `${backBtn()}<h1>${esc(t.title)}</h1>${card(t, true)}
+      <div class="card">${kv('狗狗', `${t.dog.n} 隻${t.dog.size}`)}${kv('牽繩', '全程牽繩')}${kv('會暴衝', t.dog.pulls ? '會' : '不會')}<p class="small">${esc(t.dog.notes)}</p><p class="small">公開位置只到行政區，付款後才揭露交接點給當事人。</p></div>${act}
+      ${me() !== 'ops' && ['published', 'negotiating'].includes(t.status) ? shareBtn('task', mine ? '分享到 Threads 找人' : '分享給有空的朋友', `${t.district} ${fmt(t.starts)} 找人遛${t.dog.size}犬 ${t.dur} 分鐘，預算 ${twd(t.budget)}。附近剛好有空的可以來接`, `?t=${t.id}`) : ''}`;
+  },
+  post() {
+    if (me() === 'ops') return `<div class="card mute">營運角色不能發單。</div>`;
+    const f = view.f ||= { district: '北屯區', dur: 60, budget: '', title: '', n: 1, size: '小型', pulls: false, bite: false, handover: '', contact: '', hrs: 24 };
+    const ref = f.dur === 60 ? { label: '試營運參考價', v: 500, range: '450–550' } : null;
+    return `<h1>發布需求</h1>
+      <div class="card"><label>服務</label><input value="遛狗" disabled>
+      <label for="fd">行政區</label><select id="fd" data-f="district">${DISTRICTS.map((d) => `<option ${d === f.district ? 'selected' : ''}>${d}</option>`).join('')}</select>
+      <label for="fh">預約時間</label><select id="fh" data-f="hrs">${[3, 6, 24, 26, 48].map((h) => `<option value="${h}" ${h == f.hrs ? 'selected' : ''}>${fmt(S.now + h * H)}</option>`).join('')}</select>
+      <label>時長</label><div class="seg">${[30, 60, 90].map((d) => `<button data-a="dur" data-v="${d}" class="${f.dur === d ? 'on' : ''}">${d} 分</button>`).join('')}</div></div>
+      <div class="card"><label for="ft">標題</label><input id="ft" data-f="title" placeholder="例如：傍晚遛柴犬" value="${esc(f.title)}">
+      <label>體型</label><div class="seg">${['小型', '中型', '大型'].map((s) => `<button data-a="size" data-v="${s}" class="${f.size === s ? 'on' : ''}">${s}</button>`).join('')}</div>
+      <label for="fn">狗狗數量</label><select id="fn" data-f="n">${[1, 2, 3].map((n) => `<option ${n == f.n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <label class="row"><input type="checkbox" style="width:auto;min-height:0" data-f="pulls" ${f.pulls ? 'checked' : ''}> 會暴衝</label>
+      <label class="row"><input type="checkbox" style="width:auto;min-height:0" data-f="bite" ${f.bite ? 'checked' : ''}> 有咬人史</label>
+      ${f.bite ? `<div class="err">有咬人史的案件首版不開放。</div>` : ''}</div>
+      <div class="card"><label for="fo">交接地點（付款後才給接案者）</label><input id="fo" data-f="handover" value="${esc(f.handover)}" placeholder="例如：崇德路社區大門">
+      <label for="fc">緊急聯絡</label><input id="fc" data-f="contact" value="${esc(f.contact)}" placeholder="電話"></div>
+      <div class="card"><label for="fb">預算（元）</label><input id="fb" data-f="budget" inputmode="numeric" value="${esc(f.budget)}" placeholder="自行填寫">
+      ${ref ? `<div class="row" style="margin-top:10px"><span><span class="pill">樣本不足</span> <b>${ref.label}</b><br><span class="small">${esc(f.district)} · 遛狗 60 分 · ${twd(ref.v)}（${ref.range}，營運設定）</span></span><span class="sp"></span><button class="btn2" style="width:auto;padding:0 18px;margin:0" data-a="adopt">採用</button></div>`
+        : `<p class="small">資料累積中，請自行填寫預算。</p>`}
+      <p class="small">參考價不是底價；切換選項不會蓋掉你手填的金額。</p></div>
+      ${err ? `<div class="err">${esc(err)}</div>` : ''}
+      <button class="btn" data-a="publish" ${f.bite ? 'disabled' : ''}>發布需求</button>`;
+  },
+  nego() {
+    const t = task(view.t), th = thread(view.t, view.p), l = th.at(-1);
+    const msgs = S.msgs.filter((m) => m.t === view.t && m.p === view.p);
+    const o = S.orders.find((o) => o.task === t.id && o.status !== 'cancelled');
+    return `${backBtn()}<h1>洽談 · ${esc(t.title)}</h1>
+      ${o ? `<button class="btn" data-a="order" data-o="${o.id}">${o.status === 'pending_payment' ? (me() === t.buyer ? '前往付款' : '等待買方付款') : '查看訂單'}</button>` : ''}
+      <div class="card"><div class="row"><span class="small">${l.by === me() ? '你提出' : '對方提出'} · 第 ${l.v} 版</span><span class="sp"></span><span class="pill ${l.status === 'active' ? 'g' : 'm'}">${{ active: '有效', accepted: '已接受', superseded: '已失效', expired: '已過期' }[l.status]}</span></div>
+      <div class="big">${twd(l.amount)}</div>${kv('時段', `${fmt(t.starts)} · ${t.dur} 分`)}${kv('任務範圍', `遛 ${t.dog.n} 隻${t.dog.size}，全程牽繩`)}
+      ${l.status === 'active' && l.by !== me() && !o ? `<button class="btn" data-a="accept" data-q="${l.id}">接受這個版本</button>` : ''}
+      ${l.status === 'active' && !o ? `<label for="ca">還價</label><div class="row"><input id="ca" inputmode="numeric" style="flex:1" placeholder="金額"><button class="btn2" style="width:auto;padding:0 16px;margin:0" data-a="counter">送出</button></div>` : ''}</div>
+      ${th.length > 1 ? `<div class="card"><b>歷史版本</b>${th.slice(0, -1).map((q) => `<div class="small">v${q.v} · ${twd(q.amount)} · ${USERS[q.by].name}提出 · 已失效</div>`).join('')}</div>` : ''}
+      <h2>站內訊息</h2><div class="card">${msgs.map((m) => `<div class="msg ${m.from === me() ? 'me' : ''}">${esc(m.body)}</div>`).join('') || '<span class="small">請在這裡溝通，勿交換電話或 LINE。</span>'}
+      <div class="row" style="margin-top:8px"><input id="mi" style="flex:1" placeholder="輸入訊息"><button class="btn2" style="width:auto;padding:0 16px;margin:0" data-a="send">送出</button></div></div>
+      ${err ? `<div class="err">${esc(err)}</div>` : ''}`;
+  },
+  order() {
+    const o = order(view.o), t = task(o.task), buyer = me() === o.buyer, prov = me() === o.provider, ops = me() === 'ops';
+    if (!buyer && !prov && !ops) return `${backBtn()}<div class="card">你不是這筆訂單的當事人，看不到內容。</div>`;
+    const tt = refTotals(o.id), ret = o.price - tt.s, c = comm(ret), b = bal(o.id);
+    const reached = { pending_payment: 0, booked: 1, in_progress: 2, awaiting_confirm: 3, completed: o.pay === 'paid_out' ? 4 : 3, cancelled: tt.s ? 4 : 0 }[o.status];
+    const steps = ['付款', '到場', '完工', tt.s ? '退款' : '撥款'];
+    const coupons = S.coupons.filter((x) => x.owner === o.buyer && x.status === 'available' && o.price > x.amount && o.price >= x.min);
+    let act = '';
+    if (o.status === 'pending_payment' && buyer) {
+      const left = Math.max(0, o.deadline - S.now), cAmt = view.coupon ? coupons.find((x) => x.id === view.coupon)?.amount || 0 : 0;
+      act = `<div class="card"><b>再確認一次</b>${kv('時間', `${fmt(t.starts)} · ${t.dur} 分`)}${kv('地點範圍', '台中市' + t.district)}${kv('任務範圍', `遛 ${t.dog.n} 隻${t.dog.size}`)}
+        ${kv('服務價', twd(o.price))}${coupons.length ? `<label for="cp">折抵券</label><select id="cp" data-c="coupon"><option value="">不使用</option>${coupons.map((x) => `<option value="${x.id}" ${view.coupon === x.id ? 'selected' : ''}>折抵 ${twd(x.amount)}（${x.note}）</option>`).join('')}</select>` : ''}
+        ${kv('折抵', cAmt ? '−' + twd(cAmt) : '—')}${kv('實刷金額', `<span class="price">${twd(o.price - cAmt)}</span>`)}
+        <p class="small">取消規則：開工前取消全額原卡退款；接案者取消全額退款。請在 ${Math.floor(left / 60000)} 分鐘內付款。</p>
+        <button class="btn" data-a="pay">前往付款 ${twd(o.price - cAmt)}</button><p class="small">付款由合作金流商的代管刷卡頁處理，App 不存卡號。</p></div>`;
+    } else if (o.status === 'pending_payment') act = `<div class="card mute">等待買方付款。付款成功後才會揭露交接資訊。</div>`;
+    if (o.status === 'booked' && buyer) act = `<div class="card"><div class="small">到場碼（見面時給接案者）</div><div class="code">${o.code}</div>${t.starts > S.now ? `<button class="btn2 r" data-a="cancel">開工前取消（全額退款）</button>` : ''}</div>`;
+    if (o.status === 'booked' && prov) act = `<div class="card"><label for="ci">輸入買方的到場碼</label><input id="ci" inputmode="numeric" maxlength="4" placeholder="切到買方可以看到碼"><button class="btn" data-a="checkin">確認到場</button><button class="btn2 r" data-a="cancel">無法履約，取消</button></div>`;
+    if (o.status === 'in_progress' && prov) act = `<button class="btn" data-a="done">回報完工</button>`;
+    if (o.status === 'in_progress' && buyer) act = `<div class="card mute">接案者已到場，遛狗進行中。</div>`;
+    if (o.status === 'awaiting_confirm' && buyer) act = `<button class="btn" data-a="confirm">確認完工</button>`;
+    if (o.status === 'awaiting_confirm' && prov) act = `<div class="card mute">等待買方確認；24 小時未回應自動確認。</div>`;
+    const paid = o.pay !== 'unpaid' && o.status !== 'cancelled';
+    const ds = S.disputes.filter((d) => d.order === o.id);
+    return `${backBtn()}<h1>${esc(t.title)}</h1>
+      <div class="card"><div class="row"><span class="pill ${o.status === 'completed' ? 'g' : ''}">${ORD[o.status]}</span>${o.status !== 'pending_payment' ? `<span class="pill m">${PAY[o.pay]}</span>` : ''}${o.cancel ? `<span class="small">${esc(o.cancel)}</span>` : ''}</div>
+      <div class="steps">${steps.map((s, i) => `<div class="${i < reached ? 'd' : ''}"><i></i>${s}</div>`).join('')}</div>
+      ${kv('時間', `${fmt(t.starts)} · ${t.dur} 分`)}${kv('區域', t.district)}</div>
+      ${paid || (ops && o.pay !== 'unpaid') ? `<div class="card"><b>交接資訊</b><span class="small">（僅當事人可見）</span>${kv('交接點', esc(t.priv.handover))}${kv('緊急聯絡', esc(t.priv.contact))}</div>` : ''}
+      ${act}
+      <div class="card"><b>${buyer ? '我的帳單' : prov ? '接案方帳單' : '金額'}</b>
+        ${buyer ? kv('服務價', twd(o.price)) + (o.coupon ? kv('折抵券', '−' + twd(o.coupon)) : '') + kv('實刷', twd(o.charge || o.price)) + (tt.c ? kv('原卡退款', twd(tt.c)) : '')
+          : kv('服務價', twd(o.price)) + (tt.s ? kv('已退服務價金', '−' + twd(tt.s)) : '') + kv('平台費 5%', '−' + twd(c)) + kv('預計實收', `<span class="price">${twd(ret - c)}</span>`) + kv('已撥款', twd(b.provider_paid_out || 0)) + (b.provider_clawback ? kv('待追回', twd(b.provider_clawback)) : '')}
+        ${tt.c ? `<p class="small">退款申請已送出原卡退款；實際入帳時間依發卡銀行。</p>` : ''}
+        ${o.status === 'completed' && o.pay === 'pending_payout' ? `<p class="small">完工後 48 小時觀察期結束才撥款。可按上方「快轉 49 時」。</p>` : ''}</div>
+      ${ds.map((d) => `<div class="card"><div class="row"><b>問題回報</b><span class="sp"></span><span class="pill">${d.status}</span></div><p class="small">${esc(d.cat)}：${esc(d.text)}</p>${d.decision ? `<p class="small">裁決：${esc(d.decision)}</p>` : ''}</div>`).join('')}
+      ${(buyer || prov) && o.pay !== 'unpaid' ? `<button class="btn2" data-a="dispute">回報問題</button><button class="btn2" data-a="nego" data-t="${o.task}" data-p="${o.provider}">站內聊天</button>` : ''}
+      ${prov && o.status === 'completed' ? shareBtn('helper', '分享接案心得到 Threads', `今天在「有空」接了${t.district}的遛狗任務，${t.dur} 分鐘。台中有空的人也可以來接案`, '?join=helper', '台中接案') : ''}
+      ${ops ? ledgerTable(o.id) : ''}
+      <p class="small" style="margin-top:12px;color:var(--or)">緊急狀況（人身、寵物走失或受傷）請先撥 110／119 或聯絡動物醫院，再回報平台。</p>`;
+  },
+  msgs() {
+    if (me() === 'ops') return `<div class="card mute">營運角色沒有洽談。</div>`;
+    const th = {};
+    for (const q of S.quotes) { const t = task(q.task); if (t.buyer === me() || q.provider === me()) th[q.task + '|' + q.provider] = q; }
+    const list = Object.values(th);
+    return `<h1>訊息</h1>${list.length ? list.map((q) => { const t = task(q.task), l = thread(q.task, q.provider).at(-1); return `<button class="card tap" data-a="nego" data-t="${q.task}" data-p="${q.provider}"><div class="row"><b>${esc(t.title)}</b><span class="sp"></span><span class="price">${twd(l.amount)}</span></div><div class="small">${t.district} · 第 ${l.v} 版 · ${t.buyer === me() ? '我是委託方' : '我是接案方'}</div>${l.status === 'active' && l.by !== me() ? '<span class="pill">等你回覆</span>' : ''}</button>`; }).join('') : `<div class="card mute">還沒有洽談。</div>`}`;
+  },
+  orders() {
+    const list = S.orders.filter((o) => o.buyer === me() || o.provider === me() || me() === 'ops').reverse();
+    const mine = S.tasks.filter((t) => t.buyer === me());
+    return `<h1>訂單</h1>${list.length ? list.map((o) => { const t = task(o.task); return `<button class="card tap" data-a="order" data-o="${o.id}"><div class="row"><b>${esc(t.title)}</b><span class="sp"></span><span class="pill ${o.status === 'completed' ? 'g' : ''}">${ORD[o.status]}</span></div><div class="small">${t.district} · ${fmt(t.starts)} · ${o.buyer === me() ? '委託' : o.provider === me() ? '接案' : '營運檢視'} · ${twd(o.price)}</div></button>`; }).join('') : `<div class="card mute">還沒有訂單。</div>`}
+      ${mine.length ? `<h2>我發布的需求</h2>${mine.map((t) => `<button class="card tap" data-a="task" data-t="${t.id}"><div class="row"><b>${esc(t.title)}</b><span class="sp"></span><span class="small">${{ published: '已刊登', negotiating: '洽談中', awaiting_payment: '待付款', booked: '已成立', cancelled: '已取消' }[t.status]}</span></div></button>`).join('')}` : ''}`;
+  },
+  block() {
+    if (me() === 'ops') return V.ops();
+    const lv = levelOf(levelCount(me())), n = levelCount(me());
+    const cps = S.coupons.filter((c) => c.owner === me() && c.status === 'available');
+    const done = S.orders.filter((o) => o.provider === me() && o.status === 'completed').length;
+    return `<h1>我的街區</h1>
+      <div class="card" style="border-color:rgba(255,138,61,.5)"><div class="small">目前等級</div><div class="big" style="color:var(--lime)">${lv.name}</div>
+        ${lv.next ? `<div style="height:8px;background:var(--line);border-radius:4px;margin:10px 0"><div style="height:8px;border-radius:4px;background:var(--or);width:${Math.round(100 * n / (n + lv.next.need))}%"></div></div><div>再完成 ${lv.next.need} 筆合格任務升級「${lv.next.name}」</div>` : '<div>已是最高等級</div>'}
+        <p class="small">完工後 48 小時觀察期結束才計入；全退或拒付不計。</p></div>
+      <div class="card"><b>已解鎖權益</b>${lv.perks.map((p) => `<div>✓ ${p}</div>`).join('')}</div>
+      <div class="card"><b>可用優惠券</b>${cps.length ? cps.map((c) => `<div>${twd(c.amount)} 折抵（${c.note}）· 服務價需高於 ${twd(c.min)}</div>`).join('') : '<div class="mute">目前沒有</div>'}</div>
+      <div class="card"><b>推薦連結</b><p class="small">朋友首筆付費任務完工並通過觀察期後，你拿到一張 NT$5 折抵券。</p>${shareBtn('referral', '分享推薦連結到 Threads', '最近在用「有空」，台中找人遛狗、或自己有空接案都可以。用我的連結註冊', '')}<button class="btn2" data-a="copy">複製推薦連結</button></div>
+      <div class="card">${kv('接案者驗證', S.verified[me()] ? '<span style="color:var(--lime)">身分已驗證</span>' : '尚未驗證')}${kv('完成接案', done + ' 筆')}${kv('手機', '已驗證（不代表身分核驗）')}</div>
+      <button class="btn2 r" data-a="del">刪除帳號</button>${flash ? `<div class="ok">${esc(flash)}</div>` : ''}`;
+  },
+  ops() {
+    const ds = S.disputes.slice().reverse();
+    const pend = S.orders.filter((o) => o.pay === 'pending_payout').length;
+    return `<h1>營運後台</h1><div class="card">${kv('未結爭議', ds.filter((d) => d.status !== '已裁決').length)}${kv('待撥款訂單', pend)}${kv('正式收款', '<span style="color:var(--or)">關閉（未核准）</span>')}</div>
+      <h2>Threads 分享成效</h2><div class="card">${(() => { const sh = S.shares || []; const by = {}; sh.forEach((x) => by[x.where] = (by[x.where] || 0) + 1);
+        const L = { task: '任務頁', done: '完工頁', referral: '我的街區推薦', helper: '接案者心得' };
+        return sh.length ? Object.entries(by).map(([k, v]) => kv(L[k] || k, v + ' 次')).join('') + `<p class="small">連結帶 ref（推薦碼）與 utm_campaign，正式版可對到註冊與首單。</p>` : '<span class="mute">還沒有分享紀錄。切到買方或接案者按「分享到 Threads」。</span>'; })()}</div>
+      <h2>爭議隊列</h2>${ds.length ? ds.map((d) => { const o = order(d.order); return `<div class="card"><div class="row"><b>${esc(task(o.task).title)}</b><span class="sp"></span><span class="pill">${d.status}</span></div><p class="small">${esc(d.cat)}：${esc(d.text)} · 服務價 ${twd(o.price)} · 已退 ${twd(refTotals(o.id).s)}</p>
+        ${d.status !== '已裁決' ? `<div class="seg"><button data-a="decide" data-d="${d.id}" data-v="0">不退</button><button data-a="decide" data-d="${d.id}" data-v="200">部分退 200</button><button data-a="decide" data-d="${d.id}" data-v="all">全退</button></div>` : `<p class="small">${esc(d.decision)}</p>`}
+        <button class="btn2" data-a="order" data-o="${o.id}">看訂單與帳本</button></div>`; }).join('') : `<div class="card mute">目前沒有爭議。切到買方，在訂單裡按「回報問題」。</div>`}
+      ${err ? `<div class="err">${esc(err)}</div>` : ''}`;
+  },
+};
+const ACCT = { card_charged: '刷卡收款', card_refunded: '原卡退款', promo_expense: '促銷支出', provider_payable: '應付接案者', platform_commission: '平台佣金', provider_paid_out: '已撥款', provider_clawback: '待追回' };
+function ledgerTable(oid) {
+  const L = S.ledger.filter((l) => l.order === oid), b = bal(oid);
+  return `<div class="card"><b>帳本（只新增、不覆寫）</b><table><tr><th>帳戶</th><th>說明</th><th class="n">金額</th></tr>${L.map((l) => `<tr><td>${ACCT[l.acct]}</td><td>${esc(l.memo)}</td><td class="n">${l.amt}</td></tr>`).join('')}</table>
+    <p class="small">餘額：${Object.entries(b).map(([k, v]) => `${ACCT[k]} ${v}`).join('、')}</p></div>`;
+}
+function card(t, flat) {
+  const inner = `<div class="row"><span class="pill">遛狗</span><span class="small">${t.district}</span><span class="sp"></span><span class="price">${twd(t.budget)}</span></div>
+    <div style="font-weight:600;margin:4px 0">${esc(t.title)}</div><div class="small">${fmt(t.starts)} · ${t.dur} 分 · ${t.dog.n} 隻${t.dog.size}${t.buyer === me() ? ' · 我發的' : ''}</div>`;
+  return flat ? `<div class="card">${inner}</div>` : `<button class="card tap" data-a="task" data-t="${t.id}" aria-label="遛狗，${t.district}，${esc(t.title)}，預算 ${t.budget} 元">${inner}</button>`;
+}
+
+/* ---------- 動作 ---------- */
+const ACT = {
+  back, reset() { S = fresh(); stack = []; view = { name: 'home' }; flash = null; save(); render(); },
+  skip15() { S.now += 15 * 60e3; tick(); save(); render(); },
+  skip49() { S.now += 49 * H; tick(); save(); render(); celebrate(); },
+  role(e) { S.role = e.dataset.r; stack = []; view = { name: S.role === 'ops' ? 'block' : 'home' }; flash = null; save(); render(); },
+  tab(e) { stack = []; view = { name: e.dataset.t }; err = null; flash = null; render(); },
+  task(e) { go('task', { id: e.dataset.t }); },
+  nego(e) { go('nego', { t: e.dataset.t, p: e.dataset.p }); },
+  order(e) { go('order', { o: e.dataset.o }); },
+  kyc() { S.verified[me()] = true; save(); render(); },
+  quote(e) {
+    const a = parseInt($('#qa').value, 10); if (!(a > 0)) return;
+    S.quotes.push({ id: id('q'), task: e.dataset.t, provider: me(), by: me(), v: 1, amount: a, status: 'active' });
+    task(e.dataset.t).status = 'negotiating'; save(); view = { name: 'nego', t: e.dataset.t, p: me() }; render();
+  },
+  counter() {
+    const a = parseInt($('#ca').value, 10); if (!(a > 0)) return;
+    const th = thread(view.t, view.p); th.forEach((q) => { if (q.status === 'active') q.status = 'superseded'; });
+    S.quotes.push({ id: id('q'), task: view.t, provider: view.p, by: me(), v: th.length + 1, amount: a, status: 'active' }); save(); render();
+  },
+  accept(e) {
+    const q = S.quotes.find((x) => x.id === e.dataset.q), t = task(q.task);
+    if (q.status !== 'active') { err = '此報價已失效，請看最新版本'; return render(); }
+    if (S.orders.some((o) => o.task === t.id && o.status !== 'cancelled')) { err = '此任務已有訂單'; return render(); }
+    q.status = 'accepted'; t.status = 'awaiting_payment';
+    const o = { id: id('o'), task: t.id, buyer: t.buyer, provider: q.provider, price: q.amount, coupon: 0, charge: q.amount, status: 'pending_payment', pay: 'unpaid', deadline: S.now + 15 * 60e3 };
+    S.orders.push(o); save(); go('order', { o: o.id });
+  },
+  send() {
+    const v = $('#mi').value.trim(); if (!v) return;
+    S.msgs.push({ t: view.t, p: view.p, from: me(), body: filterText(v) }); save(); render();
+  },
+  adopt() { view.f.budget = '500'; render(); },
+  dur(e) { view.f.dur = +e.dataset.v; render(); },
+  size(e) { view.f.size = e.dataset.v; render(); },
+  publish() {
+    const f = view.f, b = parseInt(f.budget, 10);
+    if (!(b > 0)) err = '請填預算'; else if (!f.handover || !f.contact) err = '請填交接地點與緊急聯絡'; else err = null;
+    if (err) return render();
+    const t = { id: id('t'), buyer: me(), district: f.district, title: f.title || '遛狗', dur: f.dur, budget: b, starts: S.now + f.hrs * H, status: 'published', dog: { n: +f.n, size: f.size, pulls: f.pulls, notes: f.pulls ? '會暴衝，請收短牽繩' : '' }, priv: { handover: f.handover, contact: f.contact } };
+    S.tasks.push(t); save(); stack = []; view = { name: 'task', id: t.id }; flash = null; render();
+  },
+  pay() {
+    const o = order(view.o), c = view.coupon ? S.coupons.find((x) => x.id === view.coupon) : null, amt = o.price - (c?.amount || 0);
+    sheet(`<h2 style="margin-top:0">測試刷卡頁（Sandbox）</h2><p class="mute">模擬金流商的代管刷卡頁，不會真實扣款。</p><div class="big">${twd(amt)}</div>
+      <button class="btn" data-a="paid">確認付款</button><button class="btn2" data-a="close">取消</button>`);
+  },
+  paid() {
+    closeSheet();
+    const o = order(view.o);
+    if (S.now > o.deadline || o.status !== 'pending_payment') { tick(); err = null; save(); return render(); }
+    const c = view.coupon ? S.coupons.find((x) => x.id === view.coupon) : null;
+    if (c) { o.coupon = c.amount; o.couponId = c.id; c.status = 'redeemed'; }
+    o.charge = o.price - o.coupon; o.status = 'booked'; o.pay = 'paid'; o.code = String(Math.floor(Math.random() * 1e4)).padStart(4, '0');
+    task(o.task).status = 'booked'; reconcile(o, '付款成功'); save(); render();
+  },
+  checkin() { const o = order(view.o); if ($('#ci').value !== o.code) { alertBox('到場碼不對，切到買方看一下'); return; } o.status = 'in_progress'; save(); render(); },
+  done() { const o = order(view.o); o.status = 'awaiting_confirm'; o.doneAt = S.now; save(); render(); },
+  confirm() { const o = order(view.o); o.status = 'completed'; o.completedAt = S.now; o.pay = 'pending_payout'; save(); view = { name: 'done', o: o.id }; render(); },
+  cancel() {
+    const o = order(view.o), byProv = me() === o.provider;
+    const card = refund(o, o.price - refTotals(o.id).s, byProv ? '接案者取消' : '買方開工前取消');
+    o.status = 'cancelled'; o.cancel = (byProv ? '接案者取消' : '買方取消') + `，已原卡退 ${twd(card)}`; task(o.task).status = byProv ? 'published' : 'cancelled'; save(); render();
+  },
+  dispute() {
+    sheet(`<h2 style="margin-top:0">回報問題</h2><label for="dc">類型</label><select id="dc"><option>對方未到</option><option>只完成部分</option><option>內容不符</option><option>人身或寵物安全</option></select>
+      <label for="dt">發生了什麼</label><textarea id="dt" rows="3">只走了 30 分鐘就回來</textarea><p class="small">客服會查閱約定、到場紀錄與訊息後書面回覆；案件未結前暫停撥款。</p>
+      <button class="btn" data-a="dsub">送出</button><button class="btn2" data-a="close">取消</button>`);
+  },
+  dsub() { S.disputes.push({ id: id('d'), order: view.o, cat: $('#dc').value, text: $('#dt').value, status: '已受理', at: S.now }); closeSheet(); save(); render(); },
+  decide(e) {
+    const d = S.disputes.find((x) => x.id === e.dataset.d), o = order(d.order), remain = o.price - refTotals(o.id).s;
+    const amt = e.dataset.v === 'all' ? remain : +e.dataset.v;
+    try {
+      let card = 0; if (amt > 0) card = refund(o, amt, '爭議裁決');
+      d.status = '已裁決'; d.at = S.now; d.decision = amt ? `退服務價金 ${twd(amt)}，原卡退 ${twd(card)}；7 日內可申覆一次` : '不退款，理由已書面通知；7 日內可申覆一次';
+      if (e.dataset.v === 'all' && ['booked', 'in_progress', 'awaiting_confirm'].includes(o.status)) { o.status = 'cancelled'; o.cancel = '爭議全退'; }
+      if (o.status === 'awaiting_confirm') { o.status = 'completed'; o.completedAt = S.now; o.pay = 'pending_payout'; }
+      err = null;
+    } catch (x) { err = String(x); }
+    save(); render();
+  },
+  copy() { try { navigator.clipboard.writeText(SITE + '/?ref=' + REF[me()]).then(() => { flash = '已複製推薦連結'; render(); }, () => { flash = SITE + '/?ref=' + REF[me()]; render(); }); } catch { flash = SITE + '/?ref=' + REF[me()]; render(); } },
+  del() {
+    const live = S.orders.some((o) => (o.buyer === me() || o.provider === me()) && !['completed', 'cancelled'].includes(o.status) || ['paid', 'pending_payout'].includes(o.pay) && (o.buyer === me() || o.provider === me()));
+    flash = live ? '仍有進行中或待撥款的訂單，完成後會自動刪除。' : '已送出刪除（測試版不會真的刪掉示範帳號）。'; render();
+  },
+  close: () => closeSheet(), seen() { S.levelSeen[me()] = levelOf(levelCount(me())).i; save(); $('#layer').innerHTML = ''; render(); },
+  fav() { flash = '已收藏這位幫手'; render(); },
+};
+V.done = () => {
+  const o = order(view.o), t = task(o.task);
+  return `<div class="card" style="text-align:center;padding:24px"><svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c6f432"/><path d="M7 12.5l3 3 7-7" stroke="#111" stroke-width="2.4" fill="none"/></svg>
+    <h1>任務完成</h1><div>${esc(t.title)} · ${t.district} · ${t.dur} 分</div><div class="mute">實刷 ${twd(o.charge)}</div></div>
+    <div class="card">48 小時觀察期結束後計入等級。按上方「快轉 49 時」就會撥款給接案者，並顯示升級。</div>
+    <button class="btn2" data-a="fav">收藏這位幫手</button>${shareBtn('done', '分享到 Threads', `在「有空」找到${t.district}的鄰居幫忙遛狗，${t.dur} 分鐘 ${twd(o.price)}。用我的連結註冊，首單完工我們都有回饋`, '')}${flash ? `<div class="ok">${esc(flash)}</div>` : ''}
+    <button class="btn" data-a="order" data-o="${o.id}">查看訂單</button>`;
+};
+function sheet(h) { $('#layer').innerHTML = `<div class="sheet" data-a="closebg"><div role="dialog" aria-modal="true">${h}</div></div>`; }
+function closeSheet() { $('#layer').innerHTML = ''; }
+function alertBox(m) { sheet(`<p>${esc(m)}</p><button class="btn" data-a="close">好</button>`); }
+function celebrate() {
+  if (me() !== 'b') return;
+  const lv = levelOf(levelCount('b'));
+  if (lv.i <= (S.levelSeen.b || 0)) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bits = reduce ? '' : Array.from({ length: 16 }, (_, i) => `<span class="burst" style="background:${i % 2 ? '#ff8a3d' : '#c6f432'};--x:${Math.round(Math.cos(i) * 150)}px;--y:${-60 - (i * 37) % 260}px;animation-delay:${i * 30}ms"></span>`).join('');
+  $('#layer').innerHTML = `<div class="cele" role="dialog" aria-label="升級">${bits}<svg class="house" width="96" height="96" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#c6f432"/></svg>
+    <h1 style="margin-top:16px">升級為「${lv.name}」</h1><p class="mute">解鎖：${lv.perks.slice(-2).join('、')}</p><button class="btn" style="max-width:280px" data-a="seen">太好了</button></div>`;
+}
+
+const ICON = { home: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', post: 'M12 5v14M5 12h14', msgs: 'M4 5h16v11H8l-4 4z', orders: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h4', block: 'M3 11l9-7 9 7v9H3z' };
+function render() {
+  $('#roles').innerHTML = ['b', 'p', 'q', 'ops'].map((r) => `<button role="tab" aria-selected="${S.role === r}" class="${S.role === r ? 'on' : ''}" data-a="role" data-r="${r}">${USERS[r].label}</button>`).join('');
+  $('#clk').textContent = '模擬 ' + new Date(S.now).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  const tabs = me() === 'ops' ? [['block', '營運後台'], ['orders', '訂單']] : [['home', '附近任務'], ['post', '發布需求'], ['msgs', '訊息'], ['orders', '訂單'], ['block', '我的街區']];
+  const waiting = S.quotes.some((q) => { const t = task(q.task); return q.status === 'active' && q.by !== me() && (t.buyer === me() || q.provider === me()); });
+  const root = stack[0]?.name || view.name;
+  $('#tabs').innerHTML = tabs.map(([k, l]) => `<button class="${root === k ? 'on' : ''} ${k === 'msgs' && waiting ? 'dot' : ''}" data-a="tab" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>${l}</button>`).join('');
+  $('#main').innerHTML = (V[view.name] || V.home)();
+}
+document.addEventListener('click', (ev) => {
+  const sh = ev.target.closest('[data-share]');
+  if (sh) { (S.shares ||= []).push({ where: sh.dataset.share, who: me(), at: S.now }); save(); return; }
+  const el = ev.target.closest('[data-a]'); if (!el) return;
+  if (el.dataset.a === 'closebg') { if (ev.target === el) closeSheet(); return; }
+  const f = ACT[el.dataset.a]; if (f) { ev.preventDefault(); f(el); }
+});
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (el.dataset.f && view.f) { view.f[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; if (el.type === 'checkbox' || el.tagName === 'SELECT') render(); }
+  if (el.dataset.c === 'district') { view.d = el.value; render(); }
+  if (el.dataset.c === 'coupon') { view.coupon = el.value; render(); }
+});
+render();
+}
+</script>
+</body>
+</html>
