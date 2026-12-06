@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>有空 測試版</title>
+<link rel="icon" href="../img/favicon.png">
 <meta name="description" content="有空的網頁測試版：一個人切換買方、接案者、營運三種角色，走完一筆遛狗任務。不會真實扣款。">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,8 +55,9 @@ input,select,textarea{width:100%;font-size:16px;background:#0f1526;border:1px so
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:40px;border:1px solid var(--line);background:none;border-radius:10px;cursor:pointer}
 .seg button.on{background:var(--lime);color:#111;font-weight:700;border-color:var(--lime)}
-.hero{border-radius:20px;padding:18px;background:linear-gradient(140deg,#1b2440,#0b1020 70%);border:1px solid var(--line);position:relative;overflow:hidden;margin-bottom:14px}
-.hero svg{position:absolute;right:-10px;bottom:-6px;width:170px;height:120px;opacity:.9}
+.hero{border-radius:20px;padding:22px 18px;min-height:220px;border:1px solid var(--line);position:relative;overflow:hidden;margin-bottom:14px}
+.empty{display:block;width:150px;height:150px;margin:6px auto 4px}.empty+p{text-align:center;margin:0}
+.badge{width:76px;height:76px;flex:none}
 .hero .t{font-size:13px;color:var(--or);font-weight:700}
 .hero h1{position:relative;max-width:65%}
 .back{background:none;border:0;color:var(--lime);font-size:15px;padding:6px 0;cursor:pointer;min-height:40px}
@@ -98,6 +100,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const twd = (n) => 'NT$' + Number(n || 0).toLocaleString('zh-TW');
 const H = 3600e3;
+const IMG = /\/youkong\/app\//.test(location.pathname) ? '../img/' : 'img/';
 const DISTRICTS = ['北屯區','西屯區','南屯區','北區','中區','東區','南區','西區','太平區','大里區','潭子區','大雅區'];
 const USERS = {
   b: { name: '北屯阿明', label: '買方 阿明' },
@@ -194,14 +197,12 @@ const me = () => S.role;
 const V = {
   home() {
     const list = S.tasks.filter((t) => ['published', 'negotiating'].includes(t.status) && t.starts > S.now && (!view.d || t.district === view.d));
-    return `<div class="hero"><div class="t">台中北屯 · 試營運</div><h1>今天誰剛好有空，幫你遛狗？</h1>
-      <svg viewBox="0 0 170 120" aria-hidden="true"><rect x="10" y="40" width="38" height="80" fill="#1f2a4a"/><rect x="52" y="20" width="44" height="100" fill="#26335a"/><rect x="100" y="55" width="34" height="65" fill="#1f2a4a"/><rect x="138" y="35" width="30" height="85" fill="#26335a"/>
-      ${[[18,52],[30,52],[18,70],[60,32],[74,32],[60,50],[82,68],[108,66],[118,80],[146,48],[146,66]].map(([x,y])=>`<rect x="${x}" y="${y}" width="8" height="8" fill="#ff8a3d" opacity=".8"/>`).join('')}
-      <circle cx="76" cy="10" r="7" fill="#ff8a3d"/><path d="M76 17 L76 30" stroke="#ff8a3d" stroke-width="3"/></svg>
+    return `<div class="hero" style="background:linear-gradient(90deg,rgba(11,16,32,.92) 30%,rgba(11,16,32,.2)),url(${IMG}home_hero.webp) right center/cover"><div class="t">台中北屯 · 試營運</div><h1>今天誰剛好有空，幫你遛狗？</h1>
+
       <div class="row" style="position:relative"><button class="btn" style="flex:1" data-a="tab" data-t="post">發布需求</button></div></div>
       <div class="row"><select data-c="district" aria-label="行政區">${['', ...DISTRICTS].map((d) => `<option value="${d}" ${d === (view.d || '') ? 'selected' : ''}>${d || '全部行政區'}</option>`).join('')}</select></div>
       <h2>附近遛狗任務 · ${list.length} 筆</h2>
-      ${list.length ? list.map((t) => card(t)).join('') : `<div class="card mute">這附近還沒有任務，換個行政區或自己發一個。</div>`}`;
+      ${list.length ? list.map((t) => card(t)).join('') : `<div class="card mute"><img class="empty" src="${IMG}empty_tasks.webp" alt=""><p>這附近還沒有任務，換個行政區或自己發一個。</p></div>`}`;
   },
   task() {
     const t = task(view.id), mine = t.buyer === me();
@@ -304,12 +305,12 @@ const V = {
     const th = {};
     for (const q of S.quotes) { const t = task(q.task); if (t.buyer === me() || q.provider === me()) th[q.task + '|' + q.provider] = q; }
     const list = Object.values(th);
-    return `<h1>訊息</h1>${list.length ? list.map((q) => { const t = task(q.task), l = thread(q.task, q.provider).at(-1); return `<button class="card tap" data-a="nego" data-t="${q.task}" data-p="${q.provider}"><div class="row"><b>${esc(t.title)}</b><span class="sp"></span><span class="price">${twd(l.amount)}</span></div><div class="small">${t.district} · 第 ${l.v} 版 · ${t.buyer === me() ? '我是委託方' : '我是接案方'}</div>${l.status === 'active' && l.by !== me() ? '<span class="pill">等你回覆</span>' : ''}</button>`; }).join('') : `<div class="card mute">還沒有洽談。</div>`}`;
+    return `<h1>訊息</h1>${list.length ? list.map((q) => { const t = task(q.task), l = thread(q.task, q.provider).at(-1); return `<button class="card tap" data-a="nego" data-t="${q.task}" data-p="${q.provider}"><div class="row"><b>${esc(t.title)}</b><span class="sp"></span><span class="price">${twd(l.amount)}</span></div><div class="small">${t.district} · 第 ${l.v} 版 · ${t.buyer === me() ? '我是委託方' : '我是接案方'}</div>${l.status === 'active' && l.by !== me() ? '<span class="pill">等你回覆</span>' : ''}</button>`; }).join('') : `<div class="card mute"><img class="empty" src="${IMG}empty_messages.webp" alt=""><p>還沒有洽談。接案者報價後會出現在這裡。</p></div>`}`;
   },
   orders() {
     const list = S.orders.filter((o) => o.buyer === me() || o.provider === me() || me() === 'ops').reverse();
     const mine = S.tasks.filter((t) => t.buyer === me());
-    return `<h1>訂單</h1>${list.length ? list.map((o) => { const t = task(o.task); return `<button class="card tap" data-a="order" data-o="${o.id}"><div class="row"><b>${esc(t.title)}</b><span class="sp"></span><span class="pill ${o.status === 'completed' ? 'g' : ''}">${ORD[o.status]}</span></div><div class="small">${t.district} · ${fmt(t.starts)} · ${o.buyer === me() ? '委託' : o.provider === me() ? '接案' : '營運檢視'} · ${twd(o.price)}</div></button>`; }).join('') : `<div class="card mute">還沒有訂單。</div>`}
+    return `<h1>訂單</h1>${list.length ? list.map((o) => { const t = task(o.task); return `<button class="card tap" data-a="order" data-o="${o.id}"><div class="row"><b>${esc(t.title)}</b><span class="sp"></span><span class="pill ${o.status === 'completed' ? 'g' : ''}">${ORD[o.status]}</span></div><div class="small">${t.district} · ${fmt(t.starts)} · ${o.buyer === me() ? '委託' : o.provider === me() ? '接案' : '營運檢視'} · ${twd(o.price)}</div></button>`; }).join('') : `<div class="card mute"><img class="empty" src="${IMG}empty_orders.webp" alt=""><p>還沒有訂單。</p></div>`}
       ${mine.length ? `<h2>我發布的需求</h2>${mine.map((t) => `<button class="card tap" data-a="task" data-t="${t.id}"><div class="row"><b>${esc(t.title)}</b><span class="sp"></span><span class="small">${{ published: '已刊登', negotiating: '洽談中', awaiting_payment: '待付款', booked: '已成立', cancelled: '已取消' }[t.status]}</span></div></button>`).join('')}` : ''}`;
   },
   block() {
@@ -318,7 +319,7 @@ const V = {
     const cps = S.coupons.filter((c) => c.owner === me() && c.status === 'available');
     const done = S.orders.filter((o) => o.provider === me() && o.status === 'completed').length;
     return `<h1>我的街區</h1>
-      <div class="card" style="border-color:rgba(255,138,61,.5)"><div class="small">目前等級</div><div class="big" style="color:var(--lime)">${lv.name}</div>
+      <div class="card" style="border-color:rgba(255,138,61,.5)"><div class="row"><img class="badge" src="${IMG}badge_lv${lv.i}.webp" alt=""><div><div class="small">目前等級</div><div class="big" style="color:var(--lime)">${lv.name}</div></div></div>
         ${lv.next ? `<div style="height:8px;background:var(--line);border-radius:4px;margin:10px 0"><div style="height:8px;border-radius:4px;background:var(--or);width:${Math.round(100 * n / (n + lv.next.need))}%"></div></div><div>再完成 ${lv.next.need} 筆合格任務升級「${lv.next.name}」</div>` : '<div>已是最高等級</div>'}
         <p class="small">完工後 48 小時觀察期結束才計入；全退或拒付不計。</p></div>
       <div class="card"><b>已解鎖權益</b>${lv.perks.map((p) => `<div>✓ ${p}</div>`).join('')}</div>
@@ -460,7 +461,7 @@ function celebrate() {
   if (lv.i <= (S.levelSeen.b || 0)) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bits = reduce ? '' : Array.from({ length: 16 }, (_, i) => `<span class="burst" style="background:${i % 2 ? '#ff8a3d' : '#c6f432'};--x:${Math.round(Math.cos(i) * 150)}px;--y:${-60 - (i * 37) % 260}px;animation-delay:${i * 30}ms"></span>`).join('');
-  $('#layer').innerHTML = `<div class="cele" role="dialog" aria-label="升級">${bits}<svg class="house" width="96" height="96" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#c6f432"/></svg>
+  $('#layer').innerHTML = `<div class="cele" role="dialog" aria-label="升級">${bits}<img class="house" src="${IMG}badge_lv${lv.i}.webp" width="180" height="180" alt="">
     <h1 style="margin-top:16px">升級為「${lv.name}」</h1><p class="mute">解鎖：${lv.perks.slice(-2).join('、')}</p><button class="btn" style="max-width:280px" data-a="seen">太好了</button></div>`;
 }
 
