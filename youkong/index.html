@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>有空｜附近有人，剛好有空</title>
-<meta name="description" content="台中北屯試營運：找附近剛好有空的人幫你遛狗，或自己有空就接案。目前開放網頁測試版。">
+<title>有空｜台中找人幫忙：遛狗、排隊、跑腿、搬家、打掃</title>
+<link rel="canonical" href="https://happydog.tw/youkong/">
+<meta name="description" content="台中找人幫忙：遛狗、代排隊、跑腿代購、搬家幫手、居家打掃、家具組裝、活動人力、運動陪練。接案者身分驗證，App 內付款，完工後才撥款。">
 <meta property="og:title" content="有空｜附近有人，剛好有空">
 <meta property="og:description" content="台中北屯試營運：找附近剛好有空的人幫你遛狗，或自己有空就接案。">
 <meta property="og:url" content="https://happydog.tw/youkong/">
@@ -49,15 +50,15 @@ a{color:inherit}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.scene{order:-1}}
 </style>
 <div class="wrap">
-  <header class="top"><a class="logo" href="./"><i></i>有空</a><span class="tag">台中北屯 試營運</span></header>
+  <header class="top"><a class="logo" href="./"><i></i>有空</a><span class="tag">台中試營運</span></header>
 
   <section class="hero">
     <div>
       <div id="refNote" class="note" hidden></div>
       <div id="taskNote" class="note" hidden></div>
-      <div class="kick">遛狗先開始</div>
+      <div class="kick">遛狗、排隊、跑腿、搬運、打掃…</div>
       <h1>附近有人，<br>剛好有空。</h1>
-      <p>傍晚來不及回家遛狗？在有空發一則需求，附近完成身分驗證的人會報價，你選一個、在 App 裡付款，完工確認後才撥款給對方。</p>
+      <p>來不及回家遛狗、名店要排隊、IKEA 衣櫃組不起來？在有空發一則需求，附近完成身分驗證的人會報價，你選一個、在 App 裡付款，完工確認後才撥款給對方。</p>
       <div class="cta"><a class="btn" href="app/">玩網頁測試版</a><a class="btn2" href="#helper">我想接案</a></div>
     </div>
     <img class="scene" src="img/home_hero.webp" width="1536" height="1024" alt="夜晚的台中街區，騎樓下店家亮著燈" fetchpriority="high">
@@ -67,6 +68,8 @@ a{color:inherit}
 <style>
 .band{padding:44px 0;border-top:1px solid var(--line)}
 .band h2{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:0 0 20px}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cat-grid a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none}.cat-grid a:hover{border-color:var(--lime)}.cat-grid b{display:block;font-size:18px}.cat-grid span{color:var(--mute);font-size:14px}.note2{color:var(--mute);font-size:15px;margin:14px 0 0}
+@media (max-width:760px){.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .step b{display:block;font-size:18px;margin-bottom:6px}
@@ -79,10 +82,26 @@ a{color:inherit}
 @media (max-width:760px){.steps,.facts{grid-template-columns:1fr}}
 </style>
 <section class="band"><div class="wrap">
-  <h2>一筆遛狗任務怎麼完成</h2>
+  <h2>可以找人做什麼</h2>
+  <div class="cat-grid">
+    <a href="s/dog-walking/"><b>遛狗</b><span>指定地點交接，全程牽繩</span></a>
+    <a href="s/queue/"><b>排隊代排</b><span>名店、限量商品</span></a>
+    <a href="s/errand/"><b>跑腿代購</b><span>領包裹、代買、送東西</span></a>
+    <a href="s/moving/"><b>搬運幫手</b><span>小搬家、搬上樓</span></a>
+    <a href="s/cleaning/"><b>居家打掃</b><span>退租清潔、廚房浴室</span></a>
+    <a href="s/handyman/"><b>組裝小修</b><span>IKEA 組裝、掛畫、換燈泡</span></a>
+    <a href="s/event-help/"><b>活動幫手</b><span>市集顧攤、場佈</span></a>
+    <a href="s/sports-partner/"><b>運動陪練</b><span>羽球、桌球、跑步</span></a>
+    <a href="s/photo/"><b>代拍</b><span>市集紀錄、活動照</span></a>
+  </div>
+  <p class="note2">不接一對一陪吃飯、逛街、出遊，也不提供指定性別。想知道和閒人出租差在哪，看<a href="vs-xianren/">這篇比較</a>。</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>一筆任務怎麼完成</h2>
   <div class="steps">
-    <div class="step"><b>發需求</b><p>選行政區、時間、時長，填狗狗體型與交接點。旁邊會顯示參考價，按「採用」才會填入，你也可以自己填。</p></div>
-    <div class="step"><b>收報價、付款</b><p>接案者報價，你可以還價，任一方確認最新版本就成交。在 App 內刷卡，付款後才揭露交接點。</p></div>
+    <div class="step"><b>發需求</b><p>選類別、行政區、時間、時長，填任務細節與地址。旁邊會顯示參考價，按「採用」才會填入，你也可以自己填。</p></div>
+    <div class="step"><b>收報價、付款</b><p>接案者報價，你可以還價，任一方確認最新版本就成交。在 App 內刷卡，付款後才揭露地址。</p></div>
     <div class="step"><b>到場、完工</b><p>見面時給對方一次性到場碼。你確認完工 48 小時後才撥款；有問題可以在訂單裡回報。</p></div>
   </div>
 </div></section>
@@ -94,7 +113,7 @@ a{color:inherit}
     <li><strong>平台費 5%</strong>：成交後由接案方負擔，NT$500 的任務接案者實收 NT$475。</li>
     <li><strong>開工前取消全額退款</strong>：接案者取消也全額原卡退款。</li>
     <li><strong>公開只到行政區</strong>：地址、緊急聯絡只給付款後的訂單當事人。</li>
-    <li><strong>首版只開遛狗</strong>：全程牽繩、主人指定地點交接，有咬人史的狗暫不開放。</li>
+    <li><strong>到府服務委託人要在場</strong>：搬運、打掃、組裝首版都需要委託人在場。</li>
     <li><strong>自由報價</strong>：參考價不是底價，不強制接案、不排班。</li>
   </ul>
 </div></section>
@@ -106,7 +125,7 @@ a{color:inherit}
 <footer class="foot"><div class="wrap">
   <div class="cta"><a class="btn" href="app/">玩網頁測試版</a></div>
   <p>有空目前是測試階段，網頁測試版的資料只存在你的瀏覽器，不會真實扣款。iPhone App 尚未上架。</p>
-  <p>服務條款、隱私權政策撰寫中，上線前公布。<a href="../">← 回三分鐘遊樂場</a></p>
+  <p>服務條款、隱私權政策撰寫中，上線前公布。<a href="vs-xianren/">有空與閒人出租的差別</a>・<a href="../">三分鐘遊樂場</a></p>
 </div></footer>
 
 <script>

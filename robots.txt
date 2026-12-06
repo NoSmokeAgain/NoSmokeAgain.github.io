@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://happydog.tw/sitemap.xml
+Sitemap: https://happydog.tw/youkong/sitemap.xml
