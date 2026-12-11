@@ -41,6 +41,10 @@ h1{font-size:24px;margin:0;letter-spacing:.04em}
 input{background:#0e1013;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 8px;font-size:13px;width:74px}
 input.search{width:150px}
 input:focus{outline:none;border-color:#4a505a}
+.hint{color:var(--dim);font-size:12px}
+th.tip{text-decoration:underline dotted #4a505a;text-underline-offset:4px}
+.legend{margin-top:12px;font-size:12px;color:var(--mute)}.legend summary{cursor:pointer;color:var(--text)}
+.legend dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0 0}.legend dt{color:var(--text)}.legend dd{margin:0}
 .count{margin-left:auto;color:var(--mute);font-size:13px}
 .holdctl{display:none;flex-basis:100%;gap:18px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
 .hold .holdctl{display:flex}
@@ -104,8 +108,9 @@ footer a{color:var(--mute)}
   <div class="rules" id="rules"></div>
 
   <div class="controls">
-    <div class="ctl">區間
+    <div class="ctl">法人區間
       <div class="seg" id="seg"></div>
+      <span class="hint">只影響外資／投信／自營欄位與分數排序</span>
     </div>
     <div class="ctl">本金 <input id="cap" type="number" step="10000" style="width:96px"> 元，分
       <div class="seg" id="segK"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div> 檔
@@ -131,6 +136,8 @@ footer a{color:var(--mute)}
       <tbody id="tbody"></tbody>
     </table>
   </div>
+
+  <details class="legend" id="legend"><summary>欄位說明</summary><dl id="legendList"></dl></details>
 
   <footer>
     資料來源：臺灣證券交易所、證券櫃檯買賣中心（三大法人買賣超、收盤行情）、臺灣集中保管結算所（集保戶股權分散表）、公開資訊觀測站（每月營收、綜合損益表彙總表）。含上市櫃普通股。<br>
@@ -165,19 +172,19 @@ const FIELDS = { // 條件顯示用
 const RANGES = [1,5,10,20];
 const COLSETS = {
   main: [
-    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資", n:1}, {k:"tN", t:"投信", n:1}, {k:"dN", t:"自營商", n:1, m:1},
-    {k:"fW", t:"外資連週"}, {k:"tS", t:"投信連"}, {k:"revY", t:"營收年增"}, {k:"gmY", t:"毛利率增減", m:1},
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資買超", n:1}, {k:"tN", t:"投信買超", n:1}, {k:"dN", t:"自營買超", n:1, m:1},
+    {k:"fW", t:"外資連續（週）"}, {k:"tS", t:"投信連續（日）"}, {k:"revY", t:"營收年增"}, {k:"gmY", t:"毛利率增減", m:1},
     {k:"omY", t:"營益率增減", m:1}, {k:"bPct", t:"大戶比例", m:1}, {k:"score", t:"籌碼分數"},
   ],
   combo: [
-    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資", n:1}, {k:"fW", t:"外資連週"},
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資買超", n:1}, {k:"fW", t:"外資連續（週）"},
     {k:"revY", t:"營收年增"}, {k:"gmY", t:"毛利率增減", m:1}, {k:"omY", t:"營益率增減", m:1},
     {k:"rSd", t:"散戶張數"}, {k:"bSd", t:"大戶張數"}, {k:"cD", t:"集中度變化", m:1}, {k:"score", t:"籌碼分數"},
   ],
   hold: [
     {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"rPd", t:"散戶人數"}, {k:"rSd", t:"散戶張數"},
     {k:"bPd", t:"大戶人數"}, {k:"bSd", t:"大戶張數"}, {k:"bPct", t:"大戶比例"}, {k:"cD", t:"集中度變化", m:1},
-    {k:"bStk", t:"大戶連增", m:1}, {k:"fN", t:"外資", n:1, m:1}, {k:"score", t:"籌碼分數"},
+    {k:"bStk", t:"大戶連增（週）", m:1}, {k:"fN", t:"外資買超", n:1, m:1}, {k:"score", t:"籌碼分數"},
   ],
 };
 
@@ -277,6 +284,17 @@ const CELL = {
   score:r=>`<span class="score">${r.score}<span class="bar"><i style="width:${r.score}%"></i></span></span>`,
 };
 
+const HINT = {
+  fN:"最近 N 個交易日外資（含外資自營商）買賣超合計，單位張。N 由「法人區間」決定。",
+  tN:"最近 N 個交易日投信買賣超合計，單位張。", dN:"最近 N 個交易日自營商買賣超合計，單位張。",
+  fW:"從最新一週往回數，外資每週淨買超連續幾週（含本週）。紅＝連買、綠＝連賣。不受法人區間影響。",
+  tS:"從最新一天往回數，投信連續買超（紅）或賣超（綠）幾天。不受法人區間影響。",
+  revY:"今年累計營收對去年同期的成長率。", gmY:"今年累季毛利率減去年同期，單位百分點。", omY:"今年累季營業利益率減去年同期，單位百分點。",
+  bPct:"大戶持股占集保庫存比例，旁邊小字是比較期間的變化。",
+  rPd:"散戶人數在比較期間的增減。", rSd:"散戶持股張數在比較期間的增減。", bPd:"大戶人數在比較期間的增減。", bSd:"大戶持股張數在比較期間的增減。",
+  cD:"（大戶比例 − 散戶比例）在比較期間的變化，越大代表籌碼越往大戶集中。", bStk:"大戶持股張數連續增加幾週。",
+  score:"0–100。法人區間內買超佔成交量 35%、投信連買 20%、集中度變化 30%、股東人數減少 15%，各取全市場百分位加權。",
+};
 function render(){
   const P=preset(), cols=COLSETS[P.cols||"main"];
   const usesHold = P.cols==="hold" || P.cols==="combo";
@@ -288,7 +306,8 @@ function render(){
     let lbl = c.n ? `${c.t} ${state.n}日` : c.t;
     if(["rPd","rSd","bPd","bSd","cD"].includes(c.k)) lbl += ` ${period()}`;
     const arrow = state.sort===c.k ? (state.dir<0?" ↓":" ↑") : "";
-    return `<th data-k="${c.k}" class="${state.sort===c.k?"sorted":""} ${c.m?"hide-m":""}">${lbl}${arrow}</th>`;
+    const tip = HINT[c.k] ? ` title="${esc(HINT[c.k])}"` : "";
+    return `<th data-k="${c.k}"${tip} class="${state.sort===c.k?"sorted":""} ${c.m?"hide-m":""} ${tip?"tip":""}">${lbl}${arrow}</th>`;
   }).join("");
   const list = filtered();
   $("count").textContent = `${list.length} 檔`;
@@ -401,6 +420,8 @@ function init(d){
   showCap(); showPreset();
   compute(); render();
 }
+$("legendList").innerHTML = [["外資／投信／自營買超 N日","fN"],["外資連續（週）","fW"],["投信連續（日）","tS"],["營收年增","revY"],["毛利率增減","gmY"],["營益率增減","omY"],
+  ["散戶／大戶人數、張數","rSd"],["集中度變化","cD"],["大戶連增（週）","bStk"],["籌碼分數","score"]].map(([t,k])=>`<dt>${t}</dt><dd>${esc(HINT[k])}</dd>`).join("");
 function seg(id, key, after){
   $(id).onclick=e=>{
     const b=e.target.closest("button"); if(!b) return;
