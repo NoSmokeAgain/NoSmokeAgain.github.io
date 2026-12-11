@@ -14,7 +14,7 @@
 已抓過的資料存在 data/ 底下各資料夾，每次只補新的。
 任何一個來源失敗都不會中斷其他來源，log 會印出原因。
 """
-import csv, io, json, os, re, sys, time, traceback
+import csv, io, json, math, os, re, sys, time, traceback
 from collections import OrderedDict
 from datetime import date, datetime, timedelta, timezone
 
@@ -33,9 +33,10 @@ MOPS = "https://mopsov.twse.com.tw"
 def num(s):
     s = str(s).replace(",", "").replace("%", "").strip()
     try:
-        return float(s)
+        v = float(s)
     except ValueError:
         return None
+    return v if math.isfinite(v) else None   # pandas 空格會變 nan，JSON 不吃
 
 
 def n0(s):
@@ -58,7 +59,17 @@ def jload(path, default=None):
 def jsave(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fp:
-        json.dump(obj, fp, ensure_ascii=False, separators=(",", ":"))
+        json.dump(clean(obj), fp, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def clean(o):
+    if isinstance(o, float):
+        return o if math.isfinite(o) else None
+    if isinstance(o, dict):
+        return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [clean(v) for v in o]
+    return o
 
 
 def get(url, **kw):
