@@ -26,6 +26,7 @@ jobs:
           python-version: "3.12"
       - run: pip install requests pandas lxml
       - run: python chip-screener/scripts/fetch_chips.py
+      - run: python chip-screener/scripts/sim_e.py
       - name: Commit
         run: |
           git config user.name "chip-bot"

@@ -1,0 +1,296 @@
+"""
+模擬策略 E（紙上交易，不會真的下單）
+
+規則
+- 本金 20 萬，從 2026-12-14（週一）開盤開始。
+- 選股：同時符合條件一＋條件二（散戶 ≤50 張、大戶 >1000 張、比較本週），依籌碼分數由高到低，
+  每檔買 1 張，能買就買，盡量把現金用完；買不起的跳過、往下一檔。
+- 出場（收盤後判斷，隔天開盤價成交）：
+  1. 虧損達 10% → 停損
+  2. 獲利達 15% 以上：
+     - 收盤價創近一年新高 → 續抱（優先）
+     - 外資當日買超 → 續抱
+     - 其他（外資當日賣超或沒進出）→ 隔天賣
+- 賣出後的現金，下一次收盤後再從條件一＋二補股票。
+- 手續費 0.1425%（最低 20 元），賣出證交稅 0.3%。
+
+每次 GitHub Actions 跑完 fetch_chips.py 後執行；同一個交易日重跑不會重複成交。
+"""
+import json, os, sys, time
+from datetime import date, datetime, timedelta, timezone
+
+import requests
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+SIM_DIR = os.path.join(ROOT, "sim")
+PX_DIR = os.path.join(SIM_DIR, "px")
+STATE = os.path.join(SIM_DIR, "e.json")
+TPE = timezone(timedelta(hours=8))
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) chip-screener"}
+
+CAPITAL = 200_000
+START = "20261214"          # 第一個成交日
+LAST_BEFORE_START = "20261211"
+FEE, FEE_MIN, TAX = 0.001425, 20, 0.003
+STOP_LOSS, TAKE_PROFIT = -0.10, 0.15
+LOT = 1000
+
+
+# ---------------------------------------------------------------- 工具
+def jload(p, d=None):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return d
+
+
+def jsave(p, o):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(o, f, ensure_ascii=False, indent=1, allow_nan=False)
+
+
+def fee(amount):
+    return max(FEE_MIN, round(amount * FEE))
+
+
+def num(s):
+    try:
+        return float(str(s).replace(",", "").strip())
+    except ValueError:
+        return None
+
+
+def roc2iso(s):  # "115/12/14" → "20261214"
+    y, m, d = s.strip().split("/")
+    return f"{int(y) + 1911}{int(m):02d}{int(d):02d}"
+
+
+# ---------------------------------------------------------------- 個股日價
+def month_rows(code, market, ym):
+    """回傳 {YYYYMMDD: (open, close)}。過去月份會快取。"""
+    cur_ym = datetime.now(TPE).strftime("%Y%m")
+    path = os.path.join(PX_DIR, f"{code}_{ym}.json")
+    if ym < cur_ym:
+        cached = jload(path)
+        if cached is not None:
+            return {k: tuple(v) for k, v in cached.items()}
+    y, m = int(ym[:4]), int(ym[4:])
+    if market == "上櫃":
+        r = requests.get("https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock",
+                         params={"code": code, "date": f"{y}/{m:02d}/01", "response": "json"},
+                         headers=UA, timeout=30)
+        tables = r.json().get("tables") or [{}]
+        data = tables[0].get("data") or []
+    else:
+        r = requests.get("https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY",
+                         params={"date": f"{y}{m:02d}01", "stockNo": code, "response": "json"},
+                         headers=UA, timeout=30)
+        data = r.json().get("data") or []
+    time.sleep(2)
+    out = {}
+    for row in data:
+        o, c = num(row[3]), num(row[6])
+        if o and c:
+            out[roc2iso(row[0])] = (o, c)
+    if ym < cur_ym and out:
+        jsave(path, out)
+    return out
+
+
+def price_on(code, market, d):
+    rows = month_rows(code, market, d[:6])
+    return rows.get(d)
+
+
+def high_1y(code, market, d):
+    """近一年（含當天）最高收盤價。"""
+    end = datetime.strptime(d, "%Y%m%d").date()
+    start = end - timedelta(days=365)
+    best, cur = None, date(start.year, start.month, 1)
+    while cur <= end:
+        for k, (_, c) in month_rows(code, market, cur.strftime("%Y%m")).items():
+            if start.strftime("%Y%m%d") <= k <= d:
+                best = c if best is None else max(best, c)
+        cur = date(cur.year + (cur.month == 12), cur.month % 12 + 1, 1)
+    return best
+
+
+# ---------------------------------------------------------------- 條件一＋二（與網頁相同算法）
+def ssum(a):
+    return sum(x or 0 for x in a)
+
+
+def streak(a):
+    if not a or not a[-1]:
+        return 0
+    s = 1 if a[-1] > 0 else -1
+    n = 0
+    for x in reversed(a):
+        if (x > 0) - (x < 0) != s:
+            break
+        n += 1
+    return n * s
+
+
+def pct_rank(vals):
+    v = sorted(x for x in vals if x is not None)
+    def f(x):
+        if x is None or not v:
+            return .5
+        i = next((k for k, y in enumerate(v) if y >= x), len(v))
+        return i / max(1, len(v) - 1)
+    return f
+
+
+def candidates(chips):
+    rows = []
+    for s in chips["stocks"]:
+        f, t, d = s["f"], s["t"], s["d"]
+        fN, tN, dN = ssum(f[-10:]), ssum(t[-10:]), ssum(d[-10:])
+        vol = s["v"] * 10
+        r = {"c": s["c"], "n": s["n"], "m": s.get("m", "上市"), "p": s["p"], "v": s["v"],
+             "f10": fN, "fW": s.get("fW"), "revY": s.get("revY"), "gmY": s.get("gmY"), "omY": s.get("omY"),
+             "ratio": (fN + tN + dN) / vol * 100 if vol else None, "tS": streak(t),
+             "cD": None, "hChg": None, "rPd": None, "rSd": None, "bSd": None, "f_today": f[-1] if f else 0}
+        wk = s.get("wk") or []
+        A = wk[-1] if wk else None
+        Z = wk[-2] if len(wk) > 1 else None
+        if A and Z:
+            rp, rs, bp, bs = A[0] + A[2], A[1] + A[3], A[8], A[9]
+            rp0, rs0, bs0 = Z[0] + Z[2], Z[1] + Z[3], Z[9]
+            ppl = lambda w: w[0] + w[2] + w[4] + w[6] + w[8]
+            r.update(rPd=rp - rp0, rSd=rs - rs0, bSd=bs - bs0,
+                     cD=(bs - rs) / A[10] * 100 - (bs0 - rs0) / Z[10] * 100,
+                     hChg=(ppl(A) / ppl(Z) - 1) * 100 if ppl(Z) else None)
+        rows.append(r)
+    rR, rT = pct_rank([r["ratio"] for r in rows]), pct_rank([r["tS"] for r in rows])
+    rB, rH = pct_rank([r["cD"] for r in rows]), pct_rank([r["hChg"] for r in rows])
+    for r in rows:
+        r["score"] = round(100 * (.35 * rR(r["ratio"]) + .20 * rT(r["tS"]) + .30 * rB(r["cD"]) + .15 * (1 - rH(r["hChg"]))))
+
+    def ge(x, lo):
+        return x is not None and x >= lo
+    ok = [r for r in rows
+          if ge(r["f10"], 1) and ge(r["gmY"], 1) and ge(r["revY"], 1) and ge(r["omY"], 1)
+          and ge(r["fW"], 2) and ge(r["v"], 1000)
+          and r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0 and r["bSd"] >= 1]
+    ok.sort(key=lambda r: (-r["score"], -(r["cD"] or 0)))
+    return ok, {r["c"]: r for r in rows}
+
+
+# ---------------------------------------------------------------- 主程式
+def new_state():
+    return {"name": "模擬策略 E", "capital": CAPITAL, "start": START, "cash": CAPITAL,
+            "positions": [], "orders": {"basis": None, "buys": [], "sells": []},
+            "trades": [], "equity": [], "last_date": LAST_BEFORE_START, "notes": []}
+
+
+def run():
+    chips = jload(os.path.join(ROOT, "chips.json"))
+    if not chips or chips.get("demo"):
+        print("沒有真實資料，略過模擬")
+        return
+    st = jload(STATE) or new_state()
+    D = chips["dates"][-1]
+    allrows = {s["c"]: s for s in chips["stocks"]}
+
+    # 1) 新的交易日：用當天開盤價成交前一次產生的委託，再用收盤價結算
+    if D > st["last_date"] and D >= START:
+        for o in st["orders"]["sells"]:
+            pos = next((p for p in st["positions"] if p["c"] == o["c"]), None)
+            px = price_on(o["c"], pos["m"], D) if pos else None
+            if not pos or not px:
+                continue
+            amt = px[0] * pos["qty"]
+            fe, tx = fee(amt), round(amt * TAX)
+            pnl = amt - fe - tx - pos["cost"]
+            st["cash"] += amt - fe - tx
+            st["positions"].remove(pos)
+            st["trades"].append({"date": D, "side": "賣", "c": pos["c"], "n": pos["n"], "px": px[0], "qty": pos["qty"],
+                                 "fee": fe, "tax": tx, "pnl": round(pnl), "ret": round(pnl / pos["cost"] * 100, 2),
+                                 "reason": o["reason"]})
+        for o in st["orders"]["buys"]:
+            if any(p["c"] == o["c"] for p in st["positions"]):
+                continue
+            px = price_on(o["c"], o["m"], D)
+            if not px:
+                continue
+            amt = px[0] * LOT
+            fe = fee(amt)
+            if amt + fe > st["cash"]:
+                st["trades"].append({"date": D, "side": "略過", "c": o["c"], "n": o["n"], "px": px[0],
+                                     "reason": "開盤價較高，現金不夠"})
+                continue
+            st["cash"] -= amt + fe
+            st["positions"].append({"c": o["c"], "n": o["n"], "m": o["m"], "qty": LOT, "entry_px": px[0],
+                                    "entry_date": D, "cost": amt + fe})
+            st["trades"].append({"date": D, "side": "買", "c": o["c"], "n": o["n"], "px": px[0], "qty": LOT,
+                                 "fee": fe, "reason": f"條件一＋二，籌碼分數 {o.get('score')}"})
+        st["orders"] = {"basis": None, "buys": [], "sells": []}
+        value = 0
+        for p in st["positions"]:
+            px = price_on(p["c"], p["m"], D)
+            if px:
+                p["close"] = px[1]
+            p["ret"] = round((p.get("close", p["entry_px"]) / p["entry_px"] - 1) * 100, 2)
+            value += p.get("close", p["entry_px"]) * p["qty"]
+        st["equity"].append({"date": D, "cash": round(st["cash"]), "value": round(value),
+                             "total": round(st["cash"] + value)})
+        st["last_date"] = D
+
+    # 2) 收盤後產生下一個交易日的委託（每次重跑都重新產生，未成交的會被覆蓋）
+    if D >= LAST_BEFORE_START:
+        sells, held = [], {p["c"] for p in st["positions"]}
+        for p in st["positions"]:
+            close = p.get("close") or p["entry_px"]
+            ret = close / p["entry_px"] - 1
+            if ret <= STOP_LOSS:
+                sells.append({"c": p["c"], "reason": f"停損（{ret * 100:.1f}%）"})
+            elif ret >= TAKE_PROFIT:
+                hi = high_1y(p["c"], p["m"], D)
+                f_today = (allrows.get(p["c"]) or {}).get("f", [0])[-1]
+                if hi is not None and close >= hi:
+                    p["hold_reason"] = "獲利 ≥15% 但創一年新高，續抱"
+                elif f_today > 0:
+                    p["hold_reason"] = "獲利 ≥15% 但外資今日買超，續抱"
+                else:
+                    sells.append({"c": p["c"], "reason": f"停利（{ret * 100:.1f}%，外資今日未買超）"})
+                    p.pop("hold_reason", None)
+            else:
+                p.pop("hold_reason", None)
+        # 預估賣出後可用現金，依分數一檔一張買
+        cash = st["cash"]
+        for o in sells:
+            p = next(x for x in st["positions"] if x["c"] == o["c"])
+            amt = (p.get("close") or p["entry_px"]) * p["qty"]
+            cash += amt - fee(amt) - round(amt * TAX)
+        selling = {o["c"] for o in sells}
+        buys = []
+        cands, _ = candidates(chips)
+        for r in cands:
+            if r["c"] in held and r["c"] not in selling:
+                continue
+            if r["c"] in selling or not r["p"]:
+                continue
+            need = r["p"] * LOT
+            need += fee(need)
+            if need <= cash:
+                buys.append({"c": r["c"], "n": r["n"], "m": r["m"], "ref_px": r["p"], "score": r["score"],
+                             "cD": round(r["cD"], 2) if r["cD"] is not None else None})
+                cash -= need
+        st["orders"] = {"basis": D, "buys": buys, "sells": sells,
+                        "note": f"依 {D[:4]}/{D[4:6]}/{D[6:]} 收盤與最新集保產生，下一個交易日開盤成交"}
+    st["updated"] = datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
+    jsave(STATE, st)
+    print(f"策略E：現金 {st['cash']:.0f}｜持股 {len(st['positions'])} 檔｜委託 買 {len(st['orders']['buys'])} 賣 {len(st['orders']['sells'])}")
+
+
+if __name__ == "__main__":
+    try:
+        run()
+    except Exception as e:  # 模擬失敗不影響選股資料
+        import traceback
+        traceback.print_exc()
+        sys.exit(0)

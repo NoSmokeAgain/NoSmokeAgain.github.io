@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模擬策略 E</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0b0c0e;--panel:#131519;--line:#23262c;--text:#e8e9eb;--mute:#8a8f98;--dim:#5b606a;--up:#ef4f4f;--down:#22b573;--accent:#e9b949}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}
+a{color:var(--mute)}
+.meta{color:var(--mute);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi span{color:var(--mute);font-size:12px;display:block}.kpi b{font-size:22px;font-variant-numeric:tabular-nums}
+h2{font-size:15px;margin:26px 0 10px;color:var(--text)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:12px}
+th:first-child,td:first-child,td.l,th.l{text-align:left}
+tr:last-child td{border-bottom:0}
+.code{color:var(--mute);font-size:12px;margin-right:6px}
+.up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--dim)}
+.empty{padding:22px;text-align:center;color:var(--mute)}
+.tag{font-size:12px;padding:1px 7px;border-radius:4px;background:#2a1616;color:var(--up)}
+.tag.sell{background:#10251b;color:var(--down)}.tag.skip{background:#22252b;color:var(--mute)}
+.fig{position:relative;height:200px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{fill:var(--dim);font-size:11px}
+.rules{color:var(--mute);font-size:13px;line-height:1.9;padding:14px 16px}
+.rules b{color:var(--text);font-weight:500}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>模擬策略 E</h1>
+    <span class="meta" id="meta">載入中…</span>
+    <a href="./" class="meta">← 回籌碼選股</a>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><span>總資產</span><b id="kTotal">–</b></div>
+    <div class="kpi"><span>累計報酬</span><b id="kRet">–</b></div>
+    <div class="kpi"><span>現金</span><b id="kCash">–</b></div>
+    <div class="kpi"><span>持股市值</span><b id="kValue">–</b></div>
+  </div>
+
+  <h2>資產走勢</h2>
+  <div class="box"><div class="fig" id="fig"></div></div>
+
+  <h2>目前持股</h2>
+  <div class="box"><table><thead><tr><th>股票</th><th>買進日</th><th>買價</th><th>收盤</th><th>報酬</th><th class="l">狀態</th></tr></thead><tbody id="pos"></tbody></table></div>
+
+  <h2 id="ordTitle">下一個交易日委託</h2>
+  <div class="box"><table><thead><tr><th>動作</th><th class="l">股票</th><th>參考價</th><th class="l">原因</th></tr></thead><tbody id="ord"></tbody></table></div>
+
+  <h2>交易紀錄</h2>
+  <div class="box"><table><thead><tr><th>日期</th><th class="l">動作</th><th class="l">股票</th><th>成交價</th><th>張數</th><th>費用</th><th>損益</th><th class="l">原因</th></tr></thead><tbody id="trd"></tbody></table></div>
+
+  <h2>規則</h2>
+  <div class="box rules">
+    <b>本金</b> 20 萬，2026/12/14 開盤開始。紙上模擬，不會真的下單。<br>
+    <b>選股</b> 同時符合條件一＋條件二（散戶 ≤50 張、大戶 &gt;1000 張、比較本週），依籌碼分數由高到低每檔買 1 張，盡量把現金用完；買不起就跳過換下一檔。<br>
+    <b>停損</b> 收盤虧損達 10%，隔天開盤賣。<br>
+    <b>停利</b> 收盤獲利達 15% 以上時：創近一年收盤新高 → 續抱；外資當日買超 → 續抱；否則隔天開盤賣。創新高優先於外資賣超。<br>
+    <b>成交</b> 收盤後判斷，下一個交易日開盤價成交；手續費 0.1425%（最低 20 元），賣出證交稅 0.3%。賣出後的現金下一次收盤再補股票。
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=0)=>x==null||isNaN(x)?"–":Number(x).toLocaleString("zh-TW",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=x=>x>0?"up":x<0?"down":"mute";
+const signed=(x,d=0)=>x==null||isNaN(x)?"–":(x>0?"+":"")+fmt(x,d);
+const md=d=>d?`${d.slice(4,6)}/${d.slice(6)}`:"";
+const stock=(c,n)=>`<span class="code">${esc(c)}</span>${esc(n)}`;
+const empty=(n,t)=>`<tr><td colspan="${n}" class="empty">${t}</td></tr>`;
+
+function draw(eq){
+  const s=$("fig");
+  if(eq.length<2){ s.innerHTML=`<div class="empty" style="padding-top:80px">累積兩個交易日以上才會畫出走勢</div>`; return; }
+  const W=s.clientWidth,H=s.clientHeight,P=48,ys=eq.map(e=>e.total),mn=Math.min(...ys,200000),mx=Math.max(...ys,200000),rg=Math.max(1,mx-mn);
+  const X=i=>P+i*(W-P-16)/(eq.length-1), Y=v=>14+(H-40)*(1-(v-mn)/rg);
+  const d=eq.map((e,i)=>`${i?"L":"M"}${X(i)},${Y(e.total)}`).join("");
+  s.innerHTML=`<svg><line x1="${P}" x2="${W-16}" y1="${Y(200000)}" y2="${Y(200000)}" stroke="#2a2e35" stroke-dasharray="4 4"/>
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <text x="4" y="${Y(mx)+4}">${fmt(mx/1e4,1)}萬</text><text x="4" y="${Y(mn)+4}">${fmt(mn/1e4,1)}萬</text>
+    <text x="${P}" y="${H-6}">${md(eq[0].date)}</text><text x="${W-16}" y="${H-6}" text-anchor="end">${md(eq[eq.length-1].date)}</text></svg>`;
+}
+
+function render(st){
+  const eq=st.equity||[], last=eq[eq.length-1];
+  const value=(st.positions||[]).reduce((a,p)=>a+(p.close??p.entry_px)*p.qty,0);
+  const total=st.cash+value, ret=(total/st.capital-1)*100;
+  $("meta").textContent=`本金 ${fmt(st.capital)}　開始 ${md(st.start)}　更新於 ${st.updated||"–"}`;
+  $("kTotal").textContent=fmt(total);
+  $("kRet").textContent=signed(ret,2)+"%"; $("kRet").className=sgn(ret);
+  $("kCash").textContent=fmt(st.cash);
+  $("kValue").textContent=fmt(value);
+  draw(eq); new ResizeObserver(()=>draw(eq)).observe($("fig"));
+
+  $("pos").innerHTML=(st.positions||[]).length? st.positions.map(p=>{
+    const r=p.close?(p.close/p.entry_px-1)*100:null;
+    return `<tr><td>${stock(p.c,p.n)}</td><td>${md(p.entry_date)}</td><td>${fmt(p.entry_px,2)}</td><td>${fmt(p.close,2)}</td>
+      <td class="${sgn(r)}">${r==null?"–":signed(r,2)+"%"}</td><td class="l">${esc(p.hold_reason||"持有中")}</td></tr>`;
+  }).join("") : empty(6, new Date() < new Date("2026-12-14T09:00:00+08:00") ? "12/14 開盤開始建倉" : "目前空手");
+
+  const o=st.orders||{}, rows=[];
+  $("ordTitle").textContent = o.basis ? `下一個交易日委託（依 ${md(o.basis)} 收盤）` : "下一個交易日委託";
+  (o.sells||[]).forEach(x=>{ const p=(st.positions||[]).find(p=>p.c===x.c)||{}; rows.push(`<tr><td><span class="tag sell">賣</span></td><td class="l">${stock(x.c,p.n)}</td><td>${fmt(p.close,2)}</td><td class="l">${esc(x.reason)}</td></tr>`); });
+  (o.buys||[]).forEach(x=>rows.push(`<tr><td><span class="tag">買</span></td><td class="l">${stock(x.c,x.n)}</td><td>${fmt(x.ref_px,2)}</td><td class="l">籌碼分數 ${esc(x.score)}${x.cD!=null?"、集中度 "+signed(x.cD,2)+" pt":""}</td></tr>`));
+  $("ord").innerHTML=rows.length?rows.join(""):empty(4,"沒有委託（條件一＋二沒有符合、或現金不夠買下一張）");
+
+  const t=(st.trades||[]).slice().reverse();
+  $("trd").innerHTML=t.length? t.map(x=>`<tr><td>${md(x.date)}</td>
+    <td class="l"><span class="tag ${x.side==="賣"?"sell":x.side==="略過"?"skip":""}">${esc(x.side)}</span></td>
+    <td class="l">${stock(x.c,x.n)}</td><td>${fmt(x.px,2)}</td><td>${x.qty?fmt(x.qty/1000):"–"}</td>
+    <td>${x.fee!=null?fmt((x.fee||0)+(x.tax||0)):"–"}</td>
+    <td class="${sgn(x.pnl)}">${x.pnl!=null?signed(x.pnl)+`（${signed(x.ret,2)}%）`:"–"}</td>
+    <td class="l">${esc(x.reason)}</td></tr>`).join("") : empty(8,"尚無交易");
+}
+
+fetch("data/sim/e.json?t="+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(render)
+  .catch(()=>{ $("meta").textContent="尚無模擬資料，今晚排程跑完後就會出現"; $("pos").innerHTML=empty(6,"12/14 開盤開始建倉"); $("ord").innerHTML=empty(4,"–"); $("trd").innerHTML=empty(8,"尚無交易"); });
+}
+</script>
+</body>
+</html>
