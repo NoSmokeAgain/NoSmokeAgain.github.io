@@ -1,0 +1,457 @@
+"""
+籌碼＋基本面選股：輸出 data/chips.json 給網頁讀。
+
+每日（收盤後）
+- 證交所 三大法人買賣超 T86（上市）
+- 櫃買中心 三大法人買賣明細（上櫃）
+- 證交所 / 櫃買 個股收盤行情
+每週
+- 集保 股權分散表 1-5（大戶比例、股東人數）
+每月 / 每季（有新資料才抓）
+- 公開資訊觀測站 每月營收彙總表（累計營收年增率）
+- 公開資訊觀測站 綜合損益表彙總表（累季毛利率、營業利益率，與去年同期比）
+
+已抓過的資料存在 data/ 底下各資料夾，每次只補新的。
+任何一個來源失敗都不會中斷其他來源，log 會印出原因。
+"""
+import csv, io, json, os, re, sys, time, traceback
+from collections import OrderedDict
+from datetime import date, datetime, timedelta, timezone
+
+import requests
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+DIR = {k: os.path.join(ROOT, k) for k in ("t86", "tpex", "tdcc", "fund")}
+KEEP_DAYS = 60     # 存幾個交易日（算連買週數要用）
+OUT_DAYS = 20      # 網頁顯示幾個交易日
+WEEKS = 9          # 集保保留幾週（8 週變化需要 9 個快照）
+TPE = timezone(timedelta(hours=8))
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) chip-screener"}
+MOPS = "https://mopsov.twse.com.tw"
+
+
+def num(s):
+    s = str(s).replace(",", "").replace("%", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def n0(s):
+    return num(s) or 0.0
+
+
+def is_stock(code):
+    # 一般股票：4 碼數字、非 00 開頭（排除 ETF / 受益憑證）
+    return len(code) == 4 and code.isdigit() and not code.startswith("00")
+
+
+def jload(path, default=None):
+    try:
+        with open(path, encoding="utf-8") as fp:
+            return json.load(fp)
+    except FileNotFoundError:
+        return default
+
+
+def jsave(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fp:
+        json.dump(obj, fp, ensure_ascii=False, separators=(",", ":"))
+
+
+def get(url, **kw):
+    r = requests.get(url, headers=UA, timeout=60, **kw)
+    r.raise_for_status()
+    return r
+
+
+def find_col(fields, *keys, exclude=()):
+    """回傳第一個名稱同時包含所有 keys 的欄位索引。"""
+    for i, f in enumerate(fields):
+        f = re.sub(r"\s", "", str(f))
+        if all(k in f for k in keys) and not any(x in f for x in exclude):
+            return i
+    raise KeyError(f"找不到欄位 {keys}；實際欄位：{fields}")
+
+
+# ======================================================================
+# 三大法人
+# ======================================================================
+def fetch_t86(d: date):
+    j = get("https://www.twse.com.tw/rwd/zh/fund/T86",
+            params={"date": d.strftime("%Y%m%d"), "selectType": "ALLBUT0999", "response": "json"}).json()
+    if j.get("stat") != "OK" or not j.get("data"):
+        return None
+    f = j["fields"]
+    i_f = find_col(f, "外陸資買賣超")
+    i_fd = find_col(f, "外資自營商買賣超")
+    i_t = find_col(f, "投信買賣超")
+    i_d = next(i for i, x in enumerate(f) if x.strip() == "自營商買賣超股數")
+    out = {}
+    for row in j["data"]:
+        code = row[0].strip()
+        if is_stock(code):
+            out[code] = {"n": row[1].strip(),
+                         "f": round((n0(row[i_f]) + n0(row[i_fd])) / 1000),
+                         "t": round(n0(row[i_t]) / 1000),
+                         "d": round(n0(row[i_d]) / 1000)}
+    return out
+
+
+def fetch_tpex_inst(d: date):
+    """上櫃三大法人。櫃買網站改版過，兩個端點都試。"""
+    roc = f"{d.year - 1911}/{d:%m/%d}"
+    tries = [
+        ("https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade",
+         {"type": "Daily", "sect": "EW", "date": d.strftime("%Y/%m/%d"), "response": "json"}),
+        ("https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php",
+         {"l": "zh-tw", "o": "json", "se": "EW", "t": "D", "d": roc}),
+    ]
+    last_err = None
+    for url, params in tries:
+        try:
+            j = get(url, params=params).json()
+        except Exception as e:
+            last_err = e
+            continue
+        if "tables" in j and j["tables"]:
+            fields, rows = j["tables"][0].get("fields", []), j["tables"][0].get("data", [])
+        else:
+            fields, rows = j.get("fields", []), j.get("aaData", [])
+        if not rows:
+            return None
+        if fields:
+            i_f = find_col(fields, "外資及陸資", "買賣超", exclude=("不含",))
+            i_t = find_col(fields, "投信", "買賣超")
+            i_d = find_col(fields, "自營商", "買賣超", exclude=("自行", "避險", "外資"))
+        else:  # 舊版沒有欄位名，用固定位置
+            i_f, i_t, i_d = 10, 13, 22
+        out = {}
+        for row in rows:
+            code = str(row[0]).strip()
+            if is_stock(code):
+                out[code] = {"n": str(row[1]).strip(),
+                             "f": round(n0(row[i_f]) / 1000),
+                             "t": round(n0(row[i_t]) / 1000),
+                             "d": round(n0(row[i_d]) / 1000)}
+        return out
+    raise RuntimeError(f"櫃買三大法人抓不到：{last_err}")
+
+
+def update_daily():
+    """以上市 T86 決定交易日，上櫃跟著同一組日期補。"""
+    for k in ("t86", "tpex"):
+        os.makedirs(DIR[k], exist_ok=True)
+    have = {fn[:8] for fn in os.listdir(DIR["t86"]) if fn.endswith(".json")}
+    d, got, tries = datetime.now(TPE).date(), [], 0
+    while len(got) < KEEP_DAYS and tries < KEEP_DAYS * 2 + 20:
+        key = d.strftime("%Y%m%d")
+        if key in have:
+            got.append(key)
+        elif d.weekday() < 5:
+            data = fetch_t86(d)
+            time.sleep(3)  # 證交所會擋太快的請求
+            if data:
+                jsave(os.path.join(DIR["t86"], key + ".json"), data)
+                got.append(key)
+                print("T86", key, len(data))
+        d -= timedelta(days=1)
+        tries += 1
+    got.sort()
+    tpex_have = {fn[:8] for fn in os.listdir(DIR["tpex"]) if fn.endswith(".json")}
+    tpex_fail = 0
+    for key in reversed(got):
+        if key in tpex_have or tpex_fail >= 3:
+            continue
+        try:
+            data = fetch_tpex_inst(datetime.strptime(key, "%Y%m%d").date())
+            if data:
+                jsave(os.path.join(DIR["tpex"], key + ".json"), data)
+                print("TPEx", key, len(data))
+        except Exception as e:
+            tpex_fail += 1
+            print("TPEx 失敗", key, e, file=sys.stderr)
+        time.sleep(2)
+    for k in ("t86", "tpex"):
+        for fn in os.listdir(DIR[k]):
+            if fn[:8] not in got:
+                os.remove(os.path.join(DIR[k], fn))
+    return got
+
+
+# ======================================================================
+# 收盤行情
+# ======================================================================
+def fetch_quotes():
+    out = {}
+    try:
+        for x in get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL").json():
+            c = x.get("Code", "").strip()
+            if is_stock(c):
+                out[c] = {"m": "上市", "n": x.get("Name", "").strip(), "p": n0(x.get("ClosingPrice")),
+                          "chg": n0(x.get("Change")), "v": round(n0(x.get("TradeVolume")) / 1000)}
+    except Exception as e:
+        print("上市行情失敗", e, file=sys.stderr)
+    try:
+        for x in get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes").json():
+            c = str(x.get("SecuritiesCompanyCode", "")).strip()
+            if is_stock(c):
+                out[c] = {"m": "上櫃", "n": str(x.get("CompanyName", "")).strip(), "p": n0(x.get("Close")),
+                          "chg": n0(x.get("Change")),
+                          "v": round(n0(x.get("TradingShares") or x.get("TradeVolume")) / 1000)}
+    except Exception as e:
+        print("上櫃行情失敗", e, file=sys.stderr)
+    return out
+
+
+# ======================================================================
+# 集保大戶
+# ======================================================================
+def update_tdcc():
+    os.makedirs(DIR["tdcc"], exist_ok=True)
+    try:
+        text = get("https://opendata.tdcc.com.tw/getOD.ashx?id=1-5").content.decode("utf-8-sig", "replace")
+        # 持股分級 → 五個群組：0 ≤10張(1-3) 1 10-50張(4-8) 2 50-400張(9-11) 3 400-1000張(12-14) 4 >1000張(15)
+        grp = {1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 2, 10: 2, 11: 2, 12: 3, 13: 3, 14: 3, 15: 4}
+        snap, key = {}, None
+        for row in list(csv.reader(io.StringIO(text)))[1:]:
+            if len(row) < 6:
+                continue
+            key, code, lvl = row[0].strip(), row[1].strip(), int(n0(row[2]))
+            if not is_stock(code):
+                continue
+            s = snap.setdefault(code, {"g": [[0, 0] for _ in range(5)], "tot": 0})
+            if lvl in grp:
+                g = s["g"][grp[lvl]]
+                g[0] += int(n0(row[3]))          # 人數
+                g[1] += n0(row[4]) / 1000        # 股數 → 張
+            elif lvl == 17:
+                s["tot"] = round(n0(row[4]) / 1000)
+        for s in snap.values():
+            s["g"] = [[p, round(z)] for p, z in s["g"]]
+        if key and snap:
+            jsave(os.path.join(DIR["tdcc"], key + ".json"), snap)
+            print("TDCC", key, len(snap))
+    except Exception as e:
+        print("集保失敗", e, file=sys.stderr)
+    weeks = sorted(fn[:8] for fn in os.listdir(DIR["tdcc"]) if fn.endswith(".json"))
+    for old in weeks[:-WEEKS]:
+        os.remove(os.path.join(DIR["tdcc"], old + ".json"))
+    return weeks[-WEEKS:]
+
+
+# ======================================================================
+# 公開資訊觀測站：月營收、季報
+# ======================================================================
+def read_tables(html):
+    import pandas as pd
+    try:
+        return pd.read_html(io.StringIO(html))
+    except ValueError:
+        return []
+
+
+def flat(cols):
+    return ["".join(str(x) for x in (c if isinstance(c, tuple) else (c,)) if "Unnamed" not in str(x)) for c in cols]
+
+
+def fetch_month_revenue(y, m):
+    """回傳 {代號: 累計營收年增率%}；尚未公布回傳 None。"""
+    out = {}
+    for typek in ("sii", "otc"):
+        for kind in (0, 1):   # 0 國內公司、1 KY
+            url = f"{MOPS}/nas/t21/{typek}/t21sc03_{y - 1911}_{m}_{kind}.html"
+            try:
+                r = get(url)
+            except requests.HTTPError:
+                continue
+            html = r.content.decode("cp950", "replace")
+            for t in read_tables(html):
+                cols = flat(t.columns)
+                if not any("公司代號" in c for c in cols) or not any("前期比較增減" in c for c in cols):
+                    continue
+                ic, iy = find_col(cols, "公司代號"), find_col(cols, "前期比較增減")
+                for row in t.itertuples(index=False):
+                    c = str(row[ic]).strip()
+                    v = num(row[iy])
+                    if is_stock(c) and v is not None:
+                        out[c] = round(v, 2)
+            time.sleep(4)
+    return out or None
+
+
+def fetch_income(roc_year, season):
+    """綜合損益表彙總表（累計）→ {代號: [營收, 毛利, 營業利益]}"""
+    out = {}
+    for typek in ("sii", "otc"):
+        r = requests.post(f"{MOPS}/mops/web/ajax_t163sb04", headers=UA, timeout=60, data={
+            "encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "isQuery": "Y",
+            "TYPEK": typek, "year": roc_year, "season": f"{season:02d}"})
+        r.raise_for_status()
+        r.encoding = "utf-8"
+        for t in read_tables(r.text):
+            cols = flat(t.columns)
+            if not any("公司代號" in c for c in cols):
+                continue
+            try:
+                ic = find_col(cols, "公司代號")
+                ir = find_col(cols, "營業收入")
+                ig = next((i for i, c in enumerate(cols) if c.startswith("營業毛利") and "淨額" in c), None)
+                if ig is None:
+                    ig = find_col(cols, "營業毛利", exclude=("未實現", "已實現"))
+                io_ = find_col(cols, "營業利益")
+            except (KeyError, StopIteration):
+                continue  # 金融保險業沒有毛利，跳過
+            for row in t.itertuples(index=False):
+                c = str(row[ic]).strip()
+                rev, gp, op = num(row[ir]), num(row[ig]), num(row[io_])
+                if is_stock(c) and rev:
+                    out[c] = [rev, gp, op]
+        time.sleep(4)
+    return out or None
+
+
+def latest_revenue():
+    """從上個月往回找已公布的月營收（每月 10 日前公布）。"""
+    today = datetime.now(TPE).date()
+    y, m = today.year, today.month
+    for _ in range(3):
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+        path = os.path.join(DIR["fund"], f"rev_{y}{m:02d}.json")
+        cached = jload(path)
+        if cached:
+            return f"{y}/{m:02d}", cached
+        data = fetch_month_revenue(y, m)
+        if data and len(data) > 500:   # 公布初期家數不全，避免存到半套
+            jsave(path, data)
+            return f"{y}/{m:02d}", data
+        if data:
+            return f"{y}/{m:02d}", data
+    return None, {}
+
+
+def latest_quarter():
+    """找最新已公布的季報，並抓去年同季比較。"""
+    today = datetime.now(TPE).date()
+    cands = []
+    for y in (today.year, today.year - 1):
+        for s in (4, 3, 2, 1):
+            # 法定期限：Q1 5/15、Q2 8/14、Q3 11/14、Q4 隔年 3/31
+            due = {1: date(y, 5, 15), 2: date(y, 8, 14), 3: date(y, 11, 14), 4: date(y + 1, 3, 31)}[s]
+            if due <= today:
+                cands.append((y, s))
+    for y, s in cands[:2]:
+        cur = quarter_cached(y, s)
+        if cur and len(cur) > 500:
+            prev = quarter_cached(y - 1, s) or {}
+            return f"{y}Q{s}", cur, prev
+    return None, {}, {}
+
+
+def quarter_cached(y, s):
+    path = os.path.join(DIR["fund"], f"is_{y}Q{s}.json")
+    data = jload(path)
+    if data:
+        return data
+    try:
+        data = fetch_income(y - 1911, s)
+    except Exception as e:
+        print("季報失敗", y, s, e, file=sys.stderr)
+        return None
+    if data and len(data) > 500:
+        jsave(path, data)
+    return data
+
+
+def margins(v):
+    rev, gp, op = v
+    if not rev:
+        return None, None
+    return (gp / rev * 100 if gp is not None else None), (op / rev * 100 if op is not None else None)
+
+
+# ======================================================================
+# 組合
+# ======================================================================
+def week_streak(vals, dates):
+    """外資連買週數（含本週）。正＝連買、負＝連賣。"""
+    weeks = OrderedDict()
+    for v, d in zip(vals, dates):
+        k = datetime.strptime(d, "%Y%m%d").isocalendar()[:2]
+        weeks[k] = weeks.get(k, 0) + v
+    w = list(weeks.values())
+    if not w or w[-1] == 0:
+        return 0
+    s, n = (1 if w[-1] > 0 else -1), 0
+    for x in reversed(w):
+        if (x > 0) - (x < 0) != s:
+            break
+        n += 1
+    return n * s
+
+
+def safe(fn, default):
+    try:
+        return fn()
+    except Exception:
+        traceback.print_exc()
+        return default
+
+
+def build():
+    dates = update_daily()
+    weeks = update_tdcc()
+    quotes = safe(fetch_quotes, {})
+    rev_month, rev = safe(latest_revenue, (None, {}))
+    q_label, q_cur, q_prev = safe(latest_quarter, (None, {}, {}))
+
+    daily = []
+    for k in dates:
+        day = dict(jload(os.path.join(DIR["tpex"], k + ".json"), {}))
+        day.update(jload(os.path.join(DIR["t86"], k + ".json"), {}))
+        daily.append(day)
+    tdcc = [jload(os.path.join(DIR["tdcc"], k + ".json"), {}) for k in weeks]
+    out_dates = dates[-OUT_DAYS:]
+
+    codes = set(quotes) | set().union(*[set(x) for x in daily[-OUT_DAYS:]]) if daily else set(quotes)
+    stocks = []
+    for c in sorted(codes):
+        q = quotes.get(c)
+        name = (q or {}).get("n") or next((x[c]["n"] for x in reversed(daily) if c in x), None)
+        if not name:
+            continue
+        q = q or {"m": "上市", "p": 0, "chg": 0, "v": 0}
+        f_all = [x.get(c, {}).get("f", 0) for x in daily]
+        gm = om = gm0 = om0 = None
+        if c in q_cur:
+            gm, om = margins(q_cur[c])
+        if c in q_prev:
+            gm0, om0 = margins(q_prev[c])
+        r1 = lambda a, b: round(a - b, 2) if a is not None and b is not None else None
+        stocks.append({
+            "c": c, "n": name, "m": q["m"], "p": q["p"], "chg": q["chg"], "v": q["v"],
+            "f": f_all[-OUT_DAYS:],
+            "t": [x.get(c, {}).get("t", 0) for x in daily[-OUT_DAYS:]],
+            "d": [x.get(c, {}).get("d", 0) for x in daily[-OUT_DAYS:]],
+            "fW": week_streak(f_all, dates),
+            "revY": rev.get(c),
+            "gm": round(gm, 2) if gm is not None else None, "gmY": r1(gm, gm0),
+            "om": round(om, 2) if om is not None else None, "omY": r1(om, om0),
+            # 每週 [≤10張人,張, 10-50人,張, 50-400人,張, 400-1000人,張, >1000人,張, 集保總張數]
+            "wk": [[x for g in w[c]["g"] for x in g] + [w[c]["tot"]] if c in w and "g" in w[c] else None
+                   for w in tdcc],
+        })
+    out = {"demo": False, "updated": datetime.now(TPE).strftime("%Y-%m-%d %H:%M"),
+           "dates": out_dates, "weeks": weeks, "revMonth": rev_month, "quarter": q_label,
+           "stocks": stocks}
+    jsave(os.path.join(ROOT, "chips.json"), out)
+    print(f"chips.json {len(stocks)} 檔｜法人 {out_dates[-1] if out_dates else '-'}｜"
+          f"營收 {rev_month} {len(rev)} 家｜季報 {q_label} {len(q_cur)} 家（去年同期 {len(q_prev)}）")
+
+
+if __name__ == "__main__":
+    build()
