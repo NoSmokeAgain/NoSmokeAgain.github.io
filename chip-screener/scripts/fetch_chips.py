@@ -122,12 +122,11 @@ def fetch_tpex_inst(d: date):
             fields, rows = j.get("fields", []), j.get("aaData", [])
         if not rows:
             return None
-        if fields:
-            i_f = find_col(fields, "外資及陸資", "買賣超", exclude=("不含",))
-            i_t = find_col(fields, "投信", "買賣超")
-            i_d = find_col(fields, "自營商", "買賣超", exclude=("自行", "避險", "外資"))
-        else:  # 舊版沒有欄位名，用固定位置
-            i_f, i_t, i_d = 10, 13, 22
+        # 櫃買欄位名重複（都叫「買賣超股數」），用固定位置：
+        # 2-4 外資(不含外資自營商) 5-7 外資自營商 8-10 外資合計 11-13 投信 14-16 自營(自行) 17-19 自營(避險) 20-22 自營合計 23 三大合計
+        if len(rows[0]) < 24:
+            raise RuntimeError(f"櫃買欄位數不對：{fields}")
+        i_f, i_t, i_d = 10, 13, 22
         out = {}
         for row in rows:
             code = str(row[0]).strip()
@@ -254,7 +253,9 @@ def read_tables(html):
 
 
 def flat(cols):
-    return ["".join(str(x) for x in (c if isinstance(c, tuple) else (c,)) if "Unnamed" not in str(x)) for c in cols]
+    # 觀測站表頭有 <br>，pandas 會變成空白，一律去掉
+    return [re.sub(r"\s", "", "".join(str(x) for x in (c if isinstance(c, tuple) else (c,)) if "Unnamed" not in str(x)))
+            for c in cols]
 
 
 def fetch_month_revenue(y, m):
