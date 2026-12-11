@@ -24,7 +24,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 DIR = {k: os.path.join(ROOT, k) for k in ("t86", "tpex", "tdcc", "fund")}
 KEEP_DAYS = 60     # 存幾個交易日（算連買週數要用）
 OUT_DAYS = 20      # 網頁顯示幾個交易日
-WEEKS = 9          # 集保保留幾週（8 週變化需要 9 個快照）
+WEEKS = 9          # 網頁讀最近幾週集保（8 週變化需要 9 個快照）；檔案永久保留
 TPE = timezone(timedelta(hours=8))
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) chip-screener"}
 MOPS = "https://mopsov.twse.com.tw"
@@ -246,9 +246,8 @@ def update_tdcc():
             print("TDCC", key, len(snap))
     except Exception as e:
         print("集保失敗", e, file=sys.stderr)
+    # 集保每週快照永久保留（每週約 240 KB），網頁只讀最近 WEEKS 週
     weeks = sorted(fn[:8] for fn in os.listdir(DIR["tdcc"]) if fn.endswith(".json"))
-    for old in weeks[:-WEEKS]:
-        os.remove(os.path.join(DIR["tdcc"], old + ".json"))
     return weeks[-WEEKS:]
 
 
