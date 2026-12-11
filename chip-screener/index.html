@@ -107,9 +107,6 @@ footer a{color:var(--mute)}
     <div class="ctl">區間
       <div class="seg" id="seg"></div>
     </div>
-    <div class="ctl">市場
-      <div class="seg" id="mkt"><button data-m="" class="on">全部</button><button data-m="上市">上市</button><button data-m="上櫃">上櫃</button></div>
-    </div>
     <div class="ctl">本金 <input id="cap" type="number" step="10000" style="width:96px"> 元，分
       <div class="seg" id="segK"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div> 檔
       <span id="capInfo" style="color:var(--text)"></span></div>
@@ -184,7 +181,7 @@ const COLSETS = {
   ],
 };
 
-let DATA, rows = [], state = {preset:"c12", n:10, mkt:"", sort:"score", dir:-1, R:50, B:1000, W:1, K:1};
+let DATA, rows = [], state = {preset:"c12", n:10, sort:"score", dir:-1, R:50, B:1000, W:1, K:1};
 const store = { get(k,d){ try{ const v=localStorage.getItem("chip."+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
                 set(k,v){ try{ localStorage.setItem("chip."+k, JSON.stringify(v)); }catch(e){} } };
 
@@ -253,7 +250,6 @@ function filtered(){
   const pmin=+$("pmin").value||0, pmax=Math.min(+$("pmax").value||Infinity, capPrice()), vmin=+$("vmin").value||0;
   const q=$("q").value.trim();
   let out = rows.filter(r=>r.p>=pmin&&r.p<=pmax&&r.v>=vmin&&(!q||r.c.includes(q)||r.n.includes(q)));
-  if(state.mkt) out=out.filter(r=>r.m===state.mkt);
   out=out.filter(r=>preset().rules.every(([k,lo,hi])=>{const v=r[k]; return v!=null&&!isNaN(v)&&(lo==null||v>=lo)&&(hi==null||v<=hi);}));
   const k=state.sort, d=state.dir;
   out.sort((a,b)=>{
@@ -269,7 +265,7 @@ const pct = (x,u="%",d=1) => x==null||isNaN(x) ? dash : `<span class="${sgn(x)}"
 const wk = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)} 週</span>`;
 const st = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)}</span>`;
 const CELL = {
-  name: r=>`<span class="code">${esc(r.c)}</span>${esc(r.n)}${r.m==="上櫃"?'<span class="mk">櫃</span>':""}`,
+  name: r=>`<span class="code">${esc(r.c)}</span>${esc(r.n)}`,
   p:    r=>`${fmt(r.p,r.p<100?2:1)} <span class="${sgn(r.chg)}" style="font-size:12px">${signed(r.chg,2)}</span>`,
   fN:   r=>pct(r.fN,"",0), tN: r=>pct(r.tN,"",0), dN: r=>pct(r.dN,"",0),
   fW:   r=>wk(r.fW), tS: r=>st(r.tS),
@@ -348,7 +344,7 @@ function openDetail(code){
     : `${rl}${period()}${word(r.rPd,"人")}、${word(r.rSd,"張")}；${bl}${word(r.bPd,"人")}、${word(r.bSd,"張")}。`;
   $("drawer").innerHTML=`
     <button class="close" onclick="closeDetail()">關閉</button>
-    <h2>${esc(r.n)} <span class="code" style="font-size:14px">${esc(r.c)} ${esc(r.m||"")}</span></h2>
+    <h2>${esc(r.n)} <span class="code" style="font-size:14px">${esc(r.c)}</span></h2>
     <div class="meta">收盤 ${fmt(r.p,2)} <span class="${sgn(r.chg)}">${signed(r.chg,2)}</span>　成交 ${fmt(r.v)} 張　籌碼分數 <b style="color:var(--accent)">${r.score}</b></div>
     <div class="say">${say}</div>
     <div class="kpis">
@@ -437,12 +433,6 @@ function showPreset(){
     return `<span>${nm} ${t} ${u}</span>`;
   }).join("");
 }
-$("mkt").onclick=e=>{
-  const b=e.target.closest("[data-m]"); if(!b) return;
-  state.mkt=b.dataset.m;
-  document.querySelectorAll("#mkt button").forEach(x=>x.classList.toggle("on",x===b));
-  render();
-};
 $("thead").onclick=e=>{
   const th=e.target.closest("th"); if(!th) return;
   const k=th.dataset.k;
