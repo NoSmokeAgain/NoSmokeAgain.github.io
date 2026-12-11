@@ -16,6 +16,13 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system
 header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 h1{font-size:24px;margin:0;letter-spacing:.04em}
 .meta{color:var(--mute);font-size:13px}
+.admin{margin:14px 0 0;padding:10px 14px;border:1px dashed #3a3f47;border-radius:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.admin input[type=password]{width:160px}.admin label{display:flex;gap:4px;align-items:center}
+.admin button{background:var(--text);color:var(--bg);border:0;border-radius:6px;padding:6px 14px;cursor:pointer;font-size:13px}
+.admin button:disabled{opacity:.5;cursor:default}
+#adMsg{color:var(--text)}
+.admin[hidden]{display:none}
+.admin input[type=checkbox]{width:auto;padding:0}
 .demo{margin:14px 0 0;padding:10px 14px;border:1px solid #5a4a1c;background:#1d1910;color:var(--accent);border-radius:8px;font-size:13px}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
 .preset{background:var(--chip);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px}
@@ -82,6 +89,13 @@ footer a{color:var(--mute)}
     <h1>籌碼選股</h1>
     <span class="meta" id="meta">載入中…</span>
   </header>
+  <div class="admin" id="admin" hidden>
+    <span>手動更新</span>
+    <input id="adPw" type="password" placeholder="密碼" autocomplete="current-password">
+    <label><input id="adKeep" type="checkbox"> 記住</label>
+    <button id="adRun">更新資料</button>
+    <span id="adMsg"></span>
+  </div>
   <div class="demo" id="demo" hidden>目前是示範資料，只用來看版面。部署後每天收盤自動換成證交所、櫃買、集保與公開資訊觀測站的真實資料。</div>
 
   <div class="presets" id="presets"></div>
@@ -432,6 +446,57 @@ $("thead").onclick=e=>{
 };
 $("tbody").onclick=e=>{ const tr=e.target.closest("tr[data-c]"); if(tr) openDetail(tr.dataset.c); };
 ["pmin","pmax","vmin","q"].forEach(id=>$(id).addEventListener("input",render));
+
+/* ---------- 手動更新（網址加 #admin 才出現）---------- */
+const FN="https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/chip-refresh";
+const SBKEY="sb_publishable_lxibDGz3bN4P5lnKFNeraA_9PXimKhn";
+const hm = iso => { const d=new Date(iso); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+const RUNTXT = l => !l ? "尚無執行紀錄" : l.status!=="completed" ? `執行中（${hm(l.created_at)} 開始）`
+  : `上次 ${hm(l.created_at)} ${l.conclusion==="success"?"成功":"失敗"}${l.event==="schedule"?"（排程）":""}`;
+async function callFn(body){
+  const r=await fetch(FN,{method:"POST",headers:{"content-type":"application/json",apikey:SBKEY,authorization:"Bearer "+SBKEY},body:JSON.stringify(body)});
+  return [r.status, await r.json().catch(()=>({}))];
+}
+let adPoll=null;
+async function adStatus(){
+  try{
+    const [s,j]=await callFn({action:"status"});
+    if(s===503){ $("adMsg").textContent="尚未設定金鑰"; return null; }
+    $("adMsg").textContent=RUNTXT(j.last); return j.last;
+  }catch(e){ $("adMsg").textContent="連不到更新服務"; return null; }
+}
+function adShow(){
+  const on=location.hash==="#admin"; $("admin").hidden=!on;
+  if(on){ $("adPw").value=store.get("pw",""); $("adKeep").checked=!!store.get("pw",""); adStatus(); }
+}
+$("adRun").onclick=async()=>{
+  const pw=$("adPw").value; if(!pw){ $("adMsg").textContent="請輸入密碼"; return; }
+  store.set("pw",$("adKeep").checked?pw:"");
+  $("adRun").disabled=true; $("adMsg").textContent="送出中…";
+  try{
+    const [s,j]=await callFn({action:"run",password:pw});
+    if(s===200){
+      $("adMsg").textContent="已觸發，約 3–5 分鐘";
+      const t0=Date.now(); clearInterval(adPoll);
+      adPoll=setInterval(async()=>{
+        const l=await adStatus();
+        if(l&&l.status==="completed"&&new Date(l.created_at).getTime()>t0-60000){
+          clearInterval(adPoll);
+          if(l.conclusion==="success"){
+            $("adMsg").textContent="完成，網站更新後重新載入…";
+            setTimeout(()=>fetch("data/chips.json?t="+Date.now()).then(r=>r.json()).then(init).then(()=>{$("adMsg").textContent=RUNTXT(l)+"，已載入新資料";}),70000);
+          }
+          $("adRun").disabled=false;
+        }
+      },20000);
+      return;
+    }
+    $("adMsg").textContent = s===401?"密碼錯誤": j.error==="cooldown"?`一小時內跑過，${hm(j.next)} 後可再按`
+      : j.error==="running"?"正在執行中": s===503?"尚未設定金鑰":`失敗（${j.error||s}）`;
+  }catch(e){ $("adMsg").textContent="連不到更新服務"; }
+  $("adRun").disabled=false;
+};
+window.addEventListener("hashchange",adShow); adShow();
 
 if(window.CHIPS) init(window.CHIPS);
 else fetch("data/chips.json?t="+Date.now()).then(r=>r.json()).then(init)
