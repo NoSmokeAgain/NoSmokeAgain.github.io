@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>籌碼選股</title>
+<meta name="robots" content="noindex">
 <meta name="claude:search" content="台股上市櫃個股選股工具，結合三大法人買賣超、外資連買週數、集保千張大戶與月營收、毛利率、營益率年增減條件篩選。提供自訂條件組合與投信連買、土洋合買、大戶吸籌等預設策略，點個股可看近二十日法人買賣超與大戶走勢。黑底表格介面，類似 Goodinfo 自訂篩選。">
 <style>
 :root{
@@ -149,17 +150,14 @@ footer a{color:var(--mute)}
 </div>
 
 <script>
+const C1 = [["f10",1,null],["gmY",1,null],["revY",1,null],["omY",1,null],["fW",2,null],["v",1000,null]];
+const C2 = [["rPd",null,-0.0001],["rSd",null,-0.0001],["bSd",1,null]];
 const PRESETS = [
-  {id:"my1",   name:"條件一",   desc:"外資買超＋獲利成長：外資近 10 日買超、連買 2 週以上，累計營收、累季毛利率與營益率都比去年好，量能 1,000 張以上。", n:10,
-   rules:[["f10",1,null],["gmY",1,null],["revY",1,null],["omY",1,null],["fW",2,null],["v",1000,null]]},
-  {id:"my2",   name:"條件二",   desc:"散戶退、大戶進：比較期間內散戶人數與張數都減少、大戶張數增加，依籌碼集中度變化排序。適合 2 週到 2 個月的波段。", cols:"hold", sort:"cD",
-   rules:[["rPd",null,-0.0001],["rSd",null,-0.0001],["bSd",1,null]]},
-  {id:"all",   name:"全部",     desc:"不套條件，依籌碼分數排序。", rules:[]},
-  {id:"trust", name:"投信連買", desc:"投信連續買超 3 天以上，且區間累計為買超。", rules:[["tS",3,null],["tN",1,null]]},
-  {id:"both",  name:"土洋合買", desc:"外資與投信在區間內同步買超。", rules:[["fN",1,null],["tN",1,null]]},
-  {id:"whale", name:"大戶吸籌", desc:"比較期間內大戶持股比例增加 ≥ 0.3 個百分點，且總股東人數減少。", cols:"hold", sort:"bPctD",
-   rules:[["bPctD",.3,null],["hChg",null,-0.0001]]},
-  {id:"turn",  name:"外資轉買", desc:"外資今天買超，但前 5 個交易日累計是賣超。", rules:[["f1",1,null],["f5prev",null,-1]]},
+  {id:"c12",  name:"條件一＋二", desc:"同時符合條件一（外資買超＋獲利成長）與條件二（散戶退、大戶進），依集中度變化排序。", n:10, cols:"combo", sort:"cD",
+   rules:[...C1, ...C2]},
+  {id:"my1",  name:"條件一", desc:"外資買超＋獲利成長：外資近 10 日買超、連買 2 週以上，累計營收、累季毛利率與營益率都比去年好，量能 1,000 張以上。", n:10, rules:C1},
+  {id:"my2",  name:"條件二", desc:"散戶退、大戶進：比較期間內散戶人數與張數都減少、大戶張數增加，依籌碼集中度變化排序。適合 2 週到 2 個月的波段。", cols:"hold", sort:"cD", rules:C2},
+  {id:"all",  name:"全部", desc:"不套條件，依籌碼分數排序。", rules:[]},
 ];
 const FIELDS = { // 條件顯示用
   f10:["外資買超 10日","張"], fN:["外資買超 N日","張"], tN:["投信買超 N日","張"], f1:["外資今日","張"], f5prev:["外資前5日","張"],
@@ -174,6 +172,11 @@ const COLSETS = {
     {k:"fW", t:"外資連週"}, {k:"tS", t:"投信連"}, {k:"revY", t:"營收年增"}, {k:"gmY", t:"毛利率增減", m:1},
     {k:"omY", t:"營益率增減", m:1}, {k:"bPct", t:"大戶比例", m:1}, {k:"score", t:"籌碼分數"},
   ],
+  combo: [
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資", n:1}, {k:"fW", t:"外資連週"},
+    {k:"revY", t:"營收年增"}, {k:"gmY", t:"毛利率增減", m:1}, {k:"omY", t:"營益率增減", m:1},
+    {k:"rSd", t:"散戶張數"}, {k:"bSd", t:"大戶張數"}, {k:"cD", t:"集中度變化", m:1}, {k:"score", t:"籌碼分數"},
+  ],
   hold: [
     {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"rPd", t:"散戶人數"}, {k:"rSd", t:"散戶張數"},
     {k:"bPd", t:"大戶人數"}, {k:"bSd", t:"大戶張數"}, {k:"bPct", t:"大戶比例"}, {k:"cD", t:"集中度變化", m:1},
@@ -181,7 +184,7 @@ const COLSETS = {
   ],
 };
 
-let DATA, rows = [], state = {preset:"my1", n:10, mkt:"", sort:"score", dir:-1, R:50, B:1000, W:1, K:1};
+let DATA, rows = [], state = {preset:"c12", n:10, mkt:"", sort:"score", dir:-1, R:50, B:1000, W:1, K:1};
 const store = { get(k,d){ try{ const v=localStorage.getItem("chip."+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
                 set(k,v){ try{ localStorage.setItem("chip."+k, JSON.stringify(v)); }catch(e){} } };
 
@@ -280,9 +283,10 @@ const CELL = {
 
 function render(){
   const P=preset(), cols=COLSETS[P.cols||"main"];
-  document.querySelector(".controls").classList.toggle("hold", P.cols==="hold");
+  const usesHold = P.cols==="hold" || P.cols==="combo";
+  document.querySelector(".controls").classList.toggle("hold", usesHold);
   const need=state.W+1, have=(DATA.weeks||[]).length;
-  $("note").hidden = !(P.cols==="hold" && have<need);
+  $("note").hidden = !(usesHold && have<need);
   $("note").textContent = `集保資料目前累積 ${have} 週，「${period()}」比較需要 ${need} 週，之後每週六自動補上。`;
   $("thead").innerHTML = cols.map(c=>{
     let lbl = c.n ? `${c.t} ${state.n}日` : c.t;
@@ -397,6 +401,7 @@ function init(d){
   $("cap").value=store.get("cap",200000)||"";
   state.K=store.get("k",1);
   $("segK").querySelectorAll("button").forEach(x=>x.classList.toggle("on",+x.dataset.v===state.K));
+  state.sort=preset().sort||"score";
   showCap(); showPreset();
   compute(); render();
 }
