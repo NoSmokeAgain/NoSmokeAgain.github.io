@@ -531,8 +531,20 @@ def add_news(stocks):
 
 
 # ======================================================================
-# 上榜紀錄：每個交易日存一次當天符合條件的名單（永久保留），算連續上榜天數
+# 上榜紀錄：每週存一份名單（以該週最後一次更新為準，永久保留），算連續上榜週數
 # ======================================================================
+def week_key(d):
+    y, w, _ = datetime.strptime(d, "%Y%m%d").isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def prev_week(k):
+    y, w = int(k[:4]), int(k[6:])
+    mon = date.fromisocalendar(y, w, 1) - timedelta(days=7)
+    y2, w2, _ = mon.isocalendar()
+    return f"{y2}-W{w2:02d}"
+
+
 def record_streaks(stocks, dates, weeks):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from sim_e import daily_lists
@@ -542,23 +554,27 @@ def record_streaks(stocks, dates, weeks):
     lists = daily_lists({"stocks": stocks, "dates": dates, "weeks": weeks})
     path = os.path.join(ROOT, "history", "picks.json")
     hist = jload(path, {})
-    hist[D] = lists
+    hist = {k: v for k, v in hist.items() if "-W" in k}          # 只留週紀錄
+    hist[week_key(D)] = dict(lists, date=D)
     jsave(path, dict(sorted(hist.items())))
-    days = sorted(hist)
+    wk = sorted(hist)
+    recent = []
+    k = wk[-1]
+    for _ in range(8):                                              # 近 8 週（含本週）
+        recent.append(k)
+        k = prev_week(k)
     for s in stocks:
         for key in ("c12", "c1", "c2"):
-            streak = 0
-            for d in reversed(days):
-                if s["c"] in hist[d].get(key, []):
-                    streak += 1
-                else:
-                    break
+            streak, k = 0, wk[-1]
+            while k in hist and s["c"] in hist[k].get(key, []):     # 週要連續，中間缺一週就斷
+                streak += 1
+                k = prev_week(k)
             if streak:
-                s[f"st_{key}"] = streak                                     # 連續上榜天數（含今天）
-            cnt = sum(1 for d in days[-20:] if s["c"] in hist[d].get(key, []))
+                s[f"st_{key}"] = streak                             # 連續上榜週數（含本週）
+            cnt = sum(1 for k in recent if k in hist and s["c"] in hist[k].get(key, []))
             if cnt:
-                s[f"n_{key}"] = cnt                                         # 近 20 個紀錄日上榜天數
-    print("上榜紀錄", D, {k: len(v) for k, v in lists.items()}, "累積", len(days), "天")
+                s[f"n_{key}"] = cnt                                 # 近 8 週上榜週數
+    print("上榜紀錄", week_key(D), D, {k: len(v) for k, v in lists.items()}, "累積", len(wk), "週")
 
 
 # ======================================================================
