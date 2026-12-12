@@ -75,7 +75,9 @@ th.tip{text-decoration:underline dotted #4a505a;text-underline-offset:4px}
 .wt small{font-size:11px}
 .tablebox{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
-th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+td .sub{font-size:12px;color:var(--mute);margin-top:1px}th .sub{font-size:11px;color:var(--dim);font-weight:400}
+td .sub .streak{font-size:11px;padding:0 5px}td .sub.up{color:var(--up)}td .sub.down{color:var(--down)}.u{font-size:11px;color:var(--dim)}
 th{position:sticky;top:0;background:var(--panel);color:var(--mute);font-weight:500;font-size:12px;cursor:pointer;user-select:none}
 th:hover{color:var(--text)}
 th.sorted{color:var(--text)}
@@ -199,19 +201,19 @@ const FIELDS = { // 條件顯示用
 const RANGES = [1,5,10,20];
 const COLSETS = {
   main: [
-    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資買超", n:1}, {k:"tN", t:"投信買超", n:1}, {k:"dN", t:"自營買超", n:1, m:1},
-    {k:"fW", t:"外資連續（週）"}, {k:"tS", t:"投信連續（日）"}, {k:"revY", t:"營收年增"}, {k:"gmY", t:"毛利率增減", m:1},
-    {k:"omY", t:"營益率增減", m:1}, {k:"bPct", t:"大戶比例", m:1}, {k:"score", t:"籌碼分數"},
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fx", s:"fN", t:"外資", n:1}, {k:"tx", s:"tN", t:"投信", n:1},
+    {k:"dN", t:"自營", n:1, m:1}, {k:"revY", t:"營收年增"}, {k:"gm2", s:"gmY", t:"毛利／營益", m:1},
+    {k:"bPct", t:"大戶比例", m:1}, {k:"score", t:"籌碼分數"},
   ],
   combo: [
-    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資買超", n:1}, {k:"fW", t:"外資連續（週）"},
-    {k:"revY", t:"營收年增"}, {k:"gmY", t:"毛利率增減", m:1}, {k:"omY", t:"營益率增減", m:1},
-    {k:"rSd", t:"散戶張數"}, {k:"bSd", t:"大戶張數"}, {k:"cD", t:"集中度變化", m:1}, {k:"nb", t:"利多新聞"}, {k:"adj", t:"綜合分數"},
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fx", s:"fN", t:"外資", n:1}, {k:"revY", t:"營收年增"},
+    {k:"gm2", s:"gmY", t:"毛利／營益", m:1}, {k:"rx", s:"rSd", t:"散戶", w:1}, {k:"bx", s:"bSd", t:"大戶", w:1},
+    {k:"cD", t:"集中度", m:1, w:1}, {k:"nb", t:"利多"}, {k:"adj", t:"綜合分數"},
   ],
   hold: [
-    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"rPd", t:"散戶人數"}, {k:"rSd", t:"散戶張數"},
-    {k:"bPd", t:"大戶人數"}, {k:"bSd", t:"大戶張數"}, {k:"bPct", t:"大戶比例"}, {k:"cD", t:"集中度變化", m:1},
-    {k:"bStk", t:"大戶連增（週）", m:1}, {k:"fN", t:"外資買超", n:1, m:1}, {k:"score", t:"籌碼分數"},
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"rx", s:"rSd", t:"散戶", w:1}, {k:"bx", s:"bSd", t:"大戶", w:1},
+    {k:"bPct", t:"大戶比例"}, {k:"cD", t:"集中度", m:1, w:1}, {k:"bStk", t:"大戶連增", m:1},
+    {k:"fx", s:"fN", t:"外資", n:1, m:1}, {k:"score", t:"籌碼分數"},
   ],
 };
 
@@ -302,8 +304,13 @@ const pct = (x,u="%",d=1) => x==null||isNaN(x) ? dash : `<span class="${sgn(x)}"
 const wk = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)} 週</span>`;
 const st = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)}</span>`;
 const CELL = {
-  name: r=>`<span class="code">${esc(r.c)}</span>${esc(r.n)}${r.i?`<span class="ind">${esc(indShort(r.i))}</span>`:""}`,
-  p:    r=>`${fmt(r.p,r.p<100?2:1)} <span class="${sgn(r.chg)}" style="font-size:12px">${signed(r.chg,2)}</span>`,
+  name: r=>`<div>${esc(r.n)} <span class="code">${esc(r.c)}</span></div>${r.i?`<div class="sub">${esc(indShort(r.i))}</div>`:""}`,
+  p:    r=>`<div>${fmt(r.p,r.p<100?2:1)}</div><div class="sub ${sgn(r.chg)}">${signed(r.chg,2)}</div>`,
+  fx:   r=>`<div>${pct(r.fN,"",0)}</div><div class="sub">${r.fW?wk(r.fW):"–"}</div>`,
+  tx:   r=>`<div>${pct(r.tN,"",0)}</div><div class="sub">${r.tS?st(r.tS):"–"}</div>`,
+  gm2:  r=>`<div>${pct(r.gmY,"")}</div><div class="sub">${pct(r.omY,"")}</div>`,
+  rx:   r=>`<div>${pct(r.rPd,"",0)} <span class="u">人</span></div><div class="sub">${pct(r.rSd,"",0)} <span class="u">張</span></div>`,
+  bx:   r=>`<div>${pct(r.bPd,"",0)} <span class="u">人</span></div><div class="sub">${pct(r.bSd,"",0)} <span class="u">張</span></div>`,
   fN:   r=>pct(r.fN,"",0), tN: r=>pct(r.tN,"",0), dN: r=>pct(r.dN,"",0),
   fW:   r=>wk(r.fW), tS: r=>st(r.tS),
   revY: r=>pct(r.revY), gmY: r=>pct(r.gmY,""), omY: r=>pct(r.omY,""),
@@ -317,6 +324,11 @@ const CELL = {
 };
 
 const HINT = {
+  fx:"上：最近 N 日外資（含外資自營商）買賣超張數；下：外資連續買超（紅）或賣超（綠）週數。",
+  tx:"上：最近 N 日投信買賣超張數；下：投信連續買超／賣超天數。",
+  gm2:"上：累季毛利率比去年同期增減；下：累季營益率增減，單位百分點。",
+  rx:"散戶（預設持股 ≤50 張）在比較期間的人數增減（上）與持股張數增減（下）。人數、張數都減少代表散戶在退場。",
+  bx:"大戶（預設持股 >1,000 張）在比較期間的人數增減（上）與持股張數增減（下）。張數增加代表籌碼往大戶集中。",
   fN:"最近 N 個交易日外資（含外資自營商）買賣超合計，單位張。N 由「法人區間」決定。",
   tN:"最近 N 個交易日投信買賣超合計，單位張。", dN:"最近 N 個交易日自營商買賣超合計，單位張。",
   fW:"從最新一週往回數，外資每週淨買超連續幾週（含本週）。紅＝連買、綠＝連賣。不受法人區間影響。",
@@ -338,10 +350,11 @@ function render(){
   $("note").textContent = `集保資料目前累積 ${have} 週，「${period()}」比較需要 ${need} 週，之後每週六自動補上。`;
   $("thead").innerHTML = cols.map(c=>{
     let lbl = c.n ? `${c.t} ${state.n}日` : c.t;
-    if(["rPd","rSd","bPd","bSd","cD"].includes(c.k)) lbl += ` ${period()}`;
-    const arrow = state.sort===c.k ? (state.dir<0?" ↓":" ↑") : "";
-    const tip = HINT[c.k] ? ` title="${esc(HINT[c.k])}"` : "";
-    return `<th data-k="${c.k}"${tip} class="${state.sort===c.k?"sorted":""} ${c.m?"hide-m":""} ${tip?"tip":""}">${lbl}${arrow}</th>`;
+    const sk=c.s||c.k;
+    if(c.w) lbl = `${c.t}<div class="sub">${period()}</div>`;
+    const arrow = state.sort===sk ? (state.dir<0?" ↓":" ↑") : "";
+    const tip = HINT[c.k]||HINT[sk] ? ` title="${esc(HINT[c.k]||HINT[sk])}"` : "";
+    return `<th data-k="${sk}"${tip} class="${state.sort===sk?"sorted":""} ${c.m?"hide-m":""} ${tip?"tip":""}">${lbl}${arrow}</th>`;
   }).join("");
   const list = filtered();
   $("count").textContent = `符合 ${list.length} 檔`;
