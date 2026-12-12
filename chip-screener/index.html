@@ -48,9 +48,26 @@ select{background:#0e1013;border:1px solid var(--line);color:var(--text);border-
 th.tip{text-decoration:underline dotted #4a505a;text-underline-offset:4px}
 .legend{margin-top:12px;font-size:12px;color:var(--mute)}.legend summary{cursor:pointer;color:var(--text)}
 .legend dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0 0}.legend dt{color:var(--text)}.legend dd{margin:0}
-.count{margin-left:auto;color:var(--mute);font-size:13px}
+.count{margin-left:auto;color:var(--text);font-size:14px;font-weight:600}
+.advbtn{background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
+.advbtn:hover{color:var(--text)}
+.adv{display:none;flex-basis:100%;gap:18px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.showadv .adv{display:flex}
 .holdctl{display:none;flex-basis:100%;gap:18px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
-.hold .holdctl{display:flex}
+.showadv.hold .holdctl{display:flex}
+.preset em{font-style:normal;font-size:12px;margin-left:6px;padding:0 6px;border-radius:999px;background:#2a2e35;color:var(--text)}
+.preset.on em{background:#d5d7db;color:var(--bg)}
+.picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.pick{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;position:relative;min-width:0}
+.pick:hover{border-color:#3a3f47}
+.pick .rk{position:absolute;top:12px;right:14px;color:var(--dim);font-size:12px}
+.pick .nm{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .px{font-size:13px;margin:2px 0 8px;color:var(--mute)}
+.pick .sc{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}.pick .sc b{font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums}.pick .sc span{font-size:12px;color:var(--mute)}
+.pick .tg{display:flex;flex-wrap:wrap;gap:4px}.pick .tg span{font-size:11px;padding:1px 6px;border-radius:4px;background:#1b1e23;color:var(--mute)}
+.pick .tg span.r{background:#2a1616;color:var(--up)}.pick .tg span.g{background:#10251b;color:var(--down)}
+.picks-h{display:flex;align-items:baseline;gap:10px;margin:14px 0 8px}.picks-h b{font-size:15px}.picks-h span{font-size:12px;color:var(--mute)}
+@media(max-width:900px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .note{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;color:var(--mute);font-size:13px}
 .say{margin:16px 0 4px;padding:12px 14px;background:#0e1013;border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.7}
 .wt{font-size:12px;border:1px solid var(--line)}
@@ -111,19 +128,25 @@ footer a{color:var(--mute)}
   <div class="desc" id="desc"></div>
   <div class="rules" id="rules"></div>
 
+  <div class="picks-h" id="picksH" hidden><b>前 5 名</b><span>依目前排序；點卡片看詳情</span></div>
+  <div class="picks" id="picks"></div>
+
   <div class="controls">
+    <div class="ctl">本金 <input id="cap" type="number" step="10000" style="width:96px"> 元，分
+      <div class="seg" id="segK"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div> 檔
+      <span id="capInfo" style="color:var(--text)"></span></div>
+    <div class="ctl">產業 <select id="ind"><option value="">全部產業</option></select></div>
+    <div class="ctl"><input id="q" class="search" placeholder="搜尋代號或名稱"></div>
+    <button class="advbtn" id="advBtn">進階篩選 ▾</button>
+    <div class="count" id="count"></div>
+    <div class="adv" id="adv">
     <div class="ctl">法人區間
       <div class="seg" id="seg"></div>
       <span class="hint">只影響外資／投信／自營欄位與分數排序</span>
     </div>
-    <div class="ctl">本金 <input id="cap" type="number" step="10000" style="width:96px"> 元，分
-      <div class="seg" id="segK"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div> 檔
-      <span id="capInfo" style="color:var(--text)"></span></div>
     <div class="ctl">股價 <input id="pmin" type="number" placeholder="最低"> – <input id="pmax" type="number" placeholder="最高"></div>
     <div class="ctl">成交量 ≥ <input id="vmin" type="number" value="500"> 張</div>
-    <div class="ctl">產業 <select id="ind"><option value="">全部產業</option></select></div>
-    <div class="ctl"><input id="q" class="search" placeholder="代號或名稱"></div>
-    <div class="count" id="count"></div>
+    </div>
     <div class="holdctl" id="holdCtl">
       <div class="ctl">散戶
         <div class="seg" id="segR"><button data-v="10">≤10 張</button><button data-v="50" class="on">≤50 張</button></div></div>
@@ -321,9 +344,32 @@ function render(){
     return `<th data-k="${c.k}"${tip} class="${state.sort===c.k?"sorted":""} ${c.m?"hide-m":""} ${tip?"tip":""}">${lbl}${arrow}</th>`;
   }).join("");
   const list = filtered();
-  $("count").textContent = `${list.length} 檔`;
+  $("count").textContent = `符合 ${list.length} 檔`;
+  renderPicks(list, P);
+  const keep=state.preset;
+  document.querySelectorAll(".preset").forEach(b=>{ state.preset=b.dataset.p; const n=filtered().length; b.innerHTML=`${esc(preset().name)}<em>${n}</em>`; });
+  state.preset=keep;
   if(!list.length){ $("tbody").innerHTML=`<tr><td colspan="${cols.length}" class="empty">沒有符合條件的股票，試著放寬區間或成交量。</td></tr>`; return; }
   $("tbody").innerHTML = list.map(r=>`<tr data-c="${esc(r.c)}">${cols.map(c=>`<td class="${c.m?"hide-m":""}">${CELL[c.k](r)}</td>`).join("")}</tr>`).join("");
+}
+
+function renderPicks(list, P){
+  const top=list.slice(0,5), key=P.cols==="combo"?"adj":"score", lab=P.cols==="combo"?"綜合分數":"籌碼分數";
+  if(!top.length){ $("picks").innerHTML=""; $("picksH").hidden=true; return; }
+  $("picksH").hidden=false;
+  $("picks").innerHTML=top.map((r,i)=>{
+    const tg=[];
+    if(r.fW>0) tg.push(`<span class="r">外資連買 ${r.fW} 週</span>`);
+    if(r.revY!=null) tg.push(`<span class="${r.revY>0?"r":"g"}">營收 ${signed(r.revY,0)}%</span>`);
+    if(r.rSd!=null&&r.rSd<0) tg.push(`<span class="g">散戶 ${fmt(r.rSd)} 張</span>`);
+    if(r.bSd!=null&&r.bSd>0) tg.push(`<span class="r">大戶 +${fmt(r.bSd)} 張</span>`);
+    if(r.nb!=null) tg.push(`<span>利多 ${r.nb} 則</span>`);
+    return `<div class="pick" data-c="${esc(r.c)}"><span class="rk">#${i+1}</span>
+      <div class="nm">${esc(r.n)} <span class="code">${esc(r.c)}</span></div>
+      <div class="px">${fmt(r.p,r.p<100?2:1)} <span class="${sgn(r.chg)}">${signed(r.chg,2)}</span>${r.i?" · "+esc(indShort(r.i)):""}</div>
+      <div class="sc"><b>${r[key]}</b><span>${lab}</span></div>
+      <div class="tg">${tg.join("")}</div></div>`;
+  }).join("");
 }
 
 /* ---------- 個股詳情 ---------- */
@@ -432,6 +478,7 @@ function init(d){
   const cnt={}; d.stocks.forEach(s=>{ if(s.i) cnt[s.i]=(cnt[s.i]||0)+1; });
   const cur=$("ind").value;
   $("ind").innerHTML=`<option value="">全部產業</option>`+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>`<option value="${esc(k)}"${k===cur?" selected":""}>${esc(indShort(k))}（${cnt[k]}）</option>`).join("");
+  if(store.get("adv",false)){ document.querySelector(".controls").classList.add("showadv"); $("advBtn").textContent="收起進階 ▴"; }
   state.sort=preset().sort||"score";
   showCap(); showPreset();
   compute(); render();
@@ -476,6 +523,8 @@ $("thead").onclick=e=>{
   state.dir = state.sort===k ? -state.dir : (k==="name"?1:-1);
   state.sort=k; render();
 };
+$("picks").onclick=e=>{ const c=e.target.closest(".pick"); if(c) openDetail(c.dataset.c); };
+$("advBtn").onclick=()=>{ const on=!document.querySelector(".controls").classList.contains("showadv"); document.querySelector(".controls").classList.toggle("showadv",on); $("advBtn").textContent=on?"收起進階 ▴":"進階篩選 ▾"; store.set("adv",on); };
 $("tbody").onclick=e=>{ const tr=e.target.closest("tr[data-c]"); if(tr) openDetail(tr.dataset.c); };
 ["pmin","pmax","vmin","q"].forEach(id=>$(id).addEventListener("input",render));
 $("ind").addEventListener("change",render);

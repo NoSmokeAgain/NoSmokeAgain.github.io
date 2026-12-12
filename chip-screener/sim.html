@@ -14,10 +14,12 @@ header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 h1{font-size:24px;margin:0}
 a{color:var(--mute)}
 .meta{color:var(--mute);font-size:13px}
-.tabs{display:flex;gap:8px;margin:18px 0 0}
-.tabs a{text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:15px}
-.tabs a small{color:var(--mute);margin-left:6px;font-size:12px}
-.tabs a.on{background:var(--text);color:var(--bg);border-color:var(--text)}.tabs a.on small{color:#5b606a}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.tabs a{text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;row-gap:4px}
+.tabs a span{font-size:17px;font-weight:600}.tabs a small{color:var(--mute);font-size:12px;grid-column:1/-1;order:2}
+.tabs a b{font-size:20px;font-variant-numeric:tabular-nums;order:3}.tabs a i{font-style:normal;font-size:15px;align-self:end;text-align:right;order:4;font-variant-numeric:tabular-nums}
+.tabs a.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:700px){.tabs{grid-template-columns:1fr}}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .kpi span{color:var(--mute);font-size:12px;display:block}.kpi b{font-size:22px;font-variant-numeric:tabular-nums}
@@ -48,7 +50,11 @@ svg text{fill:var(--dim);font-size:11px}
     <a href="./" class="meta">← 回籌碼選股</a>
   </header>
 
-  <div class="tabs" id="tabs"><a href="#small" data-k="small">小貪<small>分散</small></a><a href="#big" data-k="big">大貪<small>集中</small></a><a href="#margin" data-k="margin">融資巨貪<small>融資集中</small></a></div>
+  <div class="tabs" id="tabs">
+    <a href="#small" data-k="small"><span>小貪</span><small>分散・每檔 1 張</small><b>–</b><i>–</i></a>
+    <a href="#big" data-k="big"><span>大貪</span><small>集中・買滿第 1 名</small><b>–</b><i>–</i></a>
+    <a href="#margin" data-k="margin"><span>融資巨貪</span><small>融資・買滿第 1 名</small><b>–</b><i>–</i></a>
+  </div>
 
   <div class="kpis">
     <div class="kpi"><span>總資產</span><b id="kTotal">–</b></div>
@@ -57,14 +63,15 @@ svg text{fill:var(--dim);font-size:11px}
     <div class="kpi"><span id="kValueL">持股市值</span><b id="kValue">–</b></div>
   </div>
 
+  <h2 id="ordTitle">下一個交易日委託</h2>
+  <div class="box"><table><thead><tr><th>動作</th><th class="l">股票</th><th>參考價</th><th>張數</th><th class="l">原因</th></tr></thead><tbody id="ord"></tbody></table></div>
+
   <h2>資產走勢</h2>
   <div class="box"><div class="fig" id="fig"></div></div>
 
   <h2>目前持股</h2>
   <div class="box"><table><thead><tr><th>股票</th><th>張數</th><th>買進日</th><th>買價</th><th>收盤</th><th>報酬</th><th class="l">狀態</th></tr></thead><tbody id="pos"></tbody></table></div>
 
-  <h2 id="ordTitle">下一個交易日委託</h2>
-  <div class="box"><table><thead><tr><th>動作</th><th class="l">股票</th><th>參考價</th><th>張數</th><th class="l">原因</th></tr></thead><tbody id="ord"></tbody></table></div>
 
   <h2>交易紀錄</h2>
   <div class="box"><table><thead><tr><th>日期</th><th class="l">動作</th><th class="l">股票</th><th>成交價</th><th>張數</th><th>費用</th><th>損益</th><th class="l">原因</th></tr></thead><tbody id="trd"></tbody></table></div>
@@ -149,6 +156,14 @@ function load(){
   fetch("data/sim/"+FILES[k]+"?t="+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(render)
     .catch(()=>{ $("meta").textContent="尚無模擬資料"; $("pos").innerHTML=empty(7,"12/14 開盤開始建倉"); $("ord").innerHTML=empty(5,"–"); $("trd").innerHTML=empty(8,"尚無交易"); });
 }
+function totalOf(st){
+  const v=(st.positions||[]).reduce((a,p)=>a+(p.close??p.entry_px)*p.qty-(p.loan||0)-(p.interest||0),0);
+  return st.cash+v;
+}
+Object.entries(FILES).forEach(([k,f])=>fetch("data/sim/"+f+"?t="+Date.now()).then(r=>r.json()).then(st=>{
+  const a=document.querySelector(`#tabs a[data-k=${k}]`), t=totalOf(st), r=(t/st.capital-1)*100;
+  a.querySelector("b").textContent=fmt(t); const i=a.querySelector("i"); i.textContent=signed(r,2)+"%"; i.className=sgn(r);
+}).catch(()=>{}));
 window.addEventListener("hashchange",load); load();
 }
 </script>
