@@ -48,13 +48,13 @@ svg text{fill:var(--dim);font-size:11px}
     <a href="./" class="meta">← 回籌碼選股</a>
   </header>
 
-  <div class="tabs" id="tabs"><a href="#small" data-k="small">小貪<small>分散</small></a><a href="#big" data-k="big">大貪<small>集中</small></a></div>
+  <div class="tabs" id="tabs"><a href="#small" data-k="small">小貪<small>分散</small></a><a href="#big" data-k="big">大貪<small>集中</small></a><a href="#margin" data-k="margin">融資巨貪<small>融資集中</small></a></div>
 
   <div class="kpis">
     <div class="kpi"><span>總資產</span><b id="kTotal">–</b></div>
     <div class="kpi"><span>累計報酬</span><b id="kRet">–</b></div>
     <div class="kpi"><span>現金</span><b id="kCash">–</b></div>
-    <div class="kpi"><span>持股市值</span><b id="kValue">–</b></div>
+    <div class="kpi"><span id="kValueL">持股市值</span><b id="kValue">–</b></div>
   </div>
 
   <h2>資產走勢</h2>
@@ -75,6 +75,7 @@ svg text{fill:var(--dim);font-size:11px}
     <b>選股</b> 同時符合條件一＋條件二（散戶 ≤50 張、大戶 &gt;1000 張、比較本週），依綜合分數（籌碼分數扣利多新聞）排序。<br>
     <b>小貪</b> 由高到低每檔買 1 張，盡量把現金用完；買不起就跳過換下一檔。<br>
     <b>大貪</b> 只買綜合分數第 1 名，能買幾張就買幾張；賣出後換當時的第 1 名。<br>
+    <b>融資巨貪</b> 同大貪，但用融資買：上市融資 6 成（自備 4 成）、上櫃 5 成，融資金額千元以下捨去；年息 6.5% 按日計，賣出時先還本息。擔保維持率（市值 ÷ 融資金額）跌破 130% 視為斷頭，隔天開盤賣出。停損停利一樣看股價漲跌 10%／15%，換算自備資金約 2.5 倍波動。<br>
     <b>停損</b> 收盤虧損達 10%，隔天開盤賣。<br>
     <b>停利</b> 收盤獲利達 15% 以上時：創近一年收盤新高 → 續抱；外資當日買超 → 續抱；否則隔天開盤賣。創新高優先於外資賣超。<br>
     <b>成交</b> 收盤後判斷，下一個交易日開盤價成交；手續費 0.1425%（最低 20 元），賣出證交稅 0.3%。賣出後的現金下一次收盤再補股票。
@@ -106,19 +107,21 @@ function draw(eq){
 
 function render(st){
   const eq=st.equity||[], last=eq[eq.length-1];
-  const value=(st.positions||[]).reduce((a,p)=>a+(p.close??p.entry_px)*p.qty,0);
+  const value=(st.positions||[]).reduce((a,p)=>a+(p.close??p.entry_px)*p.qty-(p.loan||0)-(p.interest||0),0);
   const total=st.cash+value, ret=(total/st.capital-1)*100;
   $("meta").textContent=`本金 ${fmt(st.capital)}　開始 ${md(st.start)}　更新於 ${st.updated||"–"}`;
   $("kTotal").textContent=fmt(total);
   $("kRet").textContent=signed(ret,2)+"%"; $("kRet").className=sgn(ret);
   $("kCash").textContent=fmt(st.cash);
   $("kValue").textContent=fmt(value);
+  const hasLoan=(st.positions||[]).some(p=>p.loan);
+  $("kValueL").textContent=hasLoan?"持股淨值（扣融資本息）":"持股市值";
   draw(eq); if(ro) ro.disconnect(); ro=new ResizeObserver(()=>draw(eq)); ro.observe($("fig"));
 
   $("pos").innerHTML=(st.positions||[]).length? st.positions.map(p=>{
     const r=p.close?(p.close/p.entry_px-1)*100:null;
     return `<tr><td>${stock(p.c,p.n)}</td><td>${fmt(p.qty/1000)}</td><td>${md(p.entry_date)}</td><td>${fmt(p.entry_px,2)}</td><td>${fmt(p.close,2)}</td>
-      <td class="${sgn(r)}">${r==null?"–":signed(r,2)+"%"}</td><td class="l">${esc(p.hold_reason||"持有中")}</td></tr>`;
+      <td class="${sgn(r)}">${r==null?"–":signed(r,2)+"%"}</td><td class="l">${esc(p.hold_reason||"持有中")}${p.loan?`<br><span class="mute" style="font-size:12px">融資 ${fmt(p.loan)}、利息 ${fmt(p.interest||0)}、維持率 ${p.maint??"–"}%、自備報酬 ${p.ret_eq!=null?signed(p.ret_eq,2)+"%":"–"}</span>`:""}</td></tr>`;
   }).join("") : empty(7, new Date() < new Date("2026-12-14T09:00:00+08:00") ? "12/14 開盤開始建倉" : "目前空手");
 
   const o=st.orders||{}, rows=[];
@@ -131,17 +134,18 @@ function render(st){
   $("trd").innerHTML=t.length? t.map(x=>`<tr><td>${md(x.date)}</td>
     <td class="l"><span class="tag ${x.side==="賣"?"sell":x.side==="略過"?"skip":""}">${esc(x.side)}</span></td>
     <td class="l">${stock(x.c,x.n)}</td><td>${fmt(x.px,2)}</td><td>${x.qty?fmt(x.qty/1000):"–"}</td>
-    <td>${x.fee!=null?fmt((x.fee||0)+(x.tax||0)):"–"}</td>
+    <td>${x.fee!=null?fmt((x.fee||0)+(x.tax||0)+(x.interest||0)):"–"}</td>
     <td class="${sgn(x.pnl)}">${x.pnl!=null?signed(x.pnl)+`（${signed(x.ret,2)}%）`:"–"}</td>
     <td class="l">${esc(x.reason)}</td></tr>`).join("") : empty(8,"尚無交易");
 }
 
-const FILES={small:"e.json",big:"big.json"};
+const FILES={small:"e.json",big:"big.json",margin:"margin.json"};
+const NAMES={small:"小貪",big:"大貪",margin:"融資巨貪"};
 let ro=null;
 function load(){
-  const k=location.hash==="#big"?"big":"small";
+  const k=FILES[location.hash.slice(1)]?location.hash.slice(1):"small";
   document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.k===k));
-  $("title").textContent=k==="big"?"大貪":"小貪";
+  $("title").textContent=NAMES[k];
   fetch("data/sim/"+FILES[k]+"?t="+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(render)
     .catch(()=>{ $("meta").textContent="尚無模擬資料"; $("pos").innerHTML=empty(7,"12/14 開盤開始建倉"); $("ord").innerHTML=empty(5,"–"); $("trd").innerHTML=empty(8,"尚無交易"); });
 }

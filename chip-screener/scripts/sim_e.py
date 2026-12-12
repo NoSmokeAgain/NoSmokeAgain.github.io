@@ -2,6 +2,8 @@
 模擬策略（紙上交易，不會真的下單）：兩組同時跑
 - 小貪（分散）：依綜合分數由高到低，每檔 1 張，買到現金用完 → data/sim/e.json
 - 大貪（集中）：只買綜合分數第 1 名（買不起 1 張就往下），能買幾張就買幾張；賣掉後換當時第 1 名 → data/sim/big.json
+- 融資巨貪：同大貪，但用融資買（上市融資 6 成、上櫃 5 成，自備 4／5 成），年息 6.5% 按日計，
+  擔保維持率跌破 130% 視為斷頭、隔天開盤賣 → data/sim/margin.json
 
 規則
 - 本金 20 萬，從 2026-12-14（週一）開盤開始。
@@ -30,7 +32,33 @@ STATE = os.path.join(SIM_DIR, "e.json")
 STRATS = [
     {"key": "small", "name": "小貪", "file": "e.json", "mode": "spread"},
     {"key": "big", "name": "大貪", "file": "big.json", "mode": "single"},
+    {"key": "margin", "name": "融資巨貪", "file": "margin.json", "mode": "margin"},
 ]
+MARGIN_RATIO = {"上市": 0.6, "上櫃": 0.5}   # 融資成數
+MARGIN_RATE = 0.065                         # 融資年利率（各券商不同，取常見值）
+MAINT = 1.30                                # 擔保維持率下限
+
+
+def buy_cash(px, lots, market, margin):
+    """回傳（成交金額、手續費、融資金額、自備現金）。融資金額以千元為單位捨去。"""
+    amt = px * LOT * lots
+    fe = fee(amt)
+    loan = (int(amt * MARGIN_RATIO.get(market, 0.5)) // 1000 * 1000) if margin else 0
+    return amt, fe, loan, amt - loan + fe
+
+
+def max_lots(px, market, margin, cash):
+    lots = 0
+    while buy_cash(px, lots + 1, market, margin)[3] <= cash:
+        lots += 1
+    return lots
+
+
+def interest(loan, d0, d1):
+    if not loan:
+        return 0
+    days = (datetime.strptime(d1, "%Y%m%d") - datetime.strptime(d0, "%Y%m%d")).days
+    return round(loan * MARGIN_RATE * max(days, 0) / 365)
 TPE = timezone(timedelta(hours=8))
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) chip-screener"}
 
@@ -224,32 +252,40 @@ def run_one(chips, cfg):
                 continue
             amt = px[0] * pos["qty"]
             fe, tx = fee(amt), round(amt * TAX)
-            pnl = amt - fe - tx - pos["cost"]
-            st["cash"] += amt - fe - tx
+            loan = pos.get("loan", 0)
+            intr = interest(loan, pos["entry_date"], D)
+            back = amt - fe - tx - loan - intr          # 融資要先還本金和利息
+            pnl = back - pos["cost"]
+            st["cash"] += back
             st["positions"].remove(pos)
-            st["trades"].append({"date": D, "side": "賣", "c": pos["c"], "n": pos["n"], "px": px[0], "qty": pos["qty"],
-                                 "fee": fe, "tax": tx, "pnl": round(pnl), "ret": round(pnl / pos["cost"] * 100, 2),
-                                 "reason": o["reason"]})
+            t = {"date": D, "side": "賣", "c": pos["c"], "n": pos["n"], "px": px[0], "qty": pos["qty"],
+                 "fee": fe, "tax": tx, "pnl": round(pnl), "ret": round(pnl / pos["cost"] * 100, 2), "reason": o["reason"]}
+            if loan:
+                t.update(loan=loan, interest=intr)
+            st["trades"].append(t)
         for o in st["orders"]["buys"]:
             if any(p["c"] == o["c"] for p in st["positions"]):
                 continue
             px = price_on(o["c"], o["m"], D)
             if not px:
                 continue
+            margin = cfg["mode"] == "margin"
             lots = o.get("lots", 1)
-            while lots > 1 and px[0] * LOT * lots + fee(px[0] * LOT * lots) > st["cash"]:
+            while lots > 1 and buy_cash(px[0], lots, o["m"], margin)[3] > st["cash"]:
                 lots -= 1   # 開盤跳空，現金不夠就少買幾張
-            amt = px[0] * LOT * lots
-            fe = fee(amt)
-            if amt + fe > st["cash"]:
+            amt, fe, loan, need = buy_cash(px[0], lots, o["m"], margin)
+            if need > st["cash"]:
                 st["trades"].append({"date": D, "side": "略過", "c": o["c"], "n": o["n"], "px": px[0],
                                      "reason": "開盤價較高，現金不夠"})
                 continue
-            st["cash"] -= amt + fe
+            st["cash"] -= need
             st["positions"].append({"c": o["c"], "n": o["n"], "m": o["m"], "qty": LOT * lots, "entry_px": px[0],
-                                    "entry_date": D, "cost": amt + fe})
-            st["trades"].append({"date": D, "side": "買", "c": o["c"], "n": o["n"], "px": px[0], "qty": LOT * lots,
-                                 "fee": fe, "reason": f"條件一＋二，綜合分數 {o.get('score')}（利多新聞 {o.get('nb') or 0} 則）" + (f"，{lots} 張" if lots > 1 else "")})
+                                    "entry_date": D, "cost": need, "loan": loan})
+            st["trades"].append({"date": D, "side": "融資買" if loan else "買", "c": o["c"], "n": o["n"], "px": px[0],
+                                 "qty": LOT * lots, "fee": fe, "loan": loan or None,
+                                 "reason": f"條件一＋二，綜合分數 {o.get('score')}（利多新聞 {o.get('nb') or 0} 則）"
+                                           + (f"，{lots} 張" if lots > 1 else "")
+                                           + (f"，融資 {loan:,} 元、自備 {need:,.0f} 元" if loan else "")})
         st["orders"] = {"basis": None, "buys": [], "sells": []}
         value = 0
         for p in st["positions"]:
@@ -257,7 +293,16 @@ def run_one(chips, cfg):
             if px:
                 p["close"] = px[1]
             p["ret"] = round((p.get("close", p["entry_px"]) / p["entry_px"] - 1) * 100, 2)
-            value += p.get("close", p["entry_px"]) * p["qty"]
+            mv = p.get("close", p["entry_px"]) * p["qty"]
+            loan = p.get("loan", 0)
+            if loan:
+                p["interest"] = interest(loan, p["entry_date"], D)
+                p["maint"] = round(mv / loan * 100, 1)                  # 擔保維持率
+                net = mv - loan - p["interest"]
+                p["ret_eq"] = round((net - p["cost"]) / p["cost"] * 100, 2)   # 自備資金報酬率
+                value += net
+            else:
+                value += mv
         st["equity"].append({"date": D, "cash": round(st["cash"]), "value": round(value),
                              "total": round(st["cash"] + value)})
         st["last_date"] = D
@@ -268,7 +313,9 @@ def run_one(chips, cfg):
         for p in st["positions"]:
             close = p.get("close") or p["entry_px"]
             ret = close / p["entry_px"] - 1
-            if ret <= STOP_LOSS:
+            if p.get("loan") and close * p["qty"] / p["loan"] < MAINT:
+                sells.append({"c": p["c"], "reason": f"擔保維持率 {close * p['qty'] / p['loan'] * 100:.0f}% 低於 130%，斷頭"})
+            elif ret <= STOP_LOSS:
                 sells.append({"c": p["c"], "reason": f"停損（{ret * 100:.1f}%）"})
             elif ret >= TAKE_PROFIT:
                 hi = high_1y(p["c"], p["m"], D)
@@ -287,20 +334,17 @@ def run_one(chips, cfg):
         for o in sells:
             p = next(x for x in st["positions"] if x["c"] == o["c"])
             amt = (p.get("close") or p["entry_px"]) * p["qty"]
-            cash += amt - fee(amt) - round(amt * TAX)
+            cash += amt - fee(amt) - round(amt * TAX) - p.get("loan", 0) - interest(p.get("loan", 0), p["entry_date"], D)
         selling = {o["c"] for o in sells}
         buys = []
         cands, _ = candidates(chips)
-        if cfg["mode"] == "single":
+        if cfg["mode"] in ("single", "margin"):
             remaining = [p for p in st["positions"] if p["c"] not in selling]
             if not remaining:
                 for r in cands:
-                    if not r["p"]:
+                    if not r["p"] or r["c"] in selling:   # 剛停損／停利的不馬上買回
                         continue
-                    one = r["p"] * LOT
-                    lots = int(cash // (one * (1 + FEE)))
-                    while lots > 0 and one * lots + fee(one * lots) > cash:
-                        lots -= 1
+                    lots = max_lots(r["p"], r["m"], cfg["mode"] == "margin", cash)
                     if lots >= 1:
                         buys.append({"c": r["c"], "n": r["n"], "m": r["m"], "ref_px": r["p"], "lots": lots,
                                      "score": r["adj"], "raw": r["score"], "nb": r["nb"],
