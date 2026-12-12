@@ -518,14 +518,22 @@ def add_news(stocks):
     # 只查同時符合條件一＋條件二的股票
     picks = [s for s in stocks if ge(sum(s["f"][-10:]), 1) and ge(s.get("gmY"), 1) and ge(s.get("revY"), 1)
              and ge(s.get("omY"), 1) and ge(s.get("fW"), 2) and ge(s["v"], 1000) and cond2(s)]
+    prev = {x["c"]: x for x in (jload(os.path.join(ROOT, "chips.json"), {}) or {}).get("stocks", []) if "nb" in x}
     ok = 0
     for s in picks:
-        try:
-            total, bull = stock_news(s["c"], s["n"])
-            s["nn"], s["nb"], s["nbt"] = total, len(bull), bull[:8]
-            ok += 1
-        except Exception as e:
-            print("新聞失敗", s["c"], e, file=sys.stderr)
+        for attempt in range(3):                    # Google 偶爾回錯誤，重試兩次
+            try:
+                total, bull = stock_news(s["c"], s["n"])
+                s["nn"], s["nb"], s["nbt"] = total, len(bull), bull[:8]
+                ok += 1
+                break
+            except Exception as e:
+                print("新聞失敗", s["c"], attempt + 1, e, file=sys.stderr)
+                time.sleep(5)
+        else:
+            p = prev.get(s["c"])                    # 還是失敗就沿用上一次的結果
+            if p:
+                s["nn"], s["nb"], s["nbt"] = p.get("nn"), p["nb"], p.get("nbt", [])
         time.sleep(1)
     print("利多新聞", ok, "/", len(picks), "檔")
 
