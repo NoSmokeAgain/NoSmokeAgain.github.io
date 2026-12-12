@@ -42,6 +42,8 @@ input{background:#0e1013;border:1px solid var(--line);color:var(--text);border-r
 input.search{width:150px}
 input:focus{outline:none;border-color:#4a505a}
 .hint{color:var(--dim);font-size:12px}
+select{background:#0e1013;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 8px;font-size:13px}
+.ind{font-size:11px;color:var(--mute);margin-left:6px;padding:0 5px;border:1px solid var(--line);border-radius:3px}
 th.tip{text-decoration:underline dotted #4a505a;text-underline-offset:4px}
 .legend{margin-top:12px;font-size:12px;color:var(--mute)}.legend summary{cursor:pointer;color:var(--text)}
 .legend dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0 0}.legend dt{color:var(--text)}.legend dd{margin:0}
@@ -118,6 +120,7 @@ footer a{color:var(--mute)}
       <span id="capInfo" style="color:var(--text)"></span></div>
     <div class="ctl">股價 <input id="pmin" type="number" placeholder="最低"> – <input id="pmax" type="number" placeholder="最高"></div>
     <div class="ctl">成交量 ≥ <input id="vmin" type="number" value="500"> 張</div>
+    <div class="ctl">產業 <select id="ind"><option value="">全部產業</option></select></div>
     <div class="ctl"><input id="q" class="search" placeholder="代號或名稱"></div>
     <div class="count" id="count"></div>
     <div class="holdctl" id="holdCtl">
@@ -256,7 +259,8 @@ function compute(){
 function filtered(){
   const pmin=+$("pmin").value||0, pmax=Math.min(+$("pmax").value||Infinity, capPrice()), vmin=+$("vmin").value||0;
   const q=$("q").value.trim();
-  let out = rows.filter(r=>r.p>=pmin&&r.p<=pmax&&r.v>=vmin&&(!q||r.c.includes(q)||r.n.includes(q)));
+  const ind=$("ind").value;
+  let out = rows.filter(r=>r.p>=pmin&&r.p<=pmax&&r.v>=vmin&&(!q||r.c.includes(q)||r.n.includes(q))&&(!ind||r.i===ind));
   out=out.filter(r=>preset().rules.every(([k,lo,hi])=>{const v=r[k]; return v!=null&&!isNaN(v)&&(lo==null||v>=lo)&&(hi==null||v<=hi);}));
   const k=state.sort, d=state.dir;
   out.sort((a,b)=>{
@@ -267,12 +271,13 @@ function filtered(){
   return out;
 }
 
+const indShort = s => s && s.endsWith("業") && !s.endsWith("工業") ? s.slice(0,-1) : (s||"");
 const dash = `<span class="mute">–</span>`;
 const pct = (x,u="%",d=1) => x==null||isNaN(x) ? dash : `<span class="${sgn(x)}">${signed(x,d)}${u}</span>`;
 const wk = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)} 週</span>`;
 const st = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)}</span>`;
 const CELL = {
-  name: r=>`<span class="code">${esc(r.c)}</span>${esc(r.n)}`,
+  name: r=>`<span class="code">${esc(r.c)}</span>${esc(r.n)}${r.i?`<span class="ind">${esc(indShort(r.i))}</span>`:""}`,
   p:    r=>`${fmt(r.p,r.p<100?2:1)} <span class="${sgn(r.chg)}" style="font-size:12px">${signed(r.chg,2)}</span>`,
   fN:   r=>pct(r.fN,"",0), tN: r=>pct(r.tN,"",0), dN: r=>pct(r.dN,"",0),
   fW:   r=>wk(r.fW), tS: r=>st(r.tS),
@@ -363,7 +368,7 @@ function openDetail(code){
     : `${rl}${period()}${word(r.rPd,"人")}、${word(r.rSd,"張")}；${bl}${word(r.bPd,"人")}、${word(r.bSd,"張")}。`;
   $("drawer").innerHTML=`
     <button class="close" onclick="closeDetail()">關閉</button>
-    <h2>${esc(r.n)} <span class="code" style="font-size:14px">${esc(r.c)}</span></h2>
+    <h2>${esc(r.n)} <span class="code" style="font-size:14px">${esc(r.c)}</span>${r.i?`<span class="ind" style="font-size:12px">${esc(indShort(r.i))}</span>`:""}</h2>
     <div class="meta">收盤 ${fmt(r.p,2)} <span class="${sgn(r.chg)}">${signed(r.chg,2)}</span>　成交 ${fmt(r.v)} 張　籌碼分數 <b style="color:var(--accent)">${r.score}</b></div>
     <div class="say">${say}</div>
     <div class="kpis">
@@ -416,6 +421,9 @@ function init(d){
   $("cap").value=store.get("cap",200000)||"";
   state.K=store.get("k",1);
   $("segK").querySelectorAll("button").forEach(x=>x.classList.toggle("on",+x.dataset.v===state.K));
+  const cnt={}; d.stocks.forEach(s=>{ if(s.i) cnt[s.i]=(cnt[s.i]||0)+1; });
+  const cur=$("ind").value;
+  $("ind").innerHTML=`<option value="">全部產業</option>`+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>`<option value="${esc(k)}"${k===cur?" selected":""}>${esc(indShort(k))}（${cnt[k]}）</option>`).join("");
   state.sort=preset().sort||"score";
   showCap(); showPreset();
   compute(); render();
@@ -462,6 +470,7 @@ $("thead").onclick=e=>{
 };
 $("tbody").onclick=e=>{ const tr=e.target.closest("tr[data-c]"); if(tr) openDetail(tr.dataset.c); };
 ["pmin","pmax","vmin","q"].forEach(id=>$(id).addEventListener("input",render));
+$("ind").addEventListener("change",render);
 
 /* ---------- 手動更新（網址加 #admin 才出現）---------- */
 const FN="https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/chip-refresh";

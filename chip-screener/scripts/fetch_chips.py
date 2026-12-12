@@ -386,6 +386,35 @@ def margins(v):
 
 
 # ======================================================================
+# 產業別（證交所 ISIN 公開清單，上市 strMode=2、上櫃 strMode=4），每週更新一次
+# ======================================================================
+def update_industry():
+    path = os.path.join(ROOT, "industry.json")
+    cached = jload(path, {})
+    today = datetime.now(TPE).date()
+    if cached.get("map") and cached.get("updated", "") >= (today - timedelta(days=7)).isoformat():
+        return cached["map"]
+    import lxml.html
+    out = {}
+    for mode in (2, 4):
+        r = get(f"https://isin.twse.com.tw/isin/C_public.jsp?strMode={mode}")
+        tree = lxml.html.fromstring(r.content.decode("cp950", "replace"))
+        for tr in tree.iter("tr"):
+            cells = [td.text_content().strip() for td in tr.findall("td")]
+            if len(cells) < 5:
+                continue
+            m = re.match(r"^(\d{4})\s", cells[0])
+            if m and cells[4] and is_stock(m.group(1)):
+                out[m.group(1)] = cells[4]
+        time.sleep(2)
+    if len(out) > 1000:
+        jsave(path, {"updated": today.isoformat(), "map": out})
+        print("產業別", len(out))
+        return out
+    return cached.get("map", {})
+
+
+# ======================================================================
 # 組合
 # ======================================================================
 def week_streak(vals, dates):
@@ -419,6 +448,7 @@ def build():
     quotes = safe(fetch_quotes, {})
     rev_month, rev = safe(latest_revenue, (None, {}))
     q_label, q_cur, q_prev = safe(latest_quarter, (None, {}, {}))
+    industry = safe(update_industry, {})
 
     daily = []
     for k in dates:
@@ -444,7 +474,7 @@ def build():
             gm0, om0 = margins(q_prev[c])
         r1 = lambda a, b: round(a - b, 2) if a is not None and b is not None else None
         stocks.append({
-            "c": c, "n": name, "m": q["m"], "p": q["p"], "chg": q["chg"], "v": q["v"],
+            "c": c, "n": name, "m": q["m"], "i": industry.get(c, ""), "p": q["p"], "chg": q["chg"], "v": q["v"],
             "f": f_all[-OUT_DAYS:],
             "t": [x.get(c, {}).get("t", 0) for x in daily[-OUT_DAYS:]],
             "d": [x.get(c, {}).get("d", 0) for x in daily[-OUT_DAYS:]],
