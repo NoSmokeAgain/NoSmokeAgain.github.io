@@ -188,7 +188,8 @@ def candidates(chips):
         r = {"c": s["c"], "n": s["n"], "m": s.get("m", "上市"), "p": s["p"], "v": s["v"],
              "f10": fN, "fW": s.get("fW"), "revY": s.get("revY"), "gmY": s.get("gmY"), "omY": s.get("omY"),
              "ratio": (fN + tN + dN) / vol * 100 if vol else None, "tS": streak(t),
-             "cD": None, "hChg": None, "nb": s.get("nb"), "rPd": None, "rSd": None, "bSd": None, "f_today": f[-1] if f else 0}
+             "cD": None, "hChg": None, "nb": s.get("nb"),
+             "mgD": (s["mg"][0] - s["mg"][1]) if s.get("mg") and len(s["mg"]) > 1 and s["mg"][0] is not None and s["mg"][1] is not None else None, "rPd": None, "rSd": None, "bSd": None, "f_today": f[-1] if f else 0}
         wk = s.get("wk") or []
         A = wk[-1] if wk else None
         Z = wk[-2] if len(wk) > 1 else None
@@ -208,10 +209,12 @@ def candidates(chips):
 
     def ge(x, lo):
         return x is not None and x >= lo
+    has_mg = any(r["mgD"] is not None for r in rows)   # 融資資料還沒抓到時先不套這條
     ok = [r for r in rows
           if ge(r["f10"], 1) and ge(r["gmY"], 1) and ge(r["revY"], 1) and ge(r["omY"], 1)
           and ge(r["fW"], 2) and ge(r["v"], 1000)
-          and r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0 and r["bSd"] >= 1]
+          and r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0 and r["bSd"] >= 1
+          and (not has_mg or (r["mgD"] is not None and r["mgD"] < 0))]
     ok.sort(key=lambda r: (-r["adj"], -(r["cD"] or 0)))
     return ok, {r["c"]: r for r in rows}
 

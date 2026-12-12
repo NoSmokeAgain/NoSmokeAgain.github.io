@@ -185,17 +185,17 @@ footer a{color:var(--mute)}
 
 <script>
 const C1 = [["f10",1,null],["gmY",1,null],["revY",1,null],["omY",1,null],["fW",2,null],["v",1000,null]];
-const C2 = [["rPd",null,-0.0001],["rSd",null,-0.0001],["bSd",1,null]];
+const C2 = [["rPd",null,-0.0001],["rSd",null,-0.0001],["bSd",1,null],["mgD",null,-0.0001]];
 const PRESETS = [
-  {id:"c12",  name:"條件一＋二", desc:"同時符合條件一（外資買超＋獲利成長）與條件二（散戶退、大戶進），依綜合分數排序：籌碼分數扣掉近 7 日利多新聞（每則 −3，最多 −30），新聞越多越後面。", n:10, cols:"combo", sort:"adj",
+  {id:"c12",  name:"條件一＋二", desc:"同時符合條件一（外資買超＋獲利成長）與條件二（散戶退、大戶進、融資減少），依綜合分數排序：籌碼分數扣掉近 7 日利多新聞（每則 −3，最多 −30），新聞越多越後面。", n:10, cols:"combo", sort:"adj",
    rules:[...C1, ...C2]},
   {id:"my1",  name:"條件一", desc:"外資買超＋獲利成長：外資近 10 日買超、連買 2 週以上，累計營收、累季毛利率與營益率都比去年好，量能 1,000 張以上。", n:10, rules:C1},
-  {id:"my2",  name:"條件二", desc:"散戶退、大戶進：比較期間內散戶人數與張數都減少、大戶張數增加，依籌碼集中度變化排序。適合 2 週到 2 個月的波段。", cols:"hold", sort:"cD", rules:C2},
+  {id:"my2",  name:"條件二", desc:"散戶退、大戶進：比較期間內散戶人數與張數都減少、大戶張數增加、融資餘額減少，依籌碼集中度變化排序。適合 2 週到 2 個月的波段。", cols:"hold", sort:"cD", rules:C2},
 ];
 const FIELDS = { // 條件顯示用
   f10:["外資買超 10日","張"], fN:["外資買超 N日","張"], tN:["投信買超 N日","張"], f1:["外資今日","張"], f5prev:["外資前5日","張"],
   fW:["外資連買週數","週"], tS:["投信連買","天"], gmY:["累季毛利率年增減","pt"], omY:["累季營益率年增減","pt"],
-  revY:["累計營收年增率","%"], v:["成交量","張"],
+  revY:["累計營收年增率","%"], mgD:["融資餘額變化","張"], v:["成交量","張"],
   rPd:["散戶人數變化","人"], rSd:["散戶張數變化","張"], bSd:["大戶張數變化","張"], bPctD:["大戶比例變化","pt"], hChg:["股東人數變化","%"],
 };
 const RANGES = [1,5,10,20];
@@ -208,11 +208,11 @@ const COLSETS = {
   combo: [
     {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fx", s:"fN", t:"外資", n:1}, {k:"revY", t:"營收年增"},
     {k:"gm2", s:"gmY", t:"毛利／營益", m:1}, {k:"rx", s:"rSd", t:"散戶", w:1}, {k:"bx", s:"bSd", t:"大戶", w:1},
-    {k:"cD", t:"集中度", m:1, w:1}, {k:"nb", t:"利多"}, {k:"adj", t:"綜合分數"},
+    {k:"mx", s:"mgD", t:"融資", w:1}, {k:"cD", t:"集中度", m:1, w:1}, {k:"adj", t:"綜合分數"},
   ],
   hold: [
     {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"rx", s:"rSd", t:"散戶", w:1}, {k:"bx", s:"bSd", t:"大戶", w:1},
-    {k:"bPct", t:"大戶比例"}, {k:"cD", t:"集中度", m:1, w:1}, {k:"bStk", t:"大戶連增", m:1},
+    {k:"mx", s:"mgD", t:"融資", w:1}, {k:"bPct", t:"大戶比例"}, {k:"cD", t:"集中度", m:1, w:1}, {k:"bStk", t:"大戶連增", m:1},
     {k:"fx", s:"fN", t:"外資", n:1, m:1}, {k:"score", t:"籌碼分數"},
   ],
 };
@@ -266,6 +266,11 @@ function holder(s){
   return o;
 }
 
+function marg(s){
+  const mg=s.mg||[], j={1:1,2:2,4:3,8:4}[state.W]||1, a=mg[0], b=mg[j];
+  if(a==null||b==null) return {mgD:null,mgP:null};
+  return {mgD:a-b, mgP:b?(a-b)/b*100:null};
+}
 function compute(){
   const n = state.n;
   rows = DATA.stocks.map(s=>{
@@ -274,7 +279,7 @@ function compute(){
     return {...s, name:s.n, fN,tN,dN, fS:streak(s.f), tS:streak(s.t),
       ratio: vol? (fN+tN+dN)/vol*100 : null,
       f10: sum(s.f.slice(-10)), f1: last(s.f), f5prev: sum(s.f.slice(-6,-1)),
-      ...holder(s)};
+      ...holder(s), ...marg(s)};
   });
   const rR=pctRank(rows,"ratio"), rT=pctRank(rows,"tS"), rB=pctRank(rows,"cD"), rH=pctRank(rows,"hChg");
   rows.forEach(r=>{
@@ -288,7 +293,8 @@ function filtered(){
   const q=$("q").value.trim();
   const ind=$("ind").value;
   let out = rows.filter(r=>r.p>=pmin&&r.p<=pmax&&r.v>=vmin&&(!q||r.c.includes(q)||r.n.includes(q))&&(!ind||r.i===ind));
-  out=out.filter(r=>preset().rules.every(([k,lo,hi])=>{const v=r[k]; return v!=null&&!isNaN(v)&&(lo==null||v>=lo)&&(hi==null||v<=hi);}));
+  const hasMg=rows.some(r=>r.mgD!=null);
+  out=out.filter(r=>preset().rules.every(([k,lo,hi])=>{ if(k==="mgD"&&!hasMg) return true;const v=r[k]; return v!=null&&!isNaN(v)&&(lo==null||v>=lo)&&(hi==null||v<=hi);}));
   const k=state.sort, d=state.dir;
   out.sort((a,b)=>{
     const x=a[k], y=b[k];
@@ -319,7 +325,8 @@ const CELL = {
   cD:   r=>pct(r.cD," pt",2),
   bStk: r=>r.bStk ? `<span class="streak">連增 ${r.bStk} 週</span>` : dash,
   nb:   r=>r.nb==null?dash:`<span class="${r.nb>=5?"up":r.nb?"":"mute"}">${r.nb} 則</span>`,
-  adj:  r=>`<span class="score">${r.adj}<span class="bar"><i style="width:${Math.max(0,r.adj)}%"></i></span></span>`,
+  adj:  r=>`<div><span class="score">${r.adj}<span class="bar"><i style="width:${Math.max(0,r.adj)}%"></i></span></span></div>${r.nb!=null?`<div class="sub ${r.nb>=5?"up":""}">利多 ${r.nb} 則</div>`:""}`,
+  mx:   r=>r.mgD==null?dash:`<div>${pct(r.mgD,"",0)} <span class="u">張</span></div><div class="sub">${r.mgP==null?"":pct(r.mgP,"%",1)}</div>`,
   score:r=>`<span class="score">${r.score}<span class="bar"><i style="width:${r.score}%"></i></span></span>`,
 };
 
@@ -327,6 +334,7 @@ const HINT = {
   fx:"上：最近 N 日外資（含外資自營商）買賣超張數；下：外資連續買超（紅）或賣超（綠）週數。",
   tx:"上：最近 N 日投信買賣超張數；下：投信連續買超／賣超天數。",
   gm2:"上：累季毛利率比去年同期增減；下：累季營益率增減，單位百分點。",
+  mx:"融資餘額在比較期間的增減（上：張數，下：百分比）。本週＝近 5 個交易日，2／4／8 週＝近 10／20／40 個交易日。融資減少代表散戶槓桿在退。",
   rx:"散戶（預設持股 ≤50 張）在比較期間的人數增減（上）與持股張數增減（下）。人數、張數都減少代表散戶在退場。",
   bx:"大戶（預設持股 >1,000 張）在比較期間的人數增減（上）與持股張數增減（下）。張數增加代表籌碼往大戶集中。",
   fN:"最近 N 個交易日外資（含外資自營商）買賣超合計，單位張。N 由「法人區間」決定。",
@@ -376,6 +384,7 @@ function renderPicks(list, P){
     if(r.revY!=null) tg.push(`<span class="${r.revY>0?"r":"g"}">營收 ${signed(r.revY,0)}%</span>`);
     if(r.rSd!=null&&r.rSd<0) tg.push(`<span class="g">散戶 ${fmt(r.rSd)} 張</span>`);
     if(r.bSd!=null&&r.bSd>0) tg.push(`<span class="r">大戶 +${fmt(r.bSd)} 張</span>`);
+    if(r.mgD!=null) tg.push(`<span class="${r.mgD<0?"g":"r"}">融資 ${signed(r.mgD)} 張</span>`);
     if(r.nb!=null) tg.push(`<span>利多 ${r.nb} 則</span>`);
     return `<div class="pick" data-c="${esc(r.c)}"><span class="rk">#${i+1}</span>
       <div class="nm">${esc(r.n)} <span class="code">${esc(r.c)}</span></div>
@@ -430,7 +439,7 @@ function openDetail(code){
   const f20=sum(r.f), t20=sum(r.t), d20=sum(r.d);
   const rl=`散戶（≤${state.R} 張）`, bl=`大戶（${state.B===1000?">1000":"≥400"} 張）`;
   const say = r.rPd==null ? `集保資料還不夠算「${period()}」變化。`
-    : `${rl}${period()}${word(r.rPd,"人")}、${word(r.rSd,"張")}；${bl}${word(r.bPd,"人")}、${word(r.bSd,"張")}。`;
+    : `${rl}${period()}${word(r.rPd,"人")}、${word(r.rSd,"張")}；${bl}${word(r.bPd,"人")}、${word(r.bSd,"張")}${r.mgD!=null?`；融資${word(r.mgD,"張")}`:""}。`;
   $("drawer").innerHTML=`
     <button class="close" onclick="closeDetail()">關閉</button>
     <h2>${esc(r.n)} <span class="code" style="font-size:14px">${esc(r.c)}</span>${r.i?`<span class="ind" style="font-size:12px">${esc(indShort(r.i))}</span>`:""}</h2>

@@ -21,7 +21,9 @@ from datetime import date, datetime, timedelta, timezone
 import requests
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
-DIR = {k: os.path.join(ROOT, k) for k in ("t86", "tpex", "tdcc", "fund")}
+DIR = {k: os.path.join(ROOT, k) for k in ("t86", "tpex", "tdcc", "fund", "margin")}
+MARGIN_DAYS = 41      # 融資餘額保留幾個交易日（8 週比較要 40 日前）
+MARGIN_OFFSETS = (0, 5, 10, 20, 40)   # 輸出：今天、5／10／20／40 個交易日前的融資餘額
 KEEP_DAYS = 60     # 存幾個交易日（算連買週數要用）
 OUT_DAYS = 20      # 網頁顯示幾個交易日
 WEEKS = 9          # 網頁讀最近幾週集保（8 週變化需要 9 個快照）；檔案永久保留
@@ -386,6 +388,62 @@ def margins(v):
 
 
 # ======================================================================
+# 融資餘額（張）：上市 MI_MARGN、上櫃 margin/balance，每日存一檔
+# ======================================================================
+def fetch_margin_day(d: date):
+    out = {}
+    j = get("https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
+            params={"date": d.strftime("%Y%m%d"), "selectType": "ALL", "response": "json"}).json()
+    if j.get("stat") != "OK":
+        return None
+    for t in j.get("tables", []):
+        f = t.get("fields") or []
+        if len(f) >= 7 and f[0] == "代號":
+            for row in t.get("data", []):
+                c = str(row[0]).strip()
+                if is_stock(c):
+                    out[c] = int(n0(row[6]))          # 融資今日餘額
+    time.sleep(3)
+    try:
+        j = get("https://www.tpex.org.tw/www/zh-tw/margin/balance",
+                params={"date": d.strftime("%Y/%m/%d"), "response": "json"}).json()
+        for t in j.get("tables", []):
+            f = t.get("fields") or []
+            i = next((k for k, x in enumerate(f) if x.strip() == "資餘額"), 6)
+            for row in t.get("data", []):
+                c = str(row[0]).strip()
+                if is_stock(c):
+                    out[c] = int(n0(row[i]))
+    except Exception as e:
+        print("上櫃融資失敗", d, e, file=sys.stderr)
+    time.sleep(2)
+    return out
+
+
+def update_margin(dates):
+    os.makedirs(DIR["margin"], exist_ok=True)
+    want = dates[-MARGIN_DAYS:]
+    have = {fn[:8] for fn in os.listdir(DIR["margin"]) if fn.endswith(".json")}
+    fails = 0
+    for k in reversed(want):
+        if k in have or fails >= 3:
+            continue
+        try:
+            data = fetch_margin_day(datetime.strptime(k, "%Y%m%d").date())
+            if data:
+                jsave(os.path.join(DIR["margin"], k + ".json"), data)
+                print("融資", k, len(data))
+        except Exception as e:
+            fails += 1
+            print("融資失敗", k, e, file=sys.stderr)
+    for fn in os.listdir(DIR["margin"]):
+        if fn[:8] not in want:
+            os.remove(os.path.join(DIR["margin"], fn))
+    days = [k for k in want if os.path.exists(os.path.join(DIR["margin"], k + ".json"))]
+    return days
+
+
+# ======================================================================
 # 產業別（證交所 ISIN 公開清單，上市 strMode=2、上櫃 strMode=4），每週更新一次
 # ======================================================================
 def update_industry():
@@ -454,7 +512,9 @@ def add_news(stocks):
         if len(wk) < 2 or not wk[-1] or not wk[-2]:
             return False
         A, Z = wk[-1], wk[-2]
-        return (A[0] + A[2]) < (Z[0] + Z[2]) and (A[1] + A[3]) < (Z[1] + Z[3]) and A[9] - Z[9] >= 1
+        mg = s.get("mg") or []
+        mg_ok = len(mg) > 1 and mg[0] is not None and mg[1] is not None and mg[0] < mg[1]   # 融資減少（5 日）
+        return (A[0] + A[2]) < (Z[0] + Z[2]) and (A[1] + A[3]) < (Z[1] + Z[3]) and A[9] - Z[9] >= 1 and mg_ok
     # 只查同時符合條件一＋條件二的股票
     picks = [s for s in stocks if ge(sum(s["f"][-10:]), 1) and ge(s.get("gmY"), 1) and ge(s.get("revY"), 1)
              and ge(s.get("omY"), 1) and ge(s.get("fW"), 2) and ge(s["v"], 1000) and cond2(s)]
@@ -505,6 +565,11 @@ def build():
     rev_month, rev = safe(latest_revenue, (None, {}))
     q_label, q_cur, q_prev = safe(latest_quarter, (None, {}, {}))
     industry = safe(update_industry, {})
+    mdays = safe(lambda: update_margin(dates), [])
+    mpick = []   # 依偏移取出的那幾天
+    for off in MARGIN_OFFSETS:
+        k = mdays[-1 - off] if len(mdays) > off else None
+        mpick.append(jload(os.path.join(DIR["margin"], k + ".json"), {}) if k else None)
 
     daily = []
     for k in dates:
@@ -530,7 +595,8 @@ def build():
             gm0, om0 = margins(q_prev[c])
         r1 = lambda a, b: round(a - b, 2) if a is not None and b is not None else None
         stocks.append({
-            "c": c, "n": name, "m": q["m"], "i": industry.get(c, ""), "p": q["p"], "chg": q["chg"], "v": q["v"],
+            "c": c, "n": name, "m": q["m"], "i": industry.get(c, ""),
+            "mg": [(m.get(c) if m is not None else None) for m in mpick], "p": q["p"], "chg": q["chg"], "v": q["v"],
             "f": f_all[-OUT_DAYS:],
             "t": [x.get(c, {}).get("t", 0) for x in daily[-OUT_DAYS:]],
             "d": [x.get(c, {}).get("d", 0) for x in daily[-OUT_DAYS:]],
