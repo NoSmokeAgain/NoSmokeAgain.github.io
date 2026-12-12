@@ -512,9 +512,7 @@ def add_news(stocks):
         if len(wk) < 2 or not wk[-1] or not wk[-2]:
             return False
         A, Z = wk[-1], wk[-2]
-        mg = s.get("mg") or []
-        mg_ok = len(mg) > 1 and mg[0] is not None and mg[1] is not None and mg[0] < mg[1]   # 融資減少（5 日）
-        return (A[0] + A[2]) < (Z[0] + Z[2]) and (A[1] + A[3]) < (Z[1] + Z[3]) and A[9] - Z[9] >= 1 and mg_ok
+        return (A[0] + A[2]) < (Z[0] + Z[2]) and (A[1] + A[3]) < (Z[1] + Z[3]) and A[9] - Z[9] >= 1
     # 只查同時符合條件一＋條件二的股票
     picks = [s for s in stocks if ge(sum(s["f"][-10:]), 1) and ge(s.get("gmY"), 1) and ge(s.get("revY"), 1)
              and ge(s.get("omY"), 1) and ge(s.get("fW"), 2) and ge(s["v"], 1000) and cond2(s)]

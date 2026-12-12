@@ -191,12 +191,12 @@ footer a{color:var(--mute)}
 
 <script>
 const C1 = [["f10",1,null],["gmY",1,null],["revY",1,null],["omY",1,null],["fW",2,null],["v",1000,null]];
-const C2 = [["rPd",null,-0.0001],["rSd",null,-0.0001],["bSd",1,null],["mgD",null,-0.0001]];
+const C2 = [["rPd",null,-0.0001],["rSd",null,-0.0001],["bSd",1,null]];
 const PRESETS = [
-  {id:"c12",  name:"條件一＋二", desc:"同時符合條件一（外資買超＋獲利成長）與條件二（散戶退、大戶進、融資減少），依綜合分數排序：籌碼分數扣掉近 7 日利多新聞（每則 −3，最多 −30），新聞越多越後面。", n:10, cols:"combo", sort:"adj",
+  {id:"c12",  name:"條件一＋二", desc:"同時符合條件一（外資買超＋獲利成長）與條件二（散戶退、大戶進），依綜合分數排序：籌碼分數，扣近 7 日利多新聞（每則 −3，最多 −30），再加減融資變化（融資每減少 1% 加 1 分、增加 1% 扣 1 分，最多 ±10）。", n:10, cols:"combo", sort:"adj",
    rules:[...C1, ...C2]},
   {id:"my1",  name:"條件一", desc:"外資買超＋獲利成長：外資近 10 日買超、連買 2 週以上，累計營收、累季毛利率與營益率都比去年好，量能 1,000 張以上。", n:10, rules:C1},
-  {id:"my2",  name:"條件二", desc:"散戶退、大戶進：比較期間內散戶人數與張數都減少、大戶張數增加、融資餘額減少，依籌碼集中度變化排序。適合 2 週到 2 個月的波段。", cols:"hold", sort:"cD", rules:C2},
+  {id:"my2",  name:"條件二", desc:"散戶退、大戶進：比較期間內散戶人數與張數都減少、大戶張數增加，依籌碼集中度變化排序。適合 2 週到 2 個月的波段。", cols:"hold", sort:"cD", rules:C2},
 ];
 const FIELDS = { // 條件顯示用
   f10:["外資買超 10日","張"], fN:["外資買超 N日","張"], tN:["投信買超 N日","張"], f1:["外資今日","張"], f5prev:["外資前5日","張"],
@@ -290,7 +290,8 @@ function compute(){
   const rR=pctRank(rows,"ratio"), rT=pctRank(rows,"tS"), rB=pctRank(rows,"cD"), rH=pctRank(rows,"hChg");
   rows.forEach(r=>{
     r.score = Math.round(100*(.35*rR(r.ratio)+.20*rT(r.tS)+.30*rB(r.cD)+.15*(1-rH(r.hChg))));
-    r.adj = r.score - Math.min(30, 3*(r.nb||0));
+    r.mgPt = Math.round(Math.max(-10, Math.min(10, -(r.mgP||0))));
+    r.adj = r.score - Math.min(30, 3*(r.nb||0)) + r.mgPt;
   });
 }
 
@@ -334,7 +335,7 @@ const CELL = {
   cD:   r=>pct(r.cD," pt",2),
   bStk: r=>r.bStk ? `<span class="streak">連增 ${r.bStk} 週</span>` : dash,
   nb:   r=>r.nb==null?dash:`<span class="${r.nb>=5?"up":r.nb?"":"mute"}">${r.nb} 則</span>`,
-  adj:  r=>`<div><span class="score">${r.adj}<span class="bar"><i style="width:${Math.max(0,r.adj)}%"></i></span></span></div>${r.nb!=null?`<div class="sub ${r.nb>=5?"up":""}">利多 ${r.nb} 則</div>`:""}`,
+  adj:  r=>`<div><span class="score">${r.adj}<span class="bar"><i style="width:${Math.max(0,r.adj)}%"></i></span></span></div><div class="sub">${r.nb!=null?`<span class="${r.nb>=5?"up":""}">利多 ${r.nb}</span>`:""}${r.mgPt?` <span class="${r.mgPt>0?"down":"up"}">資${r.mgPt>0?"+":""}${r.mgPt}</span>`:""}</div>`,
   mx:   r=>r.mgD==null?dash:`<div>${pct(r.mgD,"",0)} <span class="u">張</span></div><div class="sub">${r.mgP==null?"":pct(r.mgP,"%",1)}</div>`,
   score:r=>`<span class="score">${r.score}<span class="bar"><i style="width:${r.score}%"></i></span></span>`,
 };
@@ -343,7 +344,7 @@ const HINT = {
   fx:"上：最近 N 日外資（含外資自營商）買賣超張數；下：外資連續買超（紅）或賣超（綠）週數。",
   tx:"上：最近 N 日投信買賣超張數；下：投信連續買超／賣超天數。",
   gm2:"上：累季毛利率比去年同期增減；下：累季營益率增減，單位百分點。",
-  mx:"融資餘額在比較期間的增減（上：張數，下：百分比）。本週＝近 5 個交易日，2／4／8 週＝近 10／20／40 個交易日。融資減少代表散戶槓桿在退。",
+  mx:"融資餘額在比較期間的增減（上：張數，下：百分比）。本週＝近 5 個交易日，2／4／8 週＝近 10／20／40 個交易日。融資減少加分、增加扣分，算進綜合分數。",
   rx:"散戶（預設持股 ≤50 張）在比較期間的人數增減（上）與持股張數增減（下）。人數、張數都減少代表散戶在退場。",
   bx:"大戶（預設持股 >1,000 張）在比較期間的人數增減（上）與持股張數增減（下）。張數增加代表籌碼往大戶集中。",
   fN:"最近 N 個交易日外資（含外資自營商）買賣超合計，單位張。N 由「法人區間」決定。",
@@ -355,7 +356,7 @@ const HINT = {
   rPd:"散戶人數在比較期間的增減。", rSd:"散戶持股張數在比較期間的增減。", bPd:"大戶人數在比較期間的增減。", bSd:"大戶持股張數在比較期間的增減。",
   cD:"（大戶比例 − 散戶比例）在比較期間的變化，越大代表籌碼越往大戶集中。", bStk:"大戶持股張數連續增加幾週。",
   nb:"近 7 日 Google 新聞中，標題帶利多字眼（營收年增、創新高、接單、得獎、配息…）且不含利空字眼的則數，同標題去重。只查符合條件一＋二的股票。",
-  adj:"籌碼分數 − 利多新聞扣分（每則 3 分，最多 30 分）。利多越多代表消息越熱，越容易追在高點，排序越後面。",
+  adj:"籌碼分數 − 利多新聞扣分（每則 3 分，最多 30 分）＋ 融資加減分（比較期間融資每減少 1% 加 1 分、每增加 1% 扣 1 分，最多 ±10）。",
   name:"下方標籤「連榜 N 週」＝這檔連續幾週符合目前這組條件（每週以最後一次更新為準，從 12/11 那週開始記錄）。",
   score:"0–100。法人區間內買超佔成交量 35%、投信連買 20%、集中度變化 30%、股東人數減少 15%，各取全市場百分位加權。",
 };
@@ -471,7 +472,7 @@ function openDetail(code){
       <div class="kpi"><span>集中度變化 ${period()}</span><b class="${sgn(r.cD)}">${r.cD==null?"–":signed(r.cD,2)+" pt"}</b></div>
       <div class="kpi"><span>股東人數 ${period()}</span><b class="${sgn(-r.hChg)}">${r.hChg==null?"–":signed(r.hChg,2)+"%"}</b></div>
     </div>
-    <div class="sec">近 7 日利多新聞${r.nb!=null?`　${r.nb} 則（綜合分數 ${r.adj} ＝ 籌碼 ${r.score} − ${r.score-r.adj}）`:""}</div>
+    <div class="sec">近 7 日利多新聞${r.nb!=null?`　${r.nb} 則（綜合分數 ${r.adj} ＝ 籌碼 ${r.score} − 新聞 ${Math.min(30,3*(r.nb||0))} ${r.mgPt>=0?"＋":"−"} 融資 ${Math.abs(r.mgPt||0)}）`:""}</div>
     ${r.nb==null?`<div class="mute" style="font-size:13px">只有符合條件一＋二的股票會查新聞。</div>`:(r.nbt||[]).length?`<ul class="news">${r.nbt.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a></li>`).join("")}</ul>`:`<div class="mute" style="font-size:13px">沒有利多新聞。</div>`}
     <div class="sec">散戶與大戶每週變化　${rl}・${bl}</div>
     ${holderTable(r)}

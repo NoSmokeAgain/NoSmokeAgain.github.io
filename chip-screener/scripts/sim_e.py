@@ -68,6 +68,7 @@ LAST_BEFORE_START = "20261211"
 FEE, FEE_MIN, TAX = 0.001425, 20, 0.003
 STOP_LOSS, TAKE_PROFIT = -0.10, 0.15
 NEWS_PENALTY, NEWS_CAP = 3, 30   # 近 7 日每則利多新聞扣 3 分，最多扣 30
+MARGIN_PT, MARGIN_CAP = 1, 10    # 融資餘額 5 日變化：每減少 1% 加 1 分、每增加 1% 扣 1 分，最多 ±10
 LOT = 1000
 
 
@@ -189,7 +190,8 @@ def candidates(chips):
              "f10": fN, "fW": s.get("fW"), "revY": s.get("revY"), "gmY": s.get("gmY"), "omY": s.get("omY"),
              "ratio": (fN + tN + dN) / vol * 100 if vol else None, "tS": streak(t),
              "cD": None, "hChg": None, "nb": s.get("nb"),
-             "mgD": (s["mg"][0] - s["mg"][1]) if s.get("mg") and len(s["mg"]) > 1 and s["mg"][0] is not None and s["mg"][1] is not None else None, "rPd": None, "rSd": None, "bSd": None, "f_today": f[-1] if f else 0}
+             "mgD": (s["mg"][0] - s["mg"][1]) if s.get("mg") and len(s["mg"]) > 1 and s["mg"][0] is not None and s["mg"][1] is not None else None,
+             "mgP": ((s["mg"][0] - s["mg"][1]) / s["mg"][1] * 100) if s.get("mg") and len(s["mg"]) > 1 and s["mg"][0] is not None and s["mg"][1] else None, "rPd": None, "rSd": None, "bSd": None, "f_today": f[-1] if f else 0}
         wk = s.get("wk") or []
         A = wk[-1] if wk else None
         Z = wk[-2] if len(wk) > 1 else None
@@ -205,16 +207,16 @@ def candidates(chips):
     rB, rH = pct_rank([r["cD"] for r in rows]), pct_rank([r["hChg"] for r in rows])
     for r in rows:
         r["score"] = round(100 * (.35 * rR(r["ratio"]) + .20 * rT(r["tS"]) + .30 * rB(r["cD"]) + .15 * (1 - rH(r["hChg"]))))
-        r["adj"] = r["score"] - min(NEWS_CAP, NEWS_PENALTY * (r["nb"] or 0))
+        mg_pt = max(-MARGIN_CAP, min(MARGIN_CAP, -(r["mgP"] or 0) * MARGIN_PT))
+        r["mg_pt"] = round(mg_pt)
+        r["adj"] = round(r["score"] - min(NEWS_CAP, NEWS_PENALTY * (r["nb"] or 0)) + mg_pt)
 
     def ge(x, lo):
         return x is not None and x >= lo
-    has_mg = any(r["mgD"] is not None for r in rows)   # 融資資料還沒抓到時先不套這條
     ok = [r for r in rows
           if ge(r["f10"], 1) and ge(r["gmY"], 1) and ge(r["revY"], 1) and ge(r["omY"], 1)
           and ge(r["fW"], 2) and ge(r["v"], 1000)
-          and r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0 and r["bSd"] >= 1
-          and (not has_mg or (r["mgD"] is not None and r["mgD"] < 0))]
+          and r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0 and r["bSd"] >= 1]
     ok.sort(key=lambda r: (-r["adj"], -(r["cD"] or 0)))
     return ok, {r["c"]: r for r in rows}
 
@@ -222,14 +224,13 @@ def candidates(chips):
 def daily_lists(chips):
     """當天符合 條件一、條件二、條件一＋二 的代號（散戶 ≤50 張、大戶 >1000 張、比較本週）。"""
     ok, rows = candidates(chips)
-    has_mg = any(r["mgD"] is not None for r in rows.values())
 
     def ge(x, lo):
         return x is not None and x >= lo
     c1 = [r["c"] for r in rows.values() if ge(r["f10"], 1) and ge(r["gmY"], 1) and ge(r["revY"], 1)
           and ge(r["omY"], 1) and ge(r["fW"], 2) and ge(r["v"], 1000)]
     c2 = [r["c"] for r in rows.values() if r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0
-          and r["bSd"] >= 1 and (not has_mg or (r["mgD"] is not None and r["mgD"] < 0))]
+          and r["bSd"] >= 1]
     return {"c1": sorted(c1), "c2": sorted(c2), "c12": sorted(r["c"] for r in ok)}
 
 
