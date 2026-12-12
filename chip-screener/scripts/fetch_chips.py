@@ -531,6 +531,37 @@ def add_news(stocks):
 
 
 # ======================================================================
+# 上榜紀錄：每個交易日存一次當天符合條件的名單（永久保留），算連續上榜天數
+# ======================================================================
+def record_streaks(stocks, dates, weeks):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from sim_e import daily_lists
+    if not dates:
+        return
+    D = dates[-1]
+    lists = daily_lists({"stocks": stocks, "dates": dates, "weeks": weeks})
+    path = os.path.join(ROOT, "history", "picks.json")
+    hist = jload(path, {})
+    hist[D] = lists
+    jsave(path, dict(sorted(hist.items())))
+    days = sorted(hist)
+    for s in stocks:
+        for key in ("c12", "c1", "c2"):
+            streak = 0
+            for d in reversed(days):
+                if s["c"] in hist[d].get(key, []):
+                    streak += 1
+                else:
+                    break
+            if streak:
+                s[f"st_{key}"] = streak                                     # 連續上榜天數（含今天）
+            cnt = sum(1 for d in days[-20:] if s["c"] in hist[d].get(key, []))
+            if cnt:
+                s[f"n_{key}"] = cnt                                         # 近 20 個紀錄日上榜天數
+    print("上榜紀錄", D, {k: len(v) for k, v in lists.items()}, "累積", len(days), "天")
+
+
+# ======================================================================
 # 組合
 # ======================================================================
 def week_streak(vals, dates):
@@ -609,6 +640,7 @@ def build():
                    for w in tdcc],
         })
     safe(lambda: add_news(stocks), None)
+    safe(lambda: record_streaks(stocks, out_dates, weeks), None)
     out = {"demo": False, "updated": datetime.now(TPE).strftime("%Y-%m-%d %H:%M"),
            "dates": out_dates, "weeks": weeks, "revMonth": rev_month, "quarter": q_label,
            "stocks": stocks}

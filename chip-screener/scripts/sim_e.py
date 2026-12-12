@@ -219,6 +219,20 @@ def candidates(chips):
     return ok, {r["c"]: r for r in rows}
 
 
+def daily_lists(chips):
+    """當天符合 條件一、條件二、條件一＋二 的代號（散戶 ≤50 張、大戶 >1000 張、比較本週）。"""
+    ok, rows = candidates(chips)
+    has_mg = any(r["mgD"] is not None for r in rows.values())
+
+    def ge(x, lo):
+        return x is not None and x >= lo
+    c1 = [r["c"] for r in rows.values() if ge(r["f10"], 1) and ge(r["gmY"], 1) and ge(r["revY"], 1)
+          and ge(r["omY"], 1) and ge(r["fW"], 2) and ge(r["v"], 1000)]
+    c2 = [r["c"] for r in rows.values() if r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0
+          and r["bSd"] >= 1 and (not has_mg or (r["mgD"] is not None and r["mgD"] < 0))]
+    return {"c1": sorted(c1), "c2": sorted(c2), "c12": sorted(r["c"] for r in ok)}
+
+
 # ---------------------------------------------------------------- 主程式
 def new_state(name="小貪"):
     return {"name": name, "capital": CAPITAL, "start": START, "cash": CAPITAL,

@@ -77,7 +77,8 @@ th.tip{text-decoration:underline dotted #4a505a;text-underline-offset:4px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
 th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
 td .sub{font-size:12px;color:var(--mute);margin-top:1px}th .sub{font-size:11px;color:var(--dim);font-weight:400}
-td .sub .streak{font-size:11px;padding:0 5px}td .sub.up{color:var(--up)}td .sub.down{color:var(--down)}.u{font-size:11px;color:var(--dim)}
+td .sub .streak{font-size:11px;padding:0 5px}.lb{font-size:11px;padding:0 5px;border-radius:3px;background:#22252b;color:var(--text);margin-left:4px}.lb.hot{background:#3a2d08;color:var(--accent)}
+td .sub.up{color:var(--up)}td .sub.down{color:var(--down)}.u{font-size:11px;color:var(--dim)}
 th{position:sticky;top:0;background:var(--panel);color:var(--mute);font-weight:500;font-size:12px;cursor:pointer;user-select:none}
 th:hover{color:var(--text)}
 th.sorted{color:var(--text)}
@@ -304,13 +305,16 @@ function filtered(){
   return out;
 }
 
+const STK = {c12:"c12", my1:"c1", my2:"c2"};
+const STK_NAME = {c12:"條件一＋二", c1:"條件一", c2:"條件二"};
 const indShort = s => s && s.endsWith("業") && !s.endsWith("工業") ? s.slice(0,-1) : (s||"");
 const dash = `<span class="mute">–</span>`;
 const pct = (x,u="%",d=1) => x==null||isNaN(x) ? dash : `<span class="${sgn(x)}">${signed(x,d)}${u}</span>`;
 const wk = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)} 週</span>`;
 const st = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)}</span>`;
 const CELL = {
-  name: r=>`<div>${esc(r.n)} <span class="code">${esc(r.c)}</span></div>${r.i?`<div class="sub">${esc(indShort(r.i))}</div>`:""}`,
+  name: r=>{ const k=STK[state.preset], n=r["st_"+k];
+    return `<div>${esc(r.n)} <span class="code">${esc(r.c)}</span></div><div class="sub">${r.i?esc(indShort(r.i)):""}${n?` <span class="lb${n>=3?" hot":""}">連榜 ${n} 天</span>`:""}</div>`; },
   p:    r=>`<div>${fmt(r.p,r.p<100?2:1)}</div><div class="sub ${sgn(r.chg)}">${signed(r.chg,2)}</div>`,
   fx:   r=>`<div>${pct(r.fN,"",0)}</div><div class="sub">${r.fW?wk(r.fW):"–"}</div>`,
   tx:   r=>`<div>${pct(r.tN,"",0)}</div><div class="sub">${r.tS?st(r.tS):"–"}</div>`,
@@ -347,6 +351,7 @@ const HINT = {
   cD:"（大戶比例 − 散戶比例）在比較期間的變化，越大代表籌碼越往大戶集中。", bStk:"大戶持股張數連續增加幾週。",
   nb:"近 7 日 Google 新聞中，標題帶利多字眼（營收年增、創新高、接單、得獎、配息…）且不含利空字眼的則數，同標題去重。只查符合條件一＋二的股票。",
   adj:"籌碼分數 − 利多新聞扣分（每則 3 分，最多 30 分）。利多越多代表消息越熱，越容易追在高點，排序越後面。",
+  name:"下方標籤「連榜 N 天」＝這檔連續幾個交易日符合目前這組條件（從 12/11 開始記錄）。",
   score:"0–100。法人區間內買超佔成交量 35%、投信連買 20%、集中度變化 30%、股東人數減少 15%，各取全市場百分位加權。",
 };
 function render(){
@@ -380,6 +385,7 @@ function renderPicks(list, P){
   $("picksH").hidden=false;
   $("picks").innerHTML=top.map((r,i)=>{
     const tg=[];
+    const sn=r["st_"+STK[state.preset]]; if(sn) tg.push(`<span class="${sn>=3?"r":""}">連續上榜 ${sn} 天</span>`);
     if(r.fW>0) tg.push(`<span class="r">外資連買 ${r.fW} 週</span>`);
     if(r.revY!=null) tg.push(`<span class="${r.revY>0?"r":"g"}">營收 ${signed(r.revY,0)}%</span>`);
     if(r.rSd!=null&&r.rSd<0) tg.push(`<span class="g">散戶 ${fmt(r.rSd)} 張</span>`);
@@ -445,6 +451,7 @@ function openDetail(code){
     <h2>${esc(r.n)} <span class="code" style="font-size:14px">${esc(r.c)}</span>${r.i?`<span class="ind" style="font-size:12px">${esc(indShort(r.i))}</span>`:""}</h2>
     <div class="meta">收盤 ${fmt(r.p,2)} <span class="${sgn(r.chg)}">${signed(r.chg,2)}</span>　成交 ${fmt(r.v)} 張　籌碼分數 <b style="color:var(--accent)">${r.score}</b></div>
     <div class="say">${say}</div>
+    <div class="meta" style="margin-top:6px">上榜紀錄：${["c12","c1","c2"].map(k=>`${STK_NAME[k]} ${r["st_"+k]?`連續 ${r["st_"+k]} 天`:"未上榜"}${r["n_"+k]?`（近 20 日 ${r["n_"+k]} 天）`:""}`).join("　")}</div>
     <div class="kpis">
       <div class="kpi"><span>外資 20 日</span><b class="${sgn(f20)}">${signed(f20)}</b></div>
       <div class="kpi"><span>投信 20 日</span><b class="${sgn(t20)}">${signed(t20)}</b></div>
