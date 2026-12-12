@@ -178,7 +178,7 @@ const COLSETS = {
   main: [
     {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資買超", n:1}, {k:"tN", t:"投信買超", n:1}, {k:"dN", t:"自營買超", n:1, m:1},
     {k:"fW", t:"外資連續（週）"}, {k:"tS", t:"投信連續（日）"}, {k:"revY", t:"營收年增"}, {k:"gmY", t:"毛利率增減", m:1},
-    {k:"omY", t:"營益率增減", m:1}, {k:"bPct", t:"大戶比例", m:1}, {k:"nb", t:"利多新聞"}, {k:"score", t:"籌碼分數"},
+    {k:"omY", t:"營益率增減", m:1}, {k:"bPct", t:"大戶比例", m:1}, {k:"score", t:"籌碼分數"},
   ],
   combo: [
     {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fN", t:"外資買超", n:1}, {k:"fW", t:"外資連續（週）"},
@@ -302,7 +302,7 @@ const HINT = {
   bPct:"大戶持股占集保庫存比例，旁邊小字是比較期間的變化。",
   rPd:"散戶人數在比較期間的增減。", rSd:"散戶持股張數在比較期間的增減。", bPd:"大戶人數在比較期間的增減。", bSd:"大戶持股張數在比較期間的增減。",
   cD:"（大戶比例 − 散戶比例）在比較期間的變化，越大代表籌碼越往大戶集中。", bStk:"大戶持股張數連續增加幾週。",
-  nb:"近 7 日 Google 新聞中，標題帶利多字眼（營收年增、創新高、接單、得獎、配息…）且不含利空字眼的則數，同標題去重。只查符合條件一的股票。",
+  nb:"近 7 日 Google 新聞中，標題帶利多字眼（營收年增、創新高、接單、得獎、配息…）且不含利空字眼的則數，同標題去重。只查符合條件一＋二的股票。",
   adj:"籌碼分數 − 利多新聞扣分（每則 3 分，最多 30 分）。利多越多代表消息越熱，越容易追在高點，排序越後面。",
   score:"0–100。法人區間內買超佔成交量 35%、投信連買 20%、集中度變化 30%、股東人數減少 15%，各取全市場百分位加權。",
 };
@@ -392,7 +392,7 @@ function openDetail(code){
       <div class="kpi"><span>股東人數 ${period()}</span><b class="${sgn(-r.hChg)}">${r.hChg==null?"–":signed(r.hChg,2)+"%"}</b></div>
     </div>
     <div class="sec">近 7 日利多新聞${r.nb!=null?`　${r.nb} 則（綜合分數 ${r.adj} ＝ 籌碼 ${r.score} − ${r.score-r.adj}）`:""}</div>
-    ${r.nb==null?`<div class="mute" style="font-size:13px">只有符合條件一的股票會查新聞。</div>`:(r.nbt||[]).length?`<ul class="news">${r.nbt.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a></li>`).join("")}</ul>`:`<div class="mute" style="font-size:13px">沒有利多新聞。</div>`}
+    ${r.nb==null?`<div class="mute" style="font-size:13px">只有符合條件一＋二的股票會查新聞。</div>`:(r.nbt||[]).length?`<ul class="news">${r.nbt.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a></li>`).join("")}</ul>`:`<div class="mute" style="font-size:13px">沒有利多新聞。</div>`}
     <div class="sec">散戶與大戶每週變化　${rl}・${bl}</div>
     ${holderTable(r)}
     <div class="sec">${bl}持股比例</div>

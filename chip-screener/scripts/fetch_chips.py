@@ -415,7 +415,7 @@ def update_industry():
 
 
 # ======================================================================
-# 近 7 日利多新聞（Google 新聞 RSS，只查符合條件一的股票）
+# 近 7 日利多新聞（Google 新聞 RSS，只查符合條件一＋二的股票）
 # 標題含利多字眼、且不含利空字眼才算利多；同標題去重
 # ======================================================================
 BULL_WORDS = ["創新高", "新高", "創高", "年增", "月增", "成長", "大漲", "漲停", "飆", "噴", "利多", "獲利",
@@ -449,8 +449,15 @@ def stock_news(code, name):
 def add_news(stocks):
     def ge(x, lo):
         return x is not None and x >= lo
+    def cond2(s):   # 散戶（≤50 張）人數、張數都減少，千張大戶張數增加（比較本週）
+        wk = s.get("wk") or []
+        if len(wk) < 2 or not wk[-1] or not wk[-2]:
+            return False
+        A, Z = wk[-1], wk[-2]
+        return (A[0] + A[2]) < (Z[0] + Z[2]) and (A[1] + A[3]) < (Z[1] + Z[3]) and A[9] - Z[9] >= 1
+    # 只查同時符合條件一＋條件二的股票
     picks = [s for s in stocks if ge(sum(s["f"][-10:]), 1) and ge(s.get("gmY"), 1) and ge(s.get("revY"), 1)
-             and ge(s.get("omY"), 1) and ge(s.get("fW"), 2) and ge(s["v"], 1000)]
+             and ge(s.get("omY"), 1) and ge(s.get("fW"), 2) and ge(s["v"], 1000) and cond2(s)]
     ok = 0
     for s in picks:
         try:
