@@ -18,6 +18,11 @@ a{color:var(--mute)}
 .tabs a{text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;row-gap:4px}
 .tabs a span{font-size:17px;font-weight:600}.tabs a small{color:var(--mute);font-size:12px;grid-column:1/-1;order:2}
 .tabs a b{font-size:20px;font-variant-numeric:tabular-nums;order:3}.tabs a i{font-style:normal;font-size:15px;align-self:end;text-align:right;order:4;font-variant-numeric:tabular-nums}
+.tabs a em{font-style:normal;font-size:12px;color:var(--mute);grid-column:1/-1;order:5}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.st span{display:block;color:var(--mute);font-size:12px}.st b span{display:inline;font-size:inherit;color:inherit}.st b .up{color:var(--up)}.st b .down{color:var(--down)}.st b{font-size:20px;font-variant-numeric:tabular-nums}.st small{color:var(--mute);font-size:12px;margin-left:4px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs a.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 @media(max-width:700px){.tabs{grid-template-columns:1fr}}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
@@ -51,9 +56,9 @@ svg text{fill:var(--dim);font-size:11px}
   </header>
 
   <div class="tabs" id="tabs">
-    <a href="#small" data-k="small"><span>小貪</span><small>分散・每檔 1 張</small><b>–</b><i>–</i></a>
-    <a href="#big" data-k="big"><span>大貪</span><small>集中・買滿第 1 名</small><b>–</b><i>–</i></a>
-    <a href="#margin" data-k="margin"><span>融資巨貪</span><small>融資・買滿第 1 名</small><b>–</b><i>–</i></a>
+    <a href="#small" data-k="small"><span>小貪</span><small>分散・每檔 1 張</small><b>–</b><i>–</i><em>勝率 –</em></a>
+    <a href="#big" data-k="big"><span>大貪</span><small>集中・買滿第 1 名</small><b>–</b><i>–</i><em>勝率 –</em></a>
+    <a href="#margin" data-k="margin"><span>融資巨貪</span><small>融資・買滿第 1 名</small><b>–</b><i>–</i><em>勝率 –</em></a>
   </div>
 
   <div class="kpis">
@@ -62,6 +67,9 @@ svg text{fill:var(--dim);font-size:11px}
     <div class="kpi"><span>現金</span><b id="kCash">–</b></div>
     <div class="kpi"><span id="kValueL">持股市值</span><b id="kValue">–</b></div>
   </div>
+
+  <h2>勝率統計</h2>
+  <div class="stats" id="stats"></div>
 
   <h2 id="ordTitle">下一個交易日委託</h2>
   <div class="box"><table><thead><tr><th>動作</th><th class="l">股票</th><th>參考價</th><th>張數</th><th class="l">原因</th></tr></thead><tbody id="ord"></tbody></table></div>
@@ -112,7 +120,32 @@ function draw(eq){
     <text x="${P}" y="${H-6}">${md(eq[0].date)}</text><text x="${W-16}" y="${H-6}" text-anchor="end">${md(eq[eq.length-1].date)}</text></svg>`;
 }
 
+function stats(st){
+  const sells=(st.trades||[]).filter(t=>t.side==="賣"&&t.pnl!=null);
+  const win=sells.filter(t=>t.pnl>0), loss=sells.filter(t=>t.pnl<=0);
+  const avg=a=>a.length?a.reduce((s,t)=>s+t.ret,0)/a.length:null;
+  const gw=win.reduce((s,t)=>s+t.pnl,0), gl=-loss.reduce((s,t)=>s+t.pnl,0);
+  let peak=st.capital, mdd=0; (st.equity||[]).forEach(e=>{ peak=Math.max(peak,e.total); mdd=Math.min(mdd,(e.total/peak-1)*100); });
+  const hold=sells.map(t=>{ const b=(st.trades||[]).find(x=>(x.side==="買"||x.side==="融資買")&&x.c===t.c&&x.date<=t.date); return b?Math.round((new Date(t.date.slice(0,4)+"-"+t.date.slice(4,6)+"-"+t.date.slice(6))-new Date(b.date.slice(0,4)+"-"+b.date.slice(4,6)+"-"+b.date.slice(6)))/864e5):null; }).filter(x=>x!=null);
+  return {n:sells.length, w:win.length, l:loss.length, rate:sells.length?win.length/sells.length*100:null,
+    aw:avg(win), al:avg(loss), pf:gl?gw/gl:(gw?Infinity:null), net:gw-gl, mdd, hold:hold.length?hold.reduce((a,b)=>a+b,0)/hold.length:null,
+    stop:sells.filter(t=>/停損|斷頭/.test(t.reason)).length, take:sells.filter(t=>/停利/.test(t.reason)).length};
+}
+function renderStats(st){
+  const s=stats(st), box=(lab,val,sub="")=>`<div class="st"><span>${lab}</span><b>${val}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+  $("stats").innerHTML=[
+    box("勝率", s.rate==null?"–":fmt(s.rate,0)+"%", `${s.w} 勝 ${s.l} 敗`),
+    box("已平倉", fmt(s.n)+" 筆", `停利 ${s.take}・停損 ${s.stop}`),
+    box("平均獲利", s.aw==null?"–":`<span class="up">${signed(s.aw,1)}%</span>`, "賺錢的那幾筆"),
+    box("平均虧損", s.al==null?"–":`<span class="down">${signed(s.al,1)}%</span>`, "賠錢的那幾筆"),
+    box("已實現損益", `<span class="${sgn(s.net)}">${signed(s.net)}</span>`, "已扣手續費、稅、利息"),
+    box("獲利因子", s.pf==null?"–":s.pf===Infinity?"∞":fmt(s.pf,2), "總賺 ÷ 總賠，>1 才賺"),
+    box("最大回撤", s.mdd?`<span class="down">${fmt(s.mdd,1)}%</span>`:"0%", "總資產從高點最多跌多少"),
+    box("平均持有", s.hold==null?"–":fmt(s.hold,0)+" 天", "已平倉的部位"),
+  ].join("");
+}
 function render(st){
+  renderStats(st);
   const eq=st.equity||[], last=eq[eq.length-1];
   const value=(st.positions||[]).reduce((a,p)=>a+(p.close??p.entry_px)*p.qty-(p.loan||0)-(p.interest||0),0);
   const total=st.cash+value, ret=(total/st.capital-1)*100;
@@ -163,6 +196,7 @@ function totalOf(st){
 Object.entries(FILES).forEach(([k,f])=>fetch("data/sim/"+f+"?t="+Date.now()).then(r=>r.json()).then(st=>{
   const a=document.querySelector(`#tabs a[data-k=${k}]`), t=totalOf(st), r=(t/st.capital-1)*100;
   a.querySelector("b").textContent=fmt(t); const i=a.querySelector("i"); i.textContent=signed(r,2)+"%"; i.className=sgn(r);
+  const s=stats(st); a.querySelector("em").textContent=s.n?`勝率 ${fmt(s.rate,0)}%（${s.w}/${s.n}）`:"勝率 –（尚無平倉）";
 }).catch(()=>{}));
 window.addEventListener("hashchange",load); load();
 }
