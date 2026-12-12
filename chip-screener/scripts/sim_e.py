@@ -33,6 +33,7 @@ START = "20261214"          # 第一個成交日
 LAST_BEFORE_START = "20261211"
 FEE, FEE_MIN, TAX = 0.001425, 20, 0.003
 STOP_LOSS, TAKE_PROFIT = -0.10, 0.15
+NEWS_PENALTY, NEWS_CAP = 3, 30   # 近 7 日每則利多新聞扣 3 分，最多扣 30
 LOT = 1000
 
 
@@ -153,7 +154,7 @@ def candidates(chips):
         r = {"c": s["c"], "n": s["n"], "m": s.get("m", "上市"), "p": s["p"], "v": s["v"],
              "f10": fN, "fW": s.get("fW"), "revY": s.get("revY"), "gmY": s.get("gmY"), "omY": s.get("omY"),
              "ratio": (fN + tN + dN) / vol * 100 if vol else None, "tS": streak(t),
-             "cD": None, "hChg": None, "rPd": None, "rSd": None, "bSd": None, "f_today": f[-1] if f else 0}
+             "cD": None, "hChg": None, "nb": s.get("nb"), "rPd": None, "rSd": None, "bSd": None, "f_today": f[-1] if f else 0}
         wk = s.get("wk") or []
         A = wk[-1] if wk else None
         Z = wk[-2] if len(wk) > 1 else None
@@ -169,6 +170,7 @@ def candidates(chips):
     rB, rH = pct_rank([r["cD"] for r in rows]), pct_rank([r["hChg"] for r in rows])
     for r in rows:
         r["score"] = round(100 * (.35 * rR(r["ratio"]) + .20 * rT(r["tS"]) + .30 * rB(r["cD"]) + .15 * (1 - rH(r["hChg"]))))
+        r["adj"] = r["score"] - min(NEWS_CAP, NEWS_PENALTY * (r["nb"] or 0))
 
     def ge(x, lo):
         return x is not None and x >= lo
@@ -176,7 +178,7 @@ def candidates(chips):
           if ge(r["f10"], 1) and ge(r["gmY"], 1) and ge(r["revY"], 1) and ge(r["omY"], 1)
           and ge(r["fW"], 2) and ge(r["v"], 1000)
           and r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0 and r["bSd"] >= 1]
-    ok.sort(key=lambda r: (-r["score"], -(r["cD"] or 0)))
+    ok.sort(key=lambda r: (-r["adj"], -(r["cD"] or 0)))
     return ok, {r["c"]: r for r in rows}
 
 
@@ -227,7 +229,7 @@ def run():
             st["positions"].append({"c": o["c"], "n": o["n"], "m": o["m"], "qty": LOT, "entry_px": px[0],
                                     "entry_date": D, "cost": amt + fe})
             st["trades"].append({"date": D, "side": "買", "c": o["c"], "n": o["n"], "px": px[0], "qty": LOT,
-                                 "fee": fe, "reason": f"條件一＋二，籌碼分數 {o.get('score')}"})
+                                 "fee": fe, "reason": f"條件一＋二，綜合分數 {o.get('score')}（利多新聞 {o.get('nb') or 0} 則）"})
         st["orders"] = {"basis": None, "buys": [], "sells": []}
         value = 0
         for p in st["positions"]:
@@ -277,7 +279,7 @@ def run():
             need = r["p"] * LOT
             need += fee(need)
             if need <= cash:
-                buys.append({"c": r["c"], "n": r["n"], "m": r["m"], "ref_px": r["p"], "score": r["score"],
+                buys.append({"c": r["c"], "n": r["n"], "m": r["m"], "ref_px": r["p"], "score": r["adj"], "raw": r["score"], "nb": r["nb"],
                              "cD": round(r["cD"], 2) if r["cD"] is not None else None})
                 cash -= need
         st["orders"] = {"basis": D, "buys": buys, "sells": sells,

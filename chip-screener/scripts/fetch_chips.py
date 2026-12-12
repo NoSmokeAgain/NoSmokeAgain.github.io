@@ -415,6 +415,51 @@ def update_industry():
 
 
 # ======================================================================
+# 近 7 日利多新聞（Google 新聞 RSS，只查符合條件一的股票）
+# 標題含利多字眼、且不含利空字眼才算利多；同標題去重
+# ======================================================================
+BULL_WORDS = ["創新高", "新高", "創高", "年增", "月增", "成長", "大漲", "漲停", "飆", "噴", "利多", "獲利",
+              "接單", "訂單", "擴產", "調升", "上修", "目標價", "看好", "受惠", "加碼", "配息", "股利", "轉盈",
+              "突破", "翻倍", "亮眼", "優於預期", "奪", "得獎", "榮耀", "獎", "買超", "強攻", "攻"]
+BEAR_WORDS = ["跌", "衰退", "虧損", "下修", "調降", "減少", "起火", "火災", "意外", "罰", "違約", "賣超",
+              "降評", "利空", "風險", "延後", "停工", "衰", "裁員", "警示", "處置"]
+
+
+def stock_news(code, name):
+    import html as htmlmod
+    q = f"{name.replace('*', '')} {code} when:7d"
+    r = get("https://news.google.com/rss/search", params={"q": q, "hl": "zh-TW", "gl": "TW", "ceid": "TW:zh-Hant"})
+    items = re.findall(r"<item>.*?<title>(.*?)</title>.*?<link>(.*?)</link>", r.text, re.S)
+    seen, total, bull = set(), 0, []
+    for title, link in items:
+        t = htmlmod.unescape(title).rsplit(" - ", 1)[0].strip()
+        if t in seen:
+            continue
+        seen.add(t)
+        total += 1
+        if any(w in t for w in BULL_WORDS) and not any(w in t for w in BEAR_WORDS):
+            bull.append({"t": t, "u": htmlmod.unescape(link)})
+    return total, bull
+
+
+def add_news(stocks):
+    def ge(x, lo):
+        return x is not None and x >= lo
+    picks = [s for s in stocks if ge(sum(s["f"][-10:]), 1) and ge(s.get("gmY"), 1) and ge(s.get("revY"), 1)
+             and ge(s.get("omY"), 1) and ge(s.get("fW"), 2) and ge(s["v"], 1000)]
+    ok = 0
+    for s in picks:
+        try:
+            total, bull = stock_news(s["c"], s["n"])
+            s["nn"], s["nb"], s["nbt"] = total, len(bull), bull[:8]
+            ok += 1
+        except Exception as e:
+            print("新聞失敗", s["c"], e, file=sys.stderr)
+        time.sleep(1)
+    print("利多新聞", ok, "/", len(picks), "檔")
+
+
+# ======================================================================
 # 組合
 # ======================================================================
 def week_streak(vals, dates):
@@ -486,6 +531,7 @@ def build():
             "wk": [[x for g in w[c]["g"] for x in g] + [w[c]["tot"]] if c in w and "g" in w[c] else None
                    for w in tdcc],
         })
+    safe(lambda: add_news(stocks), None)
     out = {"demo": False, "updated": datetime.now(TPE).strftime("%Y-%m-%d %H:%M"),
            "dates": out_dates, "weeks": weeks, "revMonth": rev_month, "quarter": q_label,
            "stocks": stocks}
