@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>模擬策略 E</title>
+<title>模擬策略：小貪／大貪</title>
 <meta name="robots" content="noindex">
 <style>
 :root{--bg:#0b0c0e;--panel:#131519;--line:#23262c;--text:#e8e9eb;--mute:#8a8f98;--dim:#5b606a;--up:#ef4f4f;--down:#22b573;--accent:#e9b949}
@@ -14,6 +14,10 @@ header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 h1{font-size:24px;margin:0}
 a{color:var(--mute)}
 .meta{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:8px;margin:18px 0 0}
+.tabs a{text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:15px}
+.tabs a small{color:var(--mute);margin-left:6px;font-size:12px}
+.tabs a.on{background:var(--text);color:var(--bg);border-color:var(--text)}.tabs a.on small{color:#5b606a}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .kpi span{color:var(--mute);font-size:12px;display:block}.kpi b{font-size:22px;font-variant-numeric:tabular-nums}
@@ -39,10 +43,12 @@ svg text{fill:var(--dim);font-size:11px}
 <body>
 <div class="wrap">
   <header>
-    <h1>模擬策略 E</h1>
+    <h1 id="title">模擬策略</h1>
     <span class="meta" id="meta">載入中…</span>
     <a href="./" class="meta">← 回籌碼選股</a>
   </header>
+
+  <div class="tabs" id="tabs"><a href="#small" data-k="small">小貪<small>分散</small></a><a href="#big" data-k="big">大貪<small>集中</small></a></div>
 
   <div class="kpis">
     <div class="kpi"><span>總資產</span><b id="kTotal">–</b></div>
@@ -55,10 +61,10 @@ svg text{fill:var(--dim);font-size:11px}
   <div class="box"><div class="fig" id="fig"></div></div>
 
   <h2>目前持股</h2>
-  <div class="box"><table><thead><tr><th>股票</th><th>買進日</th><th>買價</th><th>收盤</th><th>報酬</th><th class="l">狀態</th></tr></thead><tbody id="pos"></tbody></table></div>
+  <div class="box"><table><thead><tr><th>股票</th><th>張數</th><th>買進日</th><th>買價</th><th>收盤</th><th>報酬</th><th class="l">狀態</th></tr></thead><tbody id="pos"></tbody></table></div>
 
   <h2 id="ordTitle">下一個交易日委託</h2>
-  <div class="box"><table><thead><tr><th>動作</th><th class="l">股票</th><th>參考價</th><th class="l">原因</th></tr></thead><tbody id="ord"></tbody></table></div>
+  <div class="box"><table><thead><tr><th>動作</th><th class="l">股票</th><th>參考價</th><th>張數</th><th class="l">原因</th></tr></thead><tbody id="ord"></tbody></table></div>
 
   <h2>交易紀錄</h2>
   <div class="box"><table><thead><tr><th>日期</th><th class="l">動作</th><th class="l">股票</th><th>成交價</th><th>張數</th><th>費用</th><th>損益</th><th class="l">原因</th></tr></thead><tbody id="trd"></tbody></table></div>
@@ -66,7 +72,9 @@ svg text{fill:var(--dim);font-size:11px}
   <h2>規則</h2>
   <div class="box rules">
     <b>本金</b> 20 萬，2026/12/14 開盤開始。紙上模擬，不會真的下單。<br>
-    <b>選股</b> 同時符合條件一＋條件二（散戶 ≤50 張、大戶 &gt;1000 張、比較本週），依籌碼分數由高到低每檔買 1 張，盡量把現金用完；買不起就跳過換下一檔。<br>
+    <b>選股</b> 同時符合條件一＋條件二（散戶 ≤50 張、大戶 &gt;1000 張、比較本週），依綜合分數（籌碼分數扣利多新聞）排序。<br>
+    <b>小貪</b> 由高到低每檔買 1 張，盡量把現金用完；買不起就跳過換下一檔。<br>
+    <b>大貪</b> 只買綜合分數第 1 名，能買幾張就買幾張；賣出後換當時的第 1 名。<br>
     <b>停損</b> 收盤虧損達 10%，隔天開盤賣。<br>
     <b>停利</b> 收盤獲利達 15% 以上時：創近一年收盤新高 → 續抱；外資當日買超 → 續抱；否則隔天開盤賣。創新高優先於外資賣超。<br>
     <b>成交</b> 收盤後判斷，下一個交易日開盤價成交；手續費 0.1425%（最低 20 元），賣出證交稅 0.3%。賣出後的現金下一次收盤再補股票。
@@ -105,19 +113,19 @@ function render(st){
   $("kRet").textContent=signed(ret,2)+"%"; $("kRet").className=sgn(ret);
   $("kCash").textContent=fmt(st.cash);
   $("kValue").textContent=fmt(value);
-  draw(eq); new ResizeObserver(()=>draw(eq)).observe($("fig"));
+  draw(eq); if(ro) ro.disconnect(); ro=new ResizeObserver(()=>draw(eq)); ro.observe($("fig"));
 
   $("pos").innerHTML=(st.positions||[]).length? st.positions.map(p=>{
     const r=p.close?(p.close/p.entry_px-1)*100:null;
-    return `<tr><td>${stock(p.c,p.n)}</td><td>${md(p.entry_date)}</td><td>${fmt(p.entry_px,2)}</td><td>${fmt(p.close,2)}</td>
+    return `<tr><td>${stock(p.c,p.n)}</td><td>${fmt(p.qty/1000)}</td><td>${md(p.entry_date)}</td><td>${fmt(p.entry_px,2)}</td><td>${fmt(p.close,2)}</td>
       <td class="${sgn(r)}">${r==null?"–":signed(r,2)+"%"}</td><td class="l">${esc(p.hold_reason||"持有中")}</td></tr>`;
-  }).join("") : empty(6, new Date() < new Date("2026-12-14T09:00:00+08:00") ? "12/14 開盤開始建倉" : "目前空手");
+  }).join("") : empty(7, new Date() < new Date("2026-12-14T09:00:00+08:00") ? "12/14 開盤開始建倉" : "目前空手");
 
   const o=st.orders||{}, rows=[];
   $("ordTitle").textContent = o.basis ? `下一個交易日委託（依 ${md(o.basis)} 收盤）` : "下一個交易日委託";
-  (o.sells||[]).forEach(x=>{ const p=(st.positions||[]).find(p=>p.c===x.c)||{}; rows.push(`<tr><td><span class="tag sell">賣</span></td><td class="l">${stock(x.c,p.n)}</td><td>${fmt(p.close,2)}</td><td class="l">${esc(x.reason)}</td></tr>`); });
-  (o.buys||[]).forEach(x=>rows.push(`<tr><td><span class="tag">買</span></td><td class="l">${stock(x.c,x.n)}</td><td>${fmt(x.ref_px,2)}</td><td class="l">籌碼分數 ${esc(x.score)}${x.cD!=null?"、集中度 "+signed(x.cD,2)+" pt":""}</td></tr>`));
-  $("ord").innerHTML=rows.length?rows.join(""):empty(4,"沒有委託（條件一＋二沒有符合、或現金不夠買下一張）");
+  (o.sells||[]).forEach(x=>{ const p=(st.positions||[]).find(p=>p.c===x.c)||{}; rows.push(`<tr><td><span class="tag sell">賣</span></td><td class="l">${stock(x.c,p.n)}</td><td>${fmt(p.close,2)}</td><td>${fmt((p.qty||0)/1000)}</td><td class="l">${esc(x.reason)}</td></tr>`); });
+  (o.buys||[]).forEach(x=>rows.push(`<tr><td><span class="tag">買</span></td><td class="l">${stock(x.c,x.n)}</td><td>${fmt(x.ref_px,2)}</td><td>${fmt(x.lots||1)}</td><td class="l">綜合分數 ${esc(x.score)}${x.nb!=null?"（利多 "+x.nb+" 則）":""}${x.cD!=null?"、集中度 "+signed(x.cD,2)+" pt":""}</td></tr>`));
+  $("ord").innerHTML=rows.length?rows.join(""):empty(5,"沒有委託（條件一＋二沒有符合、或現金不夠買下一張）");
 
   const t=(st.trades||[]).slice().reverse();
   $("trd").innerHTML=t.length? t.map(x=>`<tr><td>${md(x.date)}</td>
@@ -128,8 +136,16 @@ function render(st){
     <td class="l">${esc(x.reason)}</td></tr>`).join("") : empty(8,"尚無交易");
 }
 
-fetch("data/sim/e.json?t="+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(render)
-  .catch(()=>{ $("meta").textContent="尚無模擬資料，今晚排程跑完後就會出現"; $("pos").innerHTML=empty(6,"12/14 開盤開始建倉"); $("ord").innerHTML=empty(4,"–"); $("trd").innerHTML=empty(8,"尚無交易"); });
+const FILES={small:"e.json",big:"big.json"};
+let ro=null;
+function load(){
+  const k=location.hash==="#big"?"big":"small";
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.k===k));
+  $("title").textContent=k==="big"?"大貪":"小貪";
+  fetch("data/sim/"+FILES[k]+"?t="+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(render)
+    .catch(()=>{ $("meta").textContent="尚無模擬資料"; $("pos").innerHTML=empty(7,"12/14 開盤開始建倉"); $("ord").innerHTML=empty(5,"–"); $("trd").innerHTML=empty(8,"尚無交易"); });
+}
+window.addEventListener("hashchange",load); load();
 }
 </script>
 </body>

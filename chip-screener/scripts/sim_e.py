@@ -1,5 +1,7 @@
 """
-模擬策略 E（紙上交易，不會真的下單）
+模擬策略（紙上交易，不會真的下單）：兩組同時跑
+- 小貪（分散）：依綜合分數由高到低，每檔 1 張，買到現金用完 → data/sim/e.json
+- 大貪（集中）：只買綜合分數第 1 名（買不起 1 張就往下），能買幾張就買幾張；賣掉後換當時第 1 名 → data/sim/big.json
 
 規則
 - 本金 20 萬，從 2026-12-14（週一）開盤開始。
@@ -25,6 +27,10 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 SIM_DIR = os.path.join(ROOT, "sim")
 PX_DIR = os.path.join(SIM_DIR, "px")
 STATE = os.path.join(SIM_DIR, "e.json")
+STRATS = [
+    {"key": "small", "name": "小貪", "file": "e.json", "mode": "spread"},
+    {"key": "big", "name": "大貪", "file": "big.json", "mode": "single"},
+]
 TPE = timezone(timedelta(hours=8))
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) chip-screener"}
 
@@ -183,8 +189,8 @@ def candidates(chips):
 
 
 # ---------------------------------------------------------------- 主程式
-def new_state():
-    return {"name": "模擬策略 E", "capital": CAPITAL, "start": START, "cash": CAPITAL,
+def new_state(name="小貪"):
+    return {"name": name, "capital": CAPITAL, "start": START, "cash": CAPITAL,
             "positions": [], "orders": {"basis": None, "buys": [], "sells": []},
             "trades": [], "equity": [], "last_date": LAST_BEFORE_START, "notes": []}
 
@@ -194,7 +200,18 @@ def run():
     if not chips or chips.get("demo"):
         print("沒有真實資料，略過模擬")
         return
-    st = jload(STATE) or new_state()
+    for cfg in STRATS:
+        try:
+            run_one(chips, cfg)
+        except Exception:
+            import traceback
+            traceback.print_exc()
+
+
+def run_one(chips, cfg):
+    path = os.path.join(SIM_DIR, cfg["file"])
+    st = jload(path) or new_state(cfg["name"])
+    st["name"], st["mode"] = cfg["name"], cfg["mode"]
     D = chips["dates"][-1]
     allrows = {s["c"]: s for s in chips["stocks"]}
 
@@ -219,17 +236,20 @@ def run():
             px = price_on(o["c"], o["m"], D)
             if not px:
                 continue
-            amt = px[0] * LOT
+            lots = o.get("lots", 1)
+            while lots > 1 and px[0] * LOT * lots + fee(px[0] * LOT * lots) > st["cash"]:
+                lots -= 1   # 開盤跳空，現金不夠就少買幾張
+            amt = px[0] * LOT * lots
             fe = fee(amt)
             if amt + fe > st["cash"]:
                 st["trades"].append({"date": D, "side": "略過", "c": o["c"], "n": o["n"], "px": px[0],
                                      "reason": "開盤價較高，現金不夠"})
                 continue
             st["cash"] -= amt + fe
-            st["positions"].append({"c": o["c"], "n": o["n"], "m": o["m"], "qty": LOT, "entry_px": px[0],
+            st["positions"].append({"c": o["c"], "n": o["n"], "m": o["m"], "qty": LOT * lots, "entry_px": px[0],
                                     "entry_date": D, "cost": amt + fe})
-            st["trades"].append({"date": D, "side": "買", "c": o["c"], "n": o["n"], "px": px[0], "qty": LOT,
-                                 "fee": fe, "reason": f"條件一＋二，綜合分數 {o.get('score')}（利多新聞 {o.get('nb') or 0} 則）"})
+            st["trades"].append({"date": D, "side": "買", "c": o["c"], "n": o["n"], "px": px[0], "qty": LOT * lots,
+                                 "fee": fe, "reason": f"條件一＋二，綜合分數 {o.get('score')}（利多新聞 {o.get('nb') or 0} 則）" + (f"，{lots} 張" if lots > 1 else "")})
         st["orders"] = {"basis": None, "buys": [], "sells": []}
         value = 0
         for p in st["positions"]:
@@ -271,6 +291,22 @@ def run():
         selling = {o["c"] for o in sells}
         buys = []
         cands, _ = candidates(chips)
+        if cfg["mode"] == "single":
+            remaining = [p for p in st["positions"] if p["c"] not in selling]
+            if not remaining:
+                for r in cands:
+                    if not r["p"]:
+                        continue
+                    one = r["p"] * LOT
+                    lots = int(cash // (one * (1 + FEE)))
+                    while lots > 0 and one * lots + fee(one * lots) > cash:
+                        lots -= 1
+                    if lots >= 1:
+                        buys.append({"c": r["c"], "n": r["n"], "m": r["m"], "ref_px": r["p"], "lots": lots,
+                                     "score": r["adj"], "raw": r["score"], "nb": r["nb"],
+                                     "cD": round(r["cD"], 2) if r["cD"] is not None else None})
+                        break
+            cands = []
         for r in cands:
             if r["c"] in held and r["c"] not in selling:
                 continue
@@ -285,8 +321,8 @@ def run():
         st["orders"] = {"basis": D, "buys": buys, "sells": sells,
                         "note": f"依 {D[:4]}/{D[4:6]}/{D[6:]} 收盤與最新集保產生，下一個交易日開盤成交"}
     st["updated"] = datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
-    jsave(STATE, st)
-    print(f"策略E：現金 {st['cash']:.0f}｜持股 {len(st['positions'])} 檔｜委託 買 {len(st['orders']['buys'])} 賣 {len(st['orders']['sells'])}")
+    jsave(path, st)
+    print(f"{cfg['name']}：現金 {st['cash']:.0f}｜持股 {len(st['positions'])} 檔｜委託 買 {len(st['orders']['buys'])} 賣 {len(st['orders']['sells'])}")
 
 
 if __name__ == "__main__":
