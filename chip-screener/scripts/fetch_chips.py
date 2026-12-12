@@ -430,14 +430,18 @@ def stock_news(code, name):
     q = f"{name.replace('*', '')} {code} when:7d"
     r = get("https://news.google.com/rss/search", params={"q": q, "hl": "zh-TW", "gl": "TW", "ceid": "TW:zh-Hant"})
     items = re.findall(r"<item>.*?<title>(.*?)</title>.*?<link>(.*?)</link>", r.text, re.S)
+    nm = name.replace("*", "").replace("-KY", "")
     seen, total, bull = set(), 0, []
     for title, link in items:
-        t = htmlmod.unescape(title).rsplit(" - ", 1)[0].strip()
+        t = htmlmod.unescape(title).rsplit(" - ", 1)[0].split("｜")[0].strip()
+        if nm not in t and code not in t:   # 標題沒提到這檔就不算（避免搜到別檔的新聞）
+            continue
         if t in seen:
             continue
         seen.add(t)
         total += 1
-        if any(w in t for w in BULL_WORDS) and not any(w in t for w in BEAR_WORDS):
+        if (any(w in t for w in BULL_WORDS) and not any(w in t for w in BEAR_WORDS)
+                and not re.search(r"(年增|月增)率?[：:\s]*-", t)):   # 「年增率-47%」是衰退
             bull.append({"t": t, "u": htmlmod.unescape(link)})
     return total, bull
 
