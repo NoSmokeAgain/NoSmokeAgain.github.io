@@ -217,7 +217,7 @@ def candidates(chips):
           if ge(r["f10"], 1) and ge(r["gmY"], 1) and ge(r["revY"], 1) and ge(r["omY"], 1)
           and ge(r["fW"], 2) and ge(r["v"], 1000)
           and r["rPd"] is not None and r["rPd"] < 0 and r["rSd"] < 0 and r["bSd"] >= 1]
-    ok.sort(key=lambda r: (-r["adj"], -(r["cD"] or 0)))
+    ok.sort(key=lambda r: (-r["adj"], -(r["score"] or 0), -(r["cD"] or 0)))
     return ok, {r["c"]: r for r in rows}
 
 

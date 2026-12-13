@@ -332,7 +332,7 @@ function filtered(){
   out.sort((a,b)=>{
     const x=a[k], y=b[k];
     if(typeof x==="string") return x.localeCompare(y,"zh-Hant")*d;
-    return ((x??-Infinity)-(y??-Infinity))*d;
+    return ((x??-Infinity)-(y??-Infinity))*d || (k==="adj"?((b.score??0)-(a.score??0)):0);
   });
   return out;
 }
