@@ -135,6 +135,8 @@ def build():
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          "".join(f"  <url><loc>{u}</loc><lastmod>{m}</lastmod></url>\n" for u, m in urls) + "</urlset>\n"
     open(os.path.join(APP, "sitemap.xml"), "w", encoding="utf-8").write(sm)
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(APP, "..", "tools", "add_analytics.py"), DAILY])
     print("SEO 頁面", D, len(ok), "檔；歷史", len(days), "天")
 
 

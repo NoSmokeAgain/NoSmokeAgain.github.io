@@ -135,3 +135,7 @@ if __name__ == "__main__":
     make_images(games)
     write_home(games)
     print(f"{len(games)} games, base={BASE}")
+
+# 全站 GA／GTM 代碼
+import subprocess as _sp, sys as _sys
+_sp.run([_sys.executable, str(pathlib.Path(__file__).with_name("add_analytics.py"))])
