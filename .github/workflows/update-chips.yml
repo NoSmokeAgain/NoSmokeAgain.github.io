@@ -32,11 +32,18 @@ jobs:
       - run: python chip-screener/scripts/fetch_chips.py
       - run: python chip-screener/scripts/sim_e.py
       - run: python chip-screener/scripts/build_seo.py
+      - id: weekly
+        run: python chip-screener/scripts/build_weekly.py --need >> "$GITHUB_OUTPUT"
+      - if: steps.weekly.outputs.need == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          pip install playwright && python -m playwright install --with-deps chromium
+          python chip-screener/scripts/build_weekly.py
       - name: Commit
         run: |
           git config user.name "chip-bot"
           git config user.email "chip-bot@users.noreply.github.com"
-          git add chip-screener/data chip-screener/daily chip-screener/stock chip-screener/sitemap.xml
+          git add chip-screener/data chip-screener/daily chip-screener/stock chip-screener/weekly chip-screener/sitemap.xml
           git diff --cached --quiet && exit 0
           git commit -m "籌碼資料 $(TZ=Asia/Taipei date +%F)"
           git pull --rebase origin main
