@@ -12,7 +12,7 @@ CONF = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 BASE = os.environ.get("SITE_BASE", CONF["base"]).rstrip("/")
 BRAND = CONF["brand"]
 TZ = datetime.timezone(datetime.timedelta(hours=8))
-SKIP = {"assets", "tools", ".github", "redirects", "node_modules", "youkong"}
+SKIP = {"assets", "tools", ".github", "redirects", "node_modules", "youkong", "chip-screener", "supabase"}
 M0, M1 = "<!--site:meta-->", "<!--/site:meta-->"
 ICON = "data:image/svg+xml," + html.escape('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#111"/><text x="32" y="45" font-size="36" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900">3</text></svg>', quote=True)
 SKEL = '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>'
@@ -126,7 +126,7 @@ def write_home(games):
     urls = [(f"{BASE}/", today)] + [(f"{BASE}/{g['slug']}/", g["date"][:10]) for g in games]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n", encoding="utf-8")
-    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\nSitemap: {BASE}/youkong/sitemap.xml\n", encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\nSitemap: {BASE}/youkong/sitemap.xml\nSitemap: {BASE}/chip-screener/sitemap.xml\n", encoding="utf-8")
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
     if CONF.get("domain"): (ROOT / "CNAME").write_text(CONF["domain"] + "\n", encoding="utf-8")
 
