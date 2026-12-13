@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name "chip-bot"
           git config user.email "chip-bot@users.noreply.github.com"
-          git add chip-screener/data chip-screener/daily chip-screener/sitemap.xml
+          git add chip-screener/data chip-screener/daily chip-screener/stock chip-screener/sitemap.xml
           git diff --cached --quiet && exit 0
           git commit -m "籌碼資料 $(TZ=Asia/Taipei date +%F)"
           git pull --rebase origin main

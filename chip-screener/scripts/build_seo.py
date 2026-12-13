@@ -15,6 +15,8 @@ from sim_e import candidates  # noqa: E402
 APP = os.path.join(HERE, "..")
 DATA = os.path.join(APP, "data")
 DAILY = os.path.join(APP, "daily")
+STOCK = os.path.join(APP, "stock")
+STATE = os.path.join(DATA, "seo_state.json")
 BASE = "https://happydog.tw/chip-screener"
 DONATE_URL = ""   # 綠界實況主收款連結，填上後每日名單頁也會顯示贊助
 TPE = timezone(timedelta(hours=8))
@@ -48,21 +50,7 @@ def page(title, desc, url, body, extra_head=""):
 <meta property="og:image" content="{BASE}/og.png">
 <meta name="twitter:card" content="summary_large_image">
 {extra_head}
-<style>
-body{{margin:0;background:#0b0c0e;color:#e8e9eb;font:15px/1.7 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}}
-.wrap{{max-width:980px;margin:0 auto;padding:28px 18px 60px}}
-a{{color:#e9b949}}h1{{font-size:26px;line-height:1.3;margin:0 0 8px}}h2{{font-size:18px;margin:28px 0 10px}}
-.meta{{color:#8a8f98;font-size:13px}}.lead{{color:#c9ccd1}}
-table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}}
-th,td{{padding:8px 8px;border-bottom:1px solid #23262c;text-align:right;white-space:nowrap}}
-th{{color:#8a8f98;font-weight:500;font-size:12px}}th:first-child,td:first-child{{text-align:left}}
-.box{{overflow-x:auto;border:1px solid #23262c;border-radius:10px}}
-.up{{color:#ef4f4f}}.down{{color:#22b573}}.mute{{color:#5b606a}}
-.cta{{display:inline-block;margin:18px 0;padding:10px 18px;border-radius:999px;background:#e8e9eb;color:#0b0c0e;text-decoration:none;font-weight:600}}
-footer{{margin-top:30px;color:#5b606a;font-size:12px}}
-ul.list{{padding-left:18px}}
-.don{{margin-top:26px;padding:12px 16px;border:1px solid #23262c;border-radius:10px;color:#8a8f98;font-size:14px}}
-</style>
+<link rel="stylesheet" href="/chip-screener/seo.css">
 </head>
 <body><div class="wrap">
 {body}
@@ -76,6 +64,154 @@ def cls(x):
     return "up" if (x or 0) > 0 else "down" if (x or 0) < 0 else "mute"
 
 
+def fmt_d(d):
+    return f"{d[:4]}/{d[4:6]}/{d[6:]}"
+
+
+def grp(w):
+    """wk 快照 [p0,s0,...,p4,s4,tot]：散戶＝≤50 張（組 0+1），大戶＝>1,000 張（組 4）"""
+    return {"rp": w[0] + w[2], "rs": w[1] + w[3], "bp": w[8], "bs": w[9], "tot": w[10]}
+
+
+def stock_codes(chips):
+    """收錄範圍：歷史上曾經符合任一條件的股票（只增不減）"""
+    have = {x["c"] for x in chips["stocks"]}
+    u = set()
+    try:
+        for v in json.load(open(os.path.join(DATA, "history", "picks.json"), encoding="utf-8")).values():
+            for k in ("c1", "c2", "c12"):
+                u |= set(v.get(k) or [])
+    except Exception:
+        pass
+    if os.path.isdir(STOCK):
+        u |= {f[:-5] for f in os.listdir(STOCK) if f.endswith(".html") and f != "index.html"}
+    return sorted(u & have)
+
+
+def stock_page(s, r, chips, peers):
+    D = chips["dates"][-1]
+    weeks = chips.get("weeks") or []
+    code, name, ind = s["c"], s["n"], ind_short(s.get("i", ""))
+    url = f"{BASE}/stock/{code}.html"
+    wk = [grp(w) for w in (s.get("wk") or []) if w and len(w) >= 11]
+    f, t, dd = s.get("f") or [], s.get("t") or [], s.get("d") or []
+    f10, t10 = sum(f[-10:]), sum(t[-10:])
+    mg = s.get("mg") or []
+    lines = []
+    if wk:
+        g = wk[-1]
+        ratio = g["bs"] / g["tot"] * 100 if g["tot"] else 0
+        txt = f"千張大戶持有 {g['bs']:,} 張（佔 {ratio:.1f}%）"
+        if len(wk) > 1:
+            g0 = wk[-2]
+            txt += f"，比上週 {signed(g['bs'] - g0['bs'])} 張；50 張以下散戶 {g['rp']:,} 人，比上週 {signed(g['rp'] - g0['rp'])} 人、{signed(g['rs'] - g0['rs'])} 張"
+        lines.append(txt + "。")
+    lines.append(f"外資近 10 日{'買超' if f10 >= 0 else '賣超'} {abs(f10):,} 張" + (f"，已連續 {s['fW']} 週買超" if s.get("fW") else "")
+                 + f"；投信近 10 日{'買超' if t10 >= 0 else '賣超'} {abs(t10):,} 張。")
+    if len(mg) > 1 and mg[0] is not None and mg[1]:
+        lines.append(f"融資餘額 {mg[0]:,} 張，5 日{'增加' if mg[0] >= mg[1] else '減少'} {abs(mg[0] - mg[1]):,} 張。")
+    wkd = f"（集保 {fmt_d(weeks[-1])}）" if weeks else ""
+    title = f"{name}（{code}）籌碼分析：集保大戶、散戶人數、外資買賣超｜{fmt_d(D)}"
+    desc = f"{name} {code} 籌碼面：" + "".join(lines)[:120]
+    tags = []
+    for k, lab in (("st_c12", "條件一＋二"), ("st_c1", "條件一 外資＋獲利"), ("st_c2", "條件二 散戶退大戶進")):
+        if s.get(k):
+            tags.append(f'<span class="tag on">符合{lab}・連榜 {s[k]} 週</span>')
+    if r and r.get("adj") is not None and s.get("st_c12"):
+        tags.append(f'<span class="tag on">綜合分數 {r["adj"]}</span>')
+    if not tags:
+        tags.append('<span class="tag">本週未符合篩選條件</span>')
+    # 集保表
+    wrows = []
+    for i, g in enumerate(wk):
+        wd = weeks[-len(wk) + i] if len(weeks) >= len(wk) else ""
+        ratio = g["bs"] / g["tot"] * 100 if g["tot"] else 0
+        prev = wk[i - 1] if i else None
+        dlt = lambda a: f" <span class='{cls(g[a] - prev[a])}'>{signed(g[a] - prev[a])}</span>" if prev else ""
+        wrows.append(f"<tr><td>{fmt_d(wd) if wd else '–'}</td><td>{g['rp']:,}{dlt('rp')}</td><td>{g['rs']:,}{dlt('rs')}</td>"
+                     f"<td>{g['bp']:,}{dlt('bp')}</td><td>{g['bs']:,}{dlt('bs')}</td><td>{ratio:.2f}%</td></tr>")
+    # 法人表（近 10 日）
+    ds = chips["dates"][-len(f):] if f else []
+    frows = "".join(f"<tr><td>{fmt_d(d)}</td><td class='{cls(a)}'>{signed(a)}</td><td class='{cls(b)}'>{signed(b)}</td><td class='{cls(c)}'>{signed(c)}</td></tr>"
+                    for d, a, b, c in list(zip(ds, f, t, dd))[-10:][::-1])
+    mgcells = ""
+    if mg:
+        labs = ("今日餘額", "5 日變化", "10 日變化", "20 日變化", "40 日變化")
+        vals = [f"{mg[0]:,} 張" if mg[0] is not None else "–"] + \
+               [f"<span class='{cls(mg[0] - v)}'>{signed(mg[0] - v)} 張</span>" if (v is not None and mg[0] is not None) else "–" for v in mg[1:]]
+        mgcells = "".join(f"<div><b>{v}</b><span>融資{l}</span></div>" for l, v in zip(labs, vals))
+    fund = "".join(f"<div><b class='{c_}'>{v}</b><span>{l}</span></div>" for l, v, c_ in (
+        ("累計營收年增率", f"{signed(s.get('revY'), 1)}%" if s.get("revY") is not None else "–", cls(s.get("revY"))),
+        ("累季毛利率", f"{s['gm']:.2f}%" if s.get("gm") is not None else "–", ""),
+        ("毛利率年增減", f"{signed(s.get('gmY'), 2)} pt" if s.get("gmY") is not None else "–", cls(s.get("gmY"))),
+        ("累季營益率", f"{s['om']:.2f}%" if s.get("om") is not None else "–", ""),
+        ("營益率年增減", f"{signed(s.get('omY'), 2)} pt" if s.get("omY") is not None else "–", cls(s.get("omY")))))
+    peer_html = "".join(f'<li><a href="{c}.html">{e(n)} {c}</a></li>' for c, n in peers[:24])
+    body = f"""
+<p class="meta"><a href="{BASE}/">籌碼選股工具</a> › <a href="{BASE}/stock/">個股籌碼</a> › {e(name)}</p>
+<h1>{e(name)}（{code}）籌碼分析</h1>
+<p class="meta">{e(ind)}｜收盤 {s.get('p', 0):,.2f}（<span class="{cls(s.get('chg'))}">{signed(s.get('chg'), 2)}</span>）｜成交 {s.get('v', 0):,} 張｜資料日期 {fmt_d(D)}{wkd}</p>
+<p>{''.join(tags)}</p>
+<p class="lead">{e(''.join(lines))}</p>
+<a class="cta" href="{BASE}/">用互動工具篩選全市場 →</a>
+<h2>集保股權分散：散戶與千張大戶</h2>
+<div class="box"><table><thead><tr><th>集保週別</th><th>散戶人數（≤50 張）</th><th>散戶張數</th><th>千張大戶人數</th><th>千張大戶張數</th><th>大戶持股比例</th></tr></thead>
+<tbody>{''.join(wrows) or '<tr><td colspan="6">尚無資料</td></tr>'}</tbody></table></div>
+<h2>三大法人買賣超（近 10 日，張）</h2>
+<div class="box"><table><thead><tr><th>日期</th><th>外資</th><th>投信</th><th>自營商</th></tr></thead><tbody>{frows}</tbody></table></div>
+<p class="meta">外資近 10 日合計 <span class="{cls(f10)}">{signed(f10)}</span> 張，連續買超 {s.get('fW') or 0} 週；投信近 10 日合計 <span class="{cls(t10)}">{signed(t10)}</span> 張。</p>
+{f'<h2>融資</h2><div class="kv">{mgcells}</div>' if mgcells else ''}
+<h2>營收與獲利（{e(chips.get('revMonth', ''))} 營收、{e(chips.get('quarter', ''))} 季報）</h2>
+<div class="kv">{fund}</div>
+{f'<h2>{e(ind)}其他個股</h2><ul class="grid">{peer_html}</ul>' if peer_html else ''}
+<h2>名詞說明</h2>
+<p class="meta">散戶：集保股權分散表中持股 50 張以下的股東。千張大戶：持股超過 1,000 張的股東，比例上升通常代表籌碼往大戶集中。集保資料每週五結算、週六公布；法人與融資資料每個交易日收盤後更新。</p>
+"""
+    ld = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "籌碼選股", "item": f"{BASE}/"},
+        {"@type": "ListItem", "position": 2, "name": "個股籌碼", "item": f"{BASE}/stock/"},
+        {"@type": "ListItem", "position": 3, "name": f"{name} {code}", "item": url}]}, ensure_ascii=False)
+    return page(title, desc, url, body, f'<script type="application/ld+json">{ld}</script>')
+
+
+def build_stocks(chips, rows, today_c12):
+    """集保週更新時全部重建；平日只重建當天條件一＋二的股票和新收錄的股票（減少 repo 變動）"""
+    os.makedirs(STOCK, exist_ok=True)
+    codes = stock_codes(chips)
+    stock = {x["c"]: x for x in chips["stocks"]}
+    try:
+        st = json.load(open(STATE, encoding="utf-8"))
+    except Exception:
+        st = {}
+    week = (chips.get("weeks") or [""])[-1]
+    full = st.get("stock_week") != week
+    by_ind = {}
+    for c in codes:
+        by_ind.setdefault(stock[c].get("i", ""), []).append((c, stock[c]["n"]))
+    n = 0
+    for c in codes:
+        path = os.path.join(STOCK, f"{c}.html")
+        if not (full or c in today_c12 or not os.path.exists(path)):
+            continue
+        s = stock[c]
+        peers = [x for x in by_ind.get(s.get("i", ""), []) if x[0] != c]
+        open(path, "w", encoding="utf-8").write(stock_page(s, rows.get(c), chips, peers))
+        n += 1
+    # 目錄（依產業）
+    secs = "".join(f'<h2>{e(ind_short(i) or "其他")}（{len(v)}）</h2><ul class="grid">'
+                   + "".join(f'<li><a href="{c}.html">{e(nm)} {c}</a></li>' for c, nm in v) + "</ul>"
+                   for i, v in sorted(by_ind.items(), key=lambda kv: -len(kv[1])))
+    idx = page("個股籌碼分析｜集保大戶、散戶人數、外資買賣超（依產業）",
+               f"曾經符合外資連買或散戶退、大戶進條件的 {len(codes)} 檔台股，每檔整理集保大戶與散戶變化、三大法人買賣超、融資與營收獲利。",
+               f"{BASE}/stock/", f'<p class="meta"><a href="{BASE}/">籌碼選股工具</a> › 個股籌碼</p><h1>個股籌碼分析</h1>'
+               f'<p class="lead">收錄曾經符合篩選條件的 {len(codes)} 檔股票，集保每週更新、法人每日更新。</p>{secs}')
+    open(os.path.join(STOCK, "index.html"), "w", encoding="utf-8").write(idx)
+    st["stock_week"] = week
+    json.dump(st, open(STATE, "w", encoding="utf-8"))
+    print("個股頁", "全部重建" if full else "部分更新", n, "／", len(codes))
+    return codes
+
+
 def build():
     chips = json.load(open(os.path.join(DATA, "chips.json"), encoding="utf-8"))
     if chips.get("demo"):
@@ -83,6 +219,7 @@ def build():
     D = chips["dates"][-1]
     ds = f"{D[:4]}/{D[4:6]}/{D[6:]}"
     ok, rows = candidates(chips)
+    codes = set(build_stocks(chips, rows, {r["c"] for r in ok}))
     stock = {s["c"]: s for s in chips["stocks"]}
     names = "、".join(r["n"] for r in ok[:3])
     title = f"籌碼選股名單 {ds}｜外資買超＋散戶退場 共 {len(ok)} 檔"
@@ -92,7 +229,7 @@ def build():
     for i, r in enumerate(ok, 1):
         s = stock[r["c"]]
         trs.append(
-            f"<tr><td>{i}. {e(r['n'])} <span class='mute'>{e(r['c'])}</span></td><td>{e(ind_short(s.get('i', '')))}</td>"
+            f"<tr><td>{i}. <a href='../stock/{r['c']}.html'>{e(r['n'])}</a> <span class='mute'>{e(r['c'])}</span></td><td>{e(ind_short(s.get('i', '')))}</td>"
             f"<td>{r['p']:,.2f}</td><td class='{cls(r['f10'])}'>{signed(r['f10'])}</td><td>{r['fW'] or 0} 週</td>"
             f"<td class='{cls(r['revY'])}'>{signed(r['revY'], 1)}%</td>"
             f"<td class='{cls(r['rPd'])}'>{signed(r['rPd'])} 人／{signed(r['rSd'])} 張</td>"
@@ -134,13 +271,16 @@ def build():
 
     # sitemap
     today = datetime.now(TPE).date().isoformat()
-    urls = [(f"{BASE}/", today), (f"{BASE}/daily/", today)] + \
+    w = (chips.get("weeks") or [D])[-1]
+    wkday = f"{w[:4]}-{w[4:6]}-{w[6:]}"
+    urls = [(f"{BASE}/", today), (f"{BASE}/daily/", today), (f"{BASE}/stock/", today)] + \
+           [(f"{BASE}/stock/{c}.html", wkday) for c in sorted(codes)] + \
            [(f"{BASE}/daily/{d}.html", f"{d[:4]}-{d[4:6]}-{d[6:]}") for d in days]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          "".join(f"  <url><loc>{u}</loc><lastmod>{m}</lastmod></url>\n" for u, m in urls) + "</urlset>\n"
     open(os.path.join(APP, "sitemap.xml"), "w", encoding="utf-8").write(sm)
     import subprocess
-    subprocess.run([sys.executable, os.path.join(APP, "..", "tools", "add_analytics.py"), DAILY])
+    subprocess.run([sys.executable, os.path.join(APP, "..", "tools", "add_analytics.py"), DAILY, STOCK])
     print("SEO 頁面", D, len(ok), "檔；歷史", len(days), "天")
 
 
