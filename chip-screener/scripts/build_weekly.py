@@ -129,6 +129,8 @@ def build(force=False):
 <button onclick="navigator.clipboard.writeText(document.getElementById('cap').value);this.textContent='已複製'">複製文案</button>
 <h2>歷史</h2><ul class="list">{hist}</ul>
 </div></body></html>""")
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(APP, "..", "tools", "add_analytics.py"), OUT])
     print("週報", wk, len(ok), "檔")
 
 

@@ -24,7 +24,7 @@ def add(p: Path) -> bool:
 
 
 def files(args):
-    targets = [Path(a) for a in args] or [ROOT]
+    targets = [Path(a).resolve() for a in args] or [ROOT]
     for t in targets:
         if t.is_file():
             yield t
