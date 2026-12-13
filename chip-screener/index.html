@@ -123,6 +123,11 @@ tbody tr:hover{background:#15171b}
 .lg{display:inline-flex;align-items:center;gap:5px}.lg i{width:9px;height:9px;border-radius:2px;display:inline-block}
 svg text{fill:var(--dim);font-size:10px}
 .seo{margin-top:34px;color:var(--mute);font-size:14px;line-height:1.8}.seo h2{color:var(--text);font-size:16px;margin:22px 0 6px}.seo b{color:var(--text);font-weight:600}.seo a{color:var(--accent)}
+.donate{margin-top:30px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;color:var(--mute);font-size:14px;line-height:1.7}
+.donate[hidden]{display:none}.donate b{color:var(--text);font-weight:600}
+.donate a{padding:9px 18px;border-radius:999px;background:var(--text);color:var(--bg);text-decoration:none;font-weight:600;white-space:nowrap}
+.donate small{grid-column:1/-1;color:var(--dim);font-size:12px}
+@media(max-width:560px){.donate{grid-template-columns:1fr}.donate a{justify-self:start}}
 footer{margin-top:28px;color:var(--dim);font-size:12px;line-height:1.8}
 footer a{color:var(--mute)}
 @media(max-width:700px){.hide-m{display:none}.count{margin-left:0}}
@@ -189,6 +194,11 @@ footer a{color:var(--mute)}
 
   <details class="legend" id="legend"><summary>欄位說明</summary><dl id="legendList"></dl></details>
 
+  <div class="donate" id="donate" hidden>
+    <div><b>這個工具免費、每天自動更新。</b><br>覺得有幫助，可以請我喝杯咖啡，資料和伺服器才撐得下去。</div>
+    <a id="donateBtn" target="_blank" rel="noopener">☕ 請我喝咖啡</a>
+    <small>純粹贊助，不會解鎖任何內容，也不提供個股建議。</small>
+  </div>
   <section class="seo">
     <h2>每日籌碼選股名單</h2>
     <p>每個交易日收盤後，自動把同時符合「外資連買＋獲利成長」與「散戶退場＋大戶增加」的股票整理成名單，歷史紀錄都留著。<a href="daily/">看每日名單 →</a></p>
@@ -216,6 +226,8 @@ footer a{color:var(--mute)}
 </div>
 
 <script>
+const DONATE_URL = "";   // 綠界實況主收款連結，填上後就會顯示贊助區
+if (DONATE_URL) { document.getElementById("donateBtn").href = DONATE_URL; document.getElementById("donate").hidden = false; }
 const C1 = [["f10",1,null],["gmY",1,null],["revY",1,null],["omY",1,null],["fW",2,null],["v",1000,null]];
 const C2 = [["rPd",null,-0.0001],["rSd",null,-0.0001],["bSd",1,null]];
 const PRESETS = [

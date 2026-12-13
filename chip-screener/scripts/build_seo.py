@@ -16,6 +16,7 @@ APP = os.path.join(HERE, "..")
 DATA = os.path.join(APP, "data")
 DAILY = os.path.join(APP, "daily")
 BASE = "https://happydog.tw/chip-screener"
+DONATE_URL = ""   # 綠界實況主收款連結，填上後每日名單頁也會顯示贊助
 TPE = timezone(timedelta(hours=8))
 e = html.escape
 
@@ -31,6 +32,7 @@ def signed(x, d=0):
 
 
 def page(title, desc, url, body, extra_head=""):
+    donate = (f'<p class="don">這份名單每天免費自動更新。覺得有幫助，可以<a href="{DONATE_URL}" target="_blank" rel="noopener">請我喝杯咖啡 ☕</a>（純贊助，不解鎖任何內容）。</p>' if DONATE_URL else "")
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -59,10 +61,12 @@ th{{color:#8a8f98;font-weight:500;font-size:12px}}th:first-child,td:first-child{
 .cta{{display:inline-block;margin:18px 0;padding:10px 18px;border-radius:999px;background:#e8e9eb;color:#0b0c0e;text-decoration:none;font-weight:600}}
 footer{{margin-top:30px;color:#5b606a;font-size:12px}}
 ul.list{{padding-left:18px}}
+.don{{margin-top:26px;padding:12px 16px;border:1px solid #23262c;border-radius:10px;color:#8a8f98;font-size:14px}}
 </style>
 </head>
 <body><div class="wrap">
 {body}
+{donate}
 <footer>資料來源：臺灣證券交易所、證券櫃檯買賣中心、臺灣集中保管結算所、公開資訊觀測站、Google 新聞。依公開資料自動整理，僅供參考，不構成任何投資建議。</footer>
 </div></body></html>
 """
