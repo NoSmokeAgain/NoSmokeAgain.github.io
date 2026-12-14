@@ -254,6 +254,30 @@ def run():
             traceback.print_exc()
 
 
+def margin_on(code, d):
+    """某日融資餘額（張），來自 data/margin/<d>.json"""
+    m = jload(os.path.join(ROOT, "margin", f"{d}.json"), {}) or {}
+    v = m.get(code)
+    return v if isinstance(v, (int, float)) else None
+
+
+def track_chips(p, s, chips, D):
+    """持股期間每天記錄：收盤、三大法人買賣超、融資餘額與增減"""
+    if not s:
+        return
+    dates = chips.get("dates") or []
+    if not dates or dates[-1] != D:
+        return
+    prev = dates[-2] if len(dates) > 1 else None
+    mg, mg0 = margin_on(p["c"], D), (margin_on(p["c"], prev) if prev else None)
+    rec = {"d": D, "close": p.get("close"),
+           "f": (s.get("f") or [None])[-1], "t": (s.get("t") or [None])[-1], "dl": (s.get("d") or [None])[-1],
+           "mg": mg, "mgD": (mg - mg0) if (mg is not None and mg0 is not None) else None}
+    tr = [r for r in p.get("track", []) if r.get("d") != D]
+    tr.append(rec)
+    p["track"] = tr[-60:]
+
+
 def run_one(chips, cfg):
     path = os.path.join(SIM_DIR, cfg["file"])
     st = jload(path) or new_state(cfg["name"])
@@ -306,10 +330,12 @@ def run_one(chips, cfg):
                                            + (f"，融資 {loan:,} 元、自備 {need:,.0f} 元" if loan else "")})
         st["orders"] = {"basis": None, "buys": [], "sells": []}
         value = 0
+        smap = {x["c"]: x for x in chips["stocks"]}
         for p in st["positions"]:
             px = price_on(p["c"], p["m"], D)
             if px:
                 p["close"] = px[1]
+            track_chips(p, smap.get(p["c"]), chips, D)
             p["ret"] = round((p.get("close", p["entry_px"]) / p["entry_px"] - 1) * 100, 2)
             mv = p.get("close", p["entry_px"]) * p["qty"]
             loan = p.get("loan", 0)

@@ -85,6 +85,10 @@ svg text{fill:var(--dim);font-size:11px}
   <div class="box"><table><thead><tr><th>股票</th><th>張數</th><th>買進日</th><th>買價</th><th>收盤</th><th>報酬</th><th class="l">狀態</th></tr></thead><tbody id="pos"></tbody></table></div>
 
 
+  <h2>持股籌碼追蹤</h2>
+  <p class="mute" style="font-size:13px;margin:-4px 0 10px">進場後每天記錄三大法人買賣超（張）與融資增減，收盤後更新。</p>
+  <div id="trk"></div>
+
   <h2>交易紀錄</h2>
   <div class="box"><table><thead><tr><th>日期</th><th class="l">動作</th><th class="l">股票</th><th>成交價</th><th>張數</th><th>費用</th><th>損益</th><th class="l">原因</th></tr></thead><tbody id="trd"></tbody></table></div>
 
@@ -167,6 +171,16 @@ function render(st){
     return `<tr><td>${stock(p.c,p.n)}</td><td>${fmt(p.qty/1000)}</td><td>${md(p.entry_date)}</td><td>${fmt(p.entry_px,2)}</td><td>${fmt(p.close,2)}</td>
       <td class="${sgn(r)}">${r==null?"–":signed(r,2)+"%"}</td><td class="l">${esc(p.hold_reason||"持有中")}${p.loan?`<br><span class="mute" style="font-size:12px">融資 ${fmt(p.loan)}、利息 ${fmt(p.interest||0)}、維持率 ${p.maint??"–"}%、自備報酬 ${p.ret_eq!=null?signed(p.ret_eq,2)+"%":"–"}</span>`:""}</td></tr>`;
   }).join("") : empty(7, new Date() < new Date("2026-12-14T09:00:00+08:00") ? "12/14 開盤開始建倉" : "目前空手");
+
+  const P=st.positions||[];
+  $("trk").innerHTML = P.length ? P.map(p=>{
+    const tr=(p.track||[]).slice().reverse(), sum=k=>tr.reduce((a,r)=>a+(r[k]||0),0);
+    const c=v=>`<td class="${sgn(v)}">${v==null?"–":signed(v)}</td>`;
+    const body=tr.length? tr.map(r=>`<tr><td>${md(r.d)}</td><td>${fmt(r.close,2)}</td>${c(r.f)}${c(r.t)}${c(r.dl)}<td>${fmt(r.mg)}</td>${c(r.mgD)}</tr>`).join("") : empty(7,"今天收盤後開始記錄");
+    const foot=tr.length? `<tr style="font-weight:600"><td>進場以來</td><td></td>${c(sum("f"))}${c(sum("t"))}${c(sum("dl"))}<td></td>${c(sum("mgD"))}</tr>`:"";
+    return `<div class="box" style="margin-bottom:12px"><div style="padding:10px 12px 0;font-weight:600">${stock(p.c,p.n)} <span class="mute" style="font-weight:400;font-size:12px">${md(p.entry_date)} 進場</span></div>
+      <table><thead><tr><th>日期</th><th>收盤</th><th>外資</th><th>投信</th><th>自營</th><th>融資餘額</th><th>融資增減</th></tr></thead><tbody>${body}${foot}</tbody></table></div>`;
+  }).join("") : `<div class="box"><table><tbody>${empty(7,"目前沒有持股")}</tbody></table></div>`;
 
   const o=st.orders||{}, rows=[];
   $("ordTitle").textContent = o.basis ? `下一個交易日委託（依 ${md(o.basis)} 收盤）` : "下一個交易日委託";
