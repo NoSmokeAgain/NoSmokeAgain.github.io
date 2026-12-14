@@ -254,6 +254,24 @@ def run():
             traceback.print_exc()
 
 
+def daily_dates():
+    ds = set()
+    for sub in ("t86", "tpex"):
+        dd = os.path.join(ROOT, sub)
+        if os.path.isdir(dd):
+            ds |= {f[:8] for f in os.listdir(dd) if f[:8].isdigit() and f.endswith(".json")}
+    return sorted(ds)
+
+
+def inst_on(code, d):
+    """某日三大法人買賣超（張），來自每日檔"""
+    for sub in ("t86", "tpex"):
+        x = (jload(os.path.join(ROOT, sub, f"{d}.json"), {}) or {}).get(code)
+        if x:
+            return x
+    return {}
+
+
 def margin_on(code, d):
     """某日融資餘額（張），來自 data/margin/<d>.json"""
     m = jload(os.path.join(ROOT, "margin", f"{d}.json"), {}) or {}
@@ -262,16 +280,15 @@ def margin_on(code, d):
 
 
 def track_chips(p, s, chips, D):
-    """持股期間每天記錄：收盤、三大法人買賣超、融資餘額與增減"""
-    if not s:
+    """持股期間每天記錄：收盤、三大法人買賣超、融資餘額與增減（每日檔，不受週選股影響）"""
+    ds = [d for d in daily_dates() if d <= D]
+    if not ds or ds[-1] != D:
         return
-    dates = chips.get("dates") or []
-    if not dates or dates[-1] != D:
-        return
-    prev = dates[-2] if len(dates) > 1 else None
+    prev = ds[-2] if len(ds) > 1 else None
     mg, mg0 = margin_on(p["c"], D), (margin_on(p["c"], prev) if prev else None)
+    ii = inst_on(p["c"], D)
     rec = {"d": D, "close": p.get("close"),
-           "f": (s.get("f") or [None])[-1], "t": (s.get("t") or [None])[-1], "dl": (s.get("d") or [None])[-1],
+           "f": ii.get("f"), "t": ii.get("t"), "dl": ii.get("d"),
            "mg": mg, "mgD": (mg - mg0) if (mg is not None and mg0 is not None) else None}
     tr = [r for r in p.get("track", []) if r.get("d") != D]
     tr.append(rec)
@@ -282,7 +299,8 @@ def run_one(chips, cfg):
     path = os.path.join(SIM_DIR, cfg["file"])
     st = jload(path) or new_state(cfg["name"])
     st["name"], st["mode"] = cfg["name"], cfg["mode"]
-    D = chips["dates"][-1]
+    dd = daily_dates()
+    D = max(dd[-1] if dd else "", chips["dates"][-1])   # 交易日依每日法人檔；選股依週資料 chips.json
     allrows = {s["c"]: s for s in chips["stocks"]}
 
     # 1) 新的交易日：用當天開盤價成交前一次產生的委託，再用收盤價結算
@@ -369,7 +387,7 @@ def run_one(chips, cfg):
                 sells.append({"c": p["c"], "reason": f"停損（{ret * 100:.1f}%）"})
             elif ret >= TAKE_PROFIT:
                 hi = high_1y(p["c"], p["m"], D)
-                f_today = (allrows.get(p["c"]) or {}).get("f", [0])[-1]
+                f_today = inst_on(p["c"], D).get("f") or 0
                 if hi is not None and close >= hi:
                     p["hold_reason"] = "獲利 ≥15% 但創一年新高，續抱"
                 elif f_today > 0:
@@ -413,7 +431,7 @@ def run_one(chips, cfg):
                              "cD": round(r["cD"], 2) if r["cD"] is not None else None})
                 cash -= need
         st["orders"] = {"basis": D, "buys": buys, "sells": sells,
-                        "note": f"依 {D[:4]}/{D[4:6]}/{D[6:]} 收盤與最新集保產生，下一個交易日開盤成交"}
+                        "note": f"選股依 {chips['dates'][-1][4:6]}/{chips['dates'][-1][6:]} 週資料（週五收盤＋集保），持股依 {D[4:6]}/{D[6:]} 收盤檢查停損停利，下一個交易日開盤成交"}
     st["updated"] = datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
     jsave(path, st)
     print(f"{cfg['name']}：現金 {st['cash']:.0f}｜持股 {len(st['positions'])} 檔｜委託 買 {len(st['orders']['buys'])} 賣 {len(st['orders']['sells'])}")

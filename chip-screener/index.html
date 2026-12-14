@@ -544,7 +544,7 @@ function init(d){
   DATA=d;
   const dt=last(d.dates)||"";
   const extra = `${d.revMonth?"　營收 "+d.revMonth:""}${d.quarter?"　季報 "+d.quarter:""}${d.weeks&&d.weeks.length?"　集保 "+md(last(d.weeks)):""}`;
-  $("meta").textContent = d.demo ? "示範資料"+extra : `法人 ${dt.slice(0,4)}/${md(dt)}${extra}　更新於 ${d.updated}`;
+  $("meta").textContent = d.demo ? "示範資料"+extra : `選股依 ${dt.slice(0,4)}/${md(dt)} 週資料（週五收盤＋集保，每週六更新）${extra}　更新於 ${d.updated}`;
   $("demo").hidden=!d.demo;
   $("presets").innerHTML=PRESETS.map(p=>`<button class="preset ${p.id===state.preset?"on":""}" data-p="${p.id}">${p.name}</button>`).join("");
   $("seg").innerHTML=RANGES.map(n=>`<button data-n="${n}" class="${n===state.n?"on":""}">${n}日</button>`).join("");

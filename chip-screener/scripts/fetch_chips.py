@@ -603,6 +603,16 @@ def week_streak(vals, dates):
     return n * s
 
 
+def publish_weekly(old, D):
+    """週末才發布新的週選股資料；舊資料不存在或落後超過一週（週末排程都沒跑）也發布"""
+    if not old or old.get("demo") or not old.get("dates"):
+        return True
+    if datetime.now(TPE).weekday() >= 5:
+        return True
+    wk = lambda d: datetime.strptime(d, "%Y%m%d").date() - timedelta(days=datetime.strptime(d, "%Y%m%d").weekday())
+    return (wk(D) - wk(old["dates"][-1])).days > 7
+
+
 def safe(fn, default):
     try:
         return fn()
@@ -661,6 +671,24 @@ def build():
             "wk": [[x for g in w[c]["g"] for x in g] + [w[c]["tot"]] if c in w and "g" in w[c] else None
                    for w in tdcc],
         })
+    # 選股用「週」為單位：只有週末（週五收盤＋週六集保）才更新 chips.json。
+    # 平日只更新每日法人／融資檔（data/t86、tpex、margin），給模擬持股追蹤用。
+    old = jload(os.path.join(ROOT, "chips.json"), {}) or {}
+    D = out_dates[-1] if out_dates else None
+    if D and not publish_weekly(old, D):
+        lw = (old.get("weeks") or [""])[-1]
+        if weeks and weeks[-1] > lw and weeks[-1] <= old["dates"][-1]:      # 週六漏跑：只補集保
+            wkmap = {x["c"]: x.get("wk") for x in stocks}
+            for x in old["stocks"]:
+                x["wk"] = wkmap.get(x["c"], x.get("wk"))
+            old["weeks"] = weeks
+            safe(lambda: record_streaks(old["stocks"], old["dates"], weeks), None)
+            old["updated"] = datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
+            jsave(os.path.join(ROOT, "chips.json"), old)
+            print("平日：補上集保", weeks[-1])
+        else:
+            print(f"平日：每日資料已更新到 {D}；選股名單維持週資料 {old['dates'][-1]}")
+        return
     safe(lambda: add_news(stocks), None)
     safe(lambda: record_streaks(stocks, out_dates, weeks), None)
     out = {"demo": False, "updated": datetime.now(TPE).strftime("%Y-%m-%d %H:%M"),
