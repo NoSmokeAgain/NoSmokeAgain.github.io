@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;background:#0f1115;color:#e9e6df;font-family:"Noto Sans CJK TC",sans-serif;padding:84px 88px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.brand{font-size:30px;letter-spacing:6px;color:#8b8f98}
+.date{font-size:30px;color:#8b8f98}
+h1{font-size:68px;font-weight:900;margin-top:28px;letter-spacing:2px}
+.sub{font-size:30px;color:#8b8f98;margin-top:10px}
+.head{display:flex;font-size:24px;color:#5d616a;margin-top:40px;padding:0 4px 10px;border-bottom:1px solid #22262d}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;padding:0 4px;border-bottom:1px solid #1b1e24}
+.rk{width:56px;font-size:30px;color:#5d616a;font-weight:700}
+.nm{width:300px}
+.nm b{font-size:38px;font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm span{font-size:24px;color:#8b8f98}
+.mid{flex:1;padding-right:28px}
+.track{height:16px;background:#1f232a;border-radius:8px;overflow:hidden;display:flex}
+.mt{font-size:24px;color:#8b8f98;margin-top:8px}
+.val{width:200px;text-align:right;font-size:40px;font-weight:900}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+.s{background:#181b21;border-radius:20px;padding:22px 28px}
+.s span{display:block;font-size:24px;color:#8b8f98}
+.s b{display:block;font-size:44px;font-weight:900;margin-top:4px}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:24px;color:#5d616a}
+.empty{font-size:32px;color:#5d616a;margin-top:80px;text-align:center}
+</style></head><body>
+<div class="top"><div class="brand" id="brand"></div><div class="date" id="date"></div></div>
+<h1 id="title"></h1>
+<div class="sub" id="sub"></div>
+<div class="head"><span style="width:56px" id="h0"></span><span style="width:300px" id="h1"></span><span style="flex:1" id="h2"></span><span style="width:200px;text-align:right" id="h3"></span></div>
+<div class="rows" id="rows"></div>
+<div class="stats" id="stats"></div>
+<div class="foot"><span id="fl"></span><span id="fr"></span></div>
+<script>
+/* D = {title, sub, date, heads:[h1,h2,h3], rows:[{name, code, segs:[[frac,color],...], meta, value, color}],
+        stats:[{label, value, color}], foot_left, foot_right, empty} */
+const D=window.D, $=id=>document.getElementById(id); $("brand").textContent=D.brand||"THREADS 情緒指標";
+$('title').textContent=D.title; $('sub').textContent=D.sub||''; $('date').textContent=D.date||'';
+const [a,b,c]=D.heads||['','',''];$('h1').textContent=a;$('h2').textContent=b;$('h3').textContent=c;
+if(D.no_rank){document.querySelectorAll('.rk,#h0').forEach(e=>e.style.width='0')}
+const rows=D.rows||[], H=Math.min(96, Math.floor((D.stats&&D.stats.length?660:800)/Math.max(rows.length,1)));
+$('rows').innerHTML=rows.length?rows.map((r,i)=>`<div class="row" style="height:${H}px">
+ <div class="rk">${D.no_rank?'':i+1}</div>
+ <div class="nm"><b>${r.name}</b><span>${r.code||''}</span></div>
+ <div class="mid"><div class="track">${(r.segs||[]).map(([f,col])=>`<div style="width:${Math.max(0,Math.min(1,f))*100}%;background:${col}"></div>`).join('')}</div><div class="mt">${r.meta||''}</div></div>
+ <div class="val" style="color:${r.color||'#e9e6df'}">${r.value??''}</div></div>`).join('')
+ :`<div class="empty">${D.empty||'本週資料不足'}</div>`;
+if(D.no_rank){document.querySelectorAll('.rk,#h0').forEach(e=>e.style.width='0')}
+$('stats').innerHTML=(D.stats||[]).map(s=>`<div class="s"><span>${s.label}</span><b style="color:${s.color||'#e9e6df'}">${s.value}</b></div>`).join('');
+$('fl').textContent=D.foot_left||''; $('fr').textContent=D.foot_right||'統計觀察，非投資建議';
+</script>
+</body></html>

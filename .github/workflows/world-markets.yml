@@ -1,0 +1,40 @@
+name: 全球市場收盤日報資料
+# 週二到週六台北 08:02 產生前一交易日的美台日韓中股市＋比特幣漲跌（fear-index/world/<日期>.json 與圖卡）。
+# threads-daily 的 world-post.yml 會讀這份 JSON 發到 Threads。08:20、08:40 是備援（已產生就跳過）。
+on:
+  schedule:
+    - cron: "2,20,40 0 * * 2-6"
+  workflow_dispatch:
+    inputs:
+      date: {description: "發文日 YYYY-MM-DD（台北），留空為今天", required: false}
+permissions:
+  contents: write
+concurrency:
+  group: world-markets
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - id: need
+        run: |
+          D="${{ github.event.inputs.date }}"; [ -n "$D" ] || D=$(TZ=Asia/Taipei date +%F)
+          echo "date=$D" >> "$GITHUB_OUTPUT"
+          if [ -f "fear-index/world/$D.json" ]; then echo "need=false" >> "$GITHUB_OUTPUT"; else echo "need=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.need.outputs.need == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          pip install playwright && python -m playwright install --with-deps chromium
+          python fear-index/world/world.py "${{ steps.need.outputs.date }}"
+      - if: steps.need.outputs.need == 'true'
+        name: Commit
+        run: |
+          git config user.name "world-bot"
+          git config user.email "world-bot@users.noreply.github.com"
+          git add fear-index/world
+          git diff --cached --quiet && exit 0
+          git commit -m "全球市場收盤 ${{ steps.need.outputs.date }}"
+          git pull --rebase origin main
+          git push
