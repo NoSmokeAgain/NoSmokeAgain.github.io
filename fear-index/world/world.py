@@ -126,7 +126,8 @@ def stock(sym):
         raise RuntimeError(f'{sym}: no recent bars')
     for i, (d, c) in enumerate(bars):
         if d == R and i > 0:
-            return {'close': c, 'chg': (c / bars[i - 1][1] - 1) * 100}
+            pv = bars[i - 1][1]
+            return {'close': c, 'prev': pv, 'chg': (c / pv - 1) * 100, 'spark': [x for _, x in bars[max(0, i - 5):i + 1]]}
     last = [b for b in bars if b[0] < R]
     return {'closed': True, 'last': last[-1][0].isoformat() if last else None}
 
@@ -135,11 +136,13 @@ def btc():
     start = datetime.datetime(R.year, R.month, R.day, tzinfo=datetime.timezone.utc)
     try:  # Coinbase 日 K：[time, low, high, open, close, volume]，time 為 UTC 00:00
         s = start.strftime('%Y-%m-%dT%H:%M:%SZ')
+        s = (start - datetime.timedelta(days=6)).strftime('%Y-%m-%dT%H:%M:%SZ')
         e = (start + datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
-        rows = get(f'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start={s}&end={e}')
+        rows = sorted(get(f'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start={s}&end={e}'))
+        rows = [r for r in rows if r[0] <= int(start.timestamp())]
         for t, lo, hi, op, cl, v in rows:
             if t == int(start.timestamp()):
-                return {'close': cl, 'chg': (cl / op - 1) * 100}
+                return {'close': cl, 'prev': op, 'chg': (cl / op - 1) * 100, 'spark': [rows[0][3]] + [r[4] for r in rows][-6:]}
         raise RuntimeError('coinbase: no candle for ' + str(R))
     except Exception as ex:  # 備援：Yahoo BTC-USD（日 K 也以 UTC 切日）
         print('coinbase failed, fallback to yahoo:', ex)
@@ -148,16 +151,19 @@ def btc():
                 for t, c in zip(res['timestamp'], res['indicators']['quote'][0]['close']) if c is not None}
         prev = R - datetime.timedelta(days=1)
         if R in bars and prev in bars:
-            return {'close': bars[R], 'chg': (bars[R] / bars[prev] - 1) * 100}
+            ks = sorted(k for k in bars if k <= R)[-6:]
+            return {'close': bars[R], 'prev': bars[prev], 'chg': (bars[R] / bars[prev] - 1) * 100, 'spark': [bars[k] for k in ks]}
         raise RuntimeError('yahoo BTC-USD: no bar for ' + str(R))
 
 
-if MOCK:
-    import random
-    random.seed(str(P))
-    data = [{'close': random.uniform(3000, 50000), 'chg': random.uniform(-3, 3)} for _ in MARKETS]
-    data[5] = {'closed': True, 'last': (R - datetime.timedelta(days=1)).isoformat()}
-    b = {'close': 98765.4, 'chg': 2.31}
+if MOCK:  # 12/11 真實收盤，走勢線為示意
+    def mk(cl, pv, sp): return {'close': cl, 'prev': pv, 'chg': (cl / pv - 1) * 100, 'spark': sp + [pv, cl]}
+    data = [mk(7066.17, 7046.57, [7190, 7230, 7257.08, 7258.07]), mk(23587.96, 23334.34, [23800, 23950, 24026.11, 24063.38]),
+            mk(36814.39, 38880.12, [38100, 38400, 38633.29]), mk(57564.61, 59814.04, [58600, 59000, 59354.99]),
+            mk(5064.32, 5351.09, [5150, 5210, 5260.88]), mk(3989.75, 4016.95, [3970, 3985, 3995.85])]
+    if '--closed' in sys.argv:
+        data[5] = {'closed': True, 'last': '2026-12-10'}
+    b = mk(46934.52, 46882.9, [45200, 46100, 47300, 46500])
 else:
     data = [stock(m[2]) for m in MARKETS]
     b = btc()
@@ -166,27 +172,19 @@ if all(d.get('closed') for d in data):
     print('all stock markets closed on', R, '- no post'); sys.exit(0)
 
 pc = lambda v: f'{"+" if v > 0 else ""}{v:.2f}%'
-col = lambda v: RED if v > 0 else GREEN if v < 0 else GREY
 md = lambda d: f'{d.month}/{d.day}'
-items = [(m[0], m[1], d) for m, d in zip(MARKETS, data)] + [('比特幣', 'BTC / USD', b)]
-mx = max([abs(d['chg']) for _, _, d in items if 'chg' in d] or [1]) or 1
-rows = []
-for region, name, d in items:
-    if d.get('closed'):
-        rows.append({'name': region, 'code': name, 'segs': [],
-                     'meta': '休市' + (f"・上次收盤 {md(datetime.date.fromisoformat(d['last']))}" if d.get('last') else ''),
-                     'value': '休市', 'color': GREY})
-    else:
-        rows.append({'name': region, 'code': name, 'segs': [[abs(d['chg']) / mx, col(d['chg'])]],
-                     'meta': f"收盤 {d['close']:,.2f}", 'value': pc(d['chg']), 'color': col(d['chg'])})
-open_ = [d for d in data if not d.get('closed')]
-up, down = sum(d['chg'] > 0 for d in open_), sum(d['chg'] < 0 for d in open_)
-card = {'brand': 'HAPPYDOG 全球市場', 'no_rank': True, 'title': '全球市場收盤',
-        'sub': '美台日韓中股市與比特幣，前一交易日漲跌', 'date': f'{md(R)}（{WK[R.weekday()]}）',
-        'heads': ['市場', '', '漲跌'], 'rows': rows,
-        'stats': [{'label': '股市', 'value': f'{up} 漲 {down} 跌' + (f' {len(data) - len(open_)} 休市' if len(open_) < len(data) else '')},
-                  {'label': '比特幣', 'value': pc(b['chg']), 'color': col(b['chg'])}],
-        'foot_left': '台北 08:00 結算・漲紅跌綠'}
+CODES = ['US', 'US', 'TW', 'JP', 'KR', 'CN']
+items = []
+for (region, name, sym), code, d in zip(MARKETS, CODES, data):
+    items.append(dict(d, region=region, name=name, code=code, last=md(datetime.date.fromisoformat(d['last'])) if d.get('last') else ''))
+crypto = dict(b, region='比特幣', name='BTC / USD', code='BTC')
+open_ = [x for x in items if not x.get('closed')]
+up, down = sum(x['chg'] > 0 for x in open_), sum(x['chg'] < 0 for x in open_)
+best, worst = max(open_, key=lambda x: x['chg']), min(open_, key=lambda x: x['chg'])
+card = {'date': f'{R:%Y.%m.%d}', 'wk': '週' + WK[R.weekday()], 'items': items, 'crypto': crypto,
+        'breadth': {'up': up, 'down': down, 'closed': len(items) - len(open_)},
+        'best': {'name': f"{best['region']} {best['name']}" if best['region'] != '美國' else best['name'], 'chg': best['chg']},
+        'worst': {'name': f"{worst['region']} {worst['name']}" if worst['region'] != '美國' else worst['name'], 'chg': worst['chg']}}
 
 fmt = lambda d: '休市' if d.get('closed') else pc(d['chg'])
 lines = [f'全球市場收盤（{md(R)} 週{WK[R.weekday()]}）',
@@ -211,7 +209,7 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     pg = br.new_page(viewport={'width': 1080, 'height': 1350})
     pg.add_init_script('window.D=' + json.dumps(card, ensure_ascii=False))
-    pg.goto((ROOT / 'card.html').resolve().as_uri())
+    pg.goto((ROOT / 'world.html').resolve().as_uri())
     pg.wait_for_timeout(500)
     pg.screenshot(path=str(OUT_P))
     br.close()
