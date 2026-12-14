@@ -6,6 +6,8 @@ It fills in game.json, injects share meta, makes thumbnail + share image, and re
 the home feed, sitemap, robots.txt and 404 page.
 """
 import os, re, json, html, hashlib, datetime, sys, base64, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from feed_svg import feed_svg
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONF = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
@@ -146,7 +148,7 @@ def write_home(games):
             {"@type": "ListItem", "position": i + 1, "url": f"{BASE}/{g['slug']}/", "name": g["title"]} for i, g in enumerate(shown)]}]}
     t = (ROOT / "tools/home.tpl.html").read_text(encoding="utf-8")
     t = (t.replace("{{BASE}}", BASE).replace("{{ICONS}}", ICON).replace("{{BRAND}}", BRAND).replace("{{COUNT}}", str(len(shown)))
-          .replace("{{TABS}}", tabs).replace("{{CARDS}}", "\n".join(card(i, g, i == 0) for i, g in enumerate(shown)))
+          .replace("{{TABS}}", tabs).replace("{{FEED_SVG}}", feed_svg()).replace("{{DONATE}}", html.escape(CONF.get("donate", ""), quote=True)).replace("{{CARDS}}", "\n".join(card(i, g, i == 0) for i, g in enumerate(shown)))
           .replace("{{JSONLD}}", json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))
           .replace("{{GAMES}}", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     (ROOT / "index.html").write_text(t, encoding="utf-8")
