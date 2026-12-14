@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 slugs = sys.argv[1:4] or ["chef", "uncle-stairs", "zodiac-map"]
 img = lambda s: "data:image/jpeg;base64," + base64.b64encode((ROOT / "assets/thumbs" / f"{s}.jpg").read_bytes()).decode()
+dog = "data:image/svg+xml;base64," + base64.b64encode((ROOT / "assets/acong.svg").read_bytes()).decode()
 cards = "".join(f'<div class="c" style="--r:{r}deg;--y:{y}px"><img src="{img(s)}"></div>' for s, r, y in zip(slugs, (-8, 0, 8), (30, 0, 30)))
 HTML = f"""<!doctype html><html><head><meta charset="utf-8"><style>
 body{{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;font-family:"Noto Sans CJK TC",sans-serif;background:linear-gradient(180deg,#0a0614 0%,#1d0a3a 50%,#3a0d4f 78%,#0a0614 100%);color:#fff}}
@@ -20,10 +21,11 @@ h1{{margin:14px 0 0;font-weight:900;font-style:italic;font-size:84px;line-height
 .cs{{position:absolute;right:50px;top:60px;display:flex;gap:18px}}
 .c{{width:150px;height:300px;border-radius:14px;overflow:hidden;border:3px solid #ff2bd6;box-shadow:0 0 24px rgba(255,43,214,.55);transform:translateY(var(--y)) rotate(var(--r))}}
 .c:nth-child(2){{border-color:#00f0ff;box-shadow:0 0 24px rgba(0,240,255,.55)}}
+.dog{{position:absolute;left:400px;bottom:14px;width:250px}}
 .c img{{width:100%;height:100%;object-fit:cover;object-position:top}}
 </style></head><body><div class="sun"></div><div class="grid"></div>
 <div class="l"><div class="k">// WELCOME TO NIGHT CITY</div><h1>三分鐘遊樂場</h1><div class="s">3 MIN PLAYGROUND</div><div class="p">點開就能玩・免下載・免註冊</div></div>
-<div class="cs">{cards}</div><div class="d">HAPPYDOG.TW</div></body></html>"""
+<div class="cs">{cards}</div><img class="dog" src="{dog}"><div class="d">HAPPYDOG.TW</div></body></html>"""
 with sync_playwright() as pw:
     b = pw.chromium.launch(); p = b.new_page(viewport={"width": 1200, "height": 630})
     p.set_content(HTML); p.wait_for_timeout(300); p.screenshot(path=str(ROOT / "assets/og-home.png")); b.close()
