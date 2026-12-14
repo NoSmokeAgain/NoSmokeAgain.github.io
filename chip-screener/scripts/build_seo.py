@@ -18,7 +18,7 @@ DAILY = os.path.join(APP, "daily")
 STOCK = os.path.join(APP, "stock")
 STATE = os.path.join(DATA, "seo_state.json")
 BASE = "https://happydog.tw/chip-screener"
-DONATE_URL = "https://p.ecpay.com.tw/B826194"   # 綠界實況主收款連結，填上後每日名單頁也會顯示贊助
+DONATE_URL = ""  # 審核通過後填回 https://p.ecpay.com.tw/B826194;   # 綠界實況主收款連結，填上後每日名單頁也會顯示贊助
 TPE = timezone(timedelta(hours=8))
 e = html.escape
 
