@@ -351,6 +351,12 @@ def run_one(chips, cfg):
                              "total": round(st["cash"] + value)})
         st["last_date"] = D
 
+    # 同一天重跑（例如晚上融資資料才出來）：補更新持股籌碼追蹤
+    elif D == st["last_date"] and D >= START:
+        smap = {x["c"]: x for x in chips["stocks"]}
+        for p in st["positions"]:
+            track_chips(p, smap.get(p["c"]), chips, D)
+
     # 2) 收盤後產生下一個交易日的委託（每次重跑都重新產生，未成交的會被覆蓋）
     if D >= LAST_BEFORE_START:
         sells, held = [], {p["c"] for p in st["positions"]}
