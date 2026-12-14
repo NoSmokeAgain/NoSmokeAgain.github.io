@@ -82,12 +82,33 @@ def yf_bars(sym):
     raise RuntimeError(f'yfinance {sym}: {err}')
 
 
+def eastmoney_bars(secid):
+    """東方財富日 K（滬深 300：1.000300），Yahoo 的 000300.SS 常缺資料。"""
+    j = get(f'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid={secid}&klt=101&fqt=0&lmt=30'
+            '&fields1=f1,f2,f3&fields2=f51,f53')
+    return sorted((datetime.date.fromisoformat(k.split(',')[0]), float(k.split(',')[1])) for k in (j.get('data') or {}).get('klines') or [])
+
+
+ALT = {'000300.SS': '1.000300'}
+
+
 def stock(sym):
-    try:
-        bars = yf_bars(sym)
-    except Exception as e:
-        print('yfinance failed, fallback to raw yahoo:', e)
-        bars = yahoo_bars(sym)
+    bars = []
+    if sym in ALT:
+        try:
+            bars = eastmoney_bars(ALT[sym])
+        except Exception as e:
+            print('eastmoney failed:', e)
+    if not any(d >= R - datetime.timedelta(days=7) for d, _ in bars):
+        try:
+            bars = yf_bars(sym)
+        except Exception as e:
+            print('yfinance failed, fallback to raw yahoo:', e)
+            bars = yahoo_bars(sym)
+    print(sym, [(d.isoformat(), round(c, 2)) for d, c in bars[-4:]])
+    # 一週內完全沒有 K 棒＝資料來源有問題，不是休市
+    if not any(R - datetime.timedelta(days=7) <= d <= R for d, _ in bars):
+        raise RuntimeError(f'{sym}: no recent bars')
     for i, (d, c) in enumerate(bars):
         if d == R and i > 0:
             return {'close': c, 'chg': (c / bars[i - 1][1] - 1) * 100}
