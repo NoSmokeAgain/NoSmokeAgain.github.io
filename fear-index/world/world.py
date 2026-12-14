@@ -186,7 +186,10 @@ def tw_sectors():
                 except ValueError:
                     continue
                 neg = '-' in str(r[pi]) or (si is not None and '-' in str(r[si]) and '+' not in str(r[si]))
-                out[n[:-3]] = -v if neg else v
+                k = n[:-3]
+                if k in ('水泥窯製', '塑膠化工', '機電', '化學生技醫療'):  # 跨類合併指數，避免和子類股重複
+                    continue
+                out['電子' if k == '電子工業' else k] = -v if neg else v
         if out:
             return out
     return {}
