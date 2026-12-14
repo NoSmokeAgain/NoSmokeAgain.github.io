@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 slugs = sys.argv[1:4] or ["chef", "uncle-stairs", "zodiac-map"]
 img = lambda s: "data:image/jpeg;base64," + base64.b64encode((ROOT / "assets/thumbs" / f"{s}.jpg").read_bytes()).decode()
 park = "data:image/svg+xml;base64," + base64.b64encode((ROOT / "assets/park.svg").read_bytes()).decode()
-dog = "data:image/svg+xml;base64," + base64.b64encode((ROOT / "assets/acong.svg").read_bytes()).decode()
+dog = "data:image/svg+xml;base64," + base64.b64encode((ROOT / "assets/mascot.svg").read_bytes()).decode()
 cards = "".join(f'<div class="c" style="--r:{r}deg;--y:{y}px"><img src="{img(s)}"></div>' for s, r, y in zip(slugs, (-8, 0, 8), (30, 0, 30)))
 HTML = f"""<!doctype html><html><head><meta charset="utf-8"><style>
 body{{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;font-family:"Noto Sans CJK TC",sans-serif;background:linear-gradient(180deg,#0a0614 0%,#1d0a3a 50%,#3a0d4f 78%,#0a0614 100%);color:#fff}}

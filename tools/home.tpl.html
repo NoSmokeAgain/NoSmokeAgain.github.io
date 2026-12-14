@@ -110,7 +110,7 @@ footer a{color:var(--cyan)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 
-/* 餵阿聰 */
+/* 餵站長狗 */
 .feed{max-width:1180px;margin:34px auto 0;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));scroll-margin-top:140px}
 .feed .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:18px 18px 22px;background:radial-gradient(120% 140% at 20% 100%,rgba(255,43,214,.14),transparent 60%),linear-gradient(180deg,#140b2a,#0d0719);overflow:hidden}
 @media (min-width:720px){.feed .in{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;padding:22px 34px}}
@@ -158,7 +158,7 @@ footer a{color:var(--cyan)}
 </style>
 </head>
 <body>
-<header class="nav"><div class="in"><img src="/assets/icon-96.png" alt="阿聰" width="34" height="34"><span class="nm">{{BRAND}}</span><a class="feedlink" href="#feed">🦴 餵阿聰</a><span class="dom">HAPPYDOG.TW</span></div></header>
+<header class="nav"><div class="in"><img src="/assets/icon-96.png" alt="站長狗" width="34" height="34"><span class="nm">{{BRAND}}</span><a class="feedlink" href="#feed">🦴 餵站長狗</a><span class="dom">HAPPYDOG.TW</span></div></header>
 <section class="hero">
  <img class="bg" src="/assets/park.svg" alt="" aria-hidden="true">
  <div class="shade"></div>
@@ -166,7 +166,7 @@ footer a{color:var(--cyan)}
  <h1>三分鐘遊樂場<span>3 MIN PLAYGROUND</span></h1>
  <p class="sub">點開就能玩的台灣網頁小遊戲。不用下載、不用註冊，每個三分鐘，玩完會想傳給朋友。</p>
  <div class="stats"><b><i>{{COUNT}}</i> 個任務</b><b>免下載</b><b>免註冊</b><b>持續更新</b></div>
- <div class="pup"><span class="say">汪！挑一個任務吧</span><img src="/assets/acong.svg" alt="站長狗阿聰" width="300" height="240"></div>
+ <div class="pup"><span class="say">汪！挑一個任務吧</span><img src="/assets/mascot.svg" alt="站長狗" width="300" height="240"></div>
 </section>
 <nav class="ctl" aria-label="分類"><div class="in" id="tabs" role="tablist">{{TABS}}<input class="q" id="q" type="search" placeholder="搜尋遊戲…" aria-label="搜尋遊戲"></div></nav>
 <main>
@@ -174,20 +174,20 @@ footer a{color:var(--cyan)}
  <div class="cards" id="cards">
 {{CARDS}}
  </div>
- <div class="empty" id="empty"><img src="/assets/acong-head.svg" alt="" width="72" height="72"><br>阿聰聞了半天也找不到。換個關鍵字試試。</div>
+ <div class="empty" id="empty"><img src="/assets/mascot-head.svg" alt="" width="72" height="72"><br>站長狗聞了半天也找不到。換個關鍵字試試。</div>
 </main>
 <section class="feed" id="feed" aria-labelledby="feedh"><div class="in">
  <div>{{FEED_SVG}}</div>
  <div>
-  <h2 id="feedh">餵站長狗阿聰</h2>
-  <p class="lead">這個網站的遊戲都免費。玩得開心的話，丟根肉乾給阿聰吧。</p>
+  <h2 id="feedh">餵站長狗</h2>
+  <p class="lead">這個網站的遊戲都免費。玩得開心的話，丟根肉乾給站長狗吧。</p>
   <p class="cnt">你已經餵了 <b id="fedn">0</b> 根肉乾</p>
   <button class="btn" id="feedbtn" type="button">🦴 丟一根肉乾</button>
-  <div class="pay" id="pay" hidden><p>阿聰吃飽了，尾巴搖到停不下來。<br>想真的請牠吃罐罐？</p><a class="btn" id="paybtn" href="#" target="_blank" rel="noopener">🥫 請阿聰吃罐罐</a><small>透過綠界付款，金額自由。打賞是純支持，不會解鎖任何內容。</small></div>
+  <div class="pay" id="pay" hidden><p>站長狗吃飽了，尾巴搖到停不下來。<br>想真的請牠吃罐罐？</p><a class="btn" id="paybtn" href="#" target="_blank" rel="noopener">🥫 請站長狗吃罐罐</a><small>透過綠界付款，金額自由。打賞是純支持，不會解鎖任何內容。</small></div>
  </div>
 </div></section>
-<footer><img class="fdog" src="/assets/acong-head.svg" alt="阿聰" width="56" height="56"><b>MISSION LOG</b>站長狗 阿聰 罩這座城市。<br>每個遊戲都是一個任務，新作會出現在最前面。<br>不用登入，不收集會員資料。<br>追蹤新作：<a href="https://www.threads.net/@happydoogielife" rel="noopener">Threads @happydoogielife</a></footer>
-<div class="toast" id="toast" role="status"><img src="/assets/acong-head.svg" alt="" width="46" height="46"><b>任務完成</b><span id="tmsg"></span></div>
+<footer><img class="fdog" src="/assets/mascot-head.svg" alt="站長狗" width="56" height="56"><b>MISSION LOG</b>站長狗罩這座城市。<br>每個遊戲都是一個任務，新作會出現在最前面。<br>不用登入，不收集會員資料。<br>追蹤新作：<a href="https://www.threads.net/@happydoogielife" rel="noopener">Threads @happydoogielife</a></footer>
+<div class="toast" id="toast" role="status"><img src="/assets/mascot-head.svg" alt="" width="46" height="46"><b>任務完成</b><span id="tmsg"></span></div>
 <script>
 const G={{GAMES}};
 const cards=[...document.querySelectorAll(".card")],tabs=[...document.querySelectorAll(".tab")],q=document.getElementById("q");
@@ -205,12 +205,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".sh");if(!
  if(navigator.share){try{await navigator.share({title:g.title,text:g.desc,url:u})}catch(err){}return}
  try{await navigator.clipboard.writeText(u);toast("連結已複製")}catch(err){toast(u)}});
 const DONATE="{{DONATE}}",fs=document.querySelector(".feedsvg"),fb=document.getElementById("feedbtn"),fn=document.getElementById("fedn");
-let fed=0;try{fed=+localStorage.getItem("acong_fed")||0}catch(e){}fn.textContent=fed;
+let fed=0;try{fed=+localStorage.getItem("dog_fed")||0}catch(e){}fn.textContent=fed;
 function showPay(){if(DONATE){document.getElementById("paybtn").href=DONATE;document.getElementById("pay").hidden=false}}
 if(fed>0)showPay();
 fb.addEventListener("click",()=>{if(fb.disabled)return;fb.disabled=true;fs.classList.remove("eat");void fs.getBoundingClientRect();fs.classList.add("throw");
- setTimeout(()=>{fs.classList.remove("throw");fs.classList.add("eat");fed++;fn.textContent=fed;try{localStorage.setItem("acong_fed",fed)}catch(e){}
-  setTimeout(()=>{fs.classList.remove("eat");fb.disabled=false;showPay();if(window.gtag)gtag("event","feed_acong",{count:fed})},1500)},800)});
+ setTimeout(()=>{fs.classList.remove("throw");fs.classList.add("eat");fed++;fn.textContent=fed;try{localStorage.setItem("dog_fed",fed)}catch(e){}
+  setTimeout(()=>{fs.classList.remove("eat");fb.disabled=false;showPay();if(window.gtag)gtag("event","feed_dog",{count:fed})},1500)},800)});
 </script>
 </body>
 </html>

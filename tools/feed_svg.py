@@ -1,9 +1,9 @@
-"""把 assets/acong.svg 轉成首頁「餵阿聰」用的內嵌 SVG：尾巴、頭可以動，旁邊加碗和罐罐。"""
+"""把 assets/mascot.svg 轉成首頁「餵站長狗」用的內嵌 SVG：尾巴、頭可以動，旁邊加碗和罐罐。"""
 import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def feed_svg():
-    s = (ROOT / "assets/acong.svg").read_text(encoding="utf-8")
+    s = (ROOT / "assets/mascot.svg").read_text(encoding="utf-8")
     s = s.replace('id="', 'id="f-').replace("url(#", "url(#f-")
     defs = s[s.index("<defs>"):s.index("</defs>") + 7]
     body = s[s.index("</defs>") + 7:s.index("<!-- rim lights -->")]
@@ -19,13 +19,13 @@ def feed_svg():
             '<ellipse cx="8" cy="204" rx="36" ry="5" fill="#3a1424"/>'
             '<g class="kib">' + "".join(f'<circle cx="{x}" cy="{y}" r="3.6" fill="{c}"/>' for x, y, c in
               [(-12, 203, "#a8642c"), (-4, 201, "#c27a3a"), (4, 202, "#9a5826"), (12, 200, "#c27a3a"), (20, 203, "#a8642c"), (28, 202, "#b86e32"), (0, 198, "#b86e32"), (16, 197, "#a8642c")]) +
-            '</g><text x="8" y="219" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="sans-serif">阿聰</text></g>')
+            '</g></g>')
     can = ('<g class="tx"><g class="ty"><g class="tr">'
            '<path d="M-10 -3 L10 -3 C12 -9 19 -8 18 -3 C22 -2 22 4 18 4 C19 9 12 10 10 4 L-10 4 C-12 10 -19 9 -18 4 C-22 4 -22 -2 -18 -3 C-19 -8 -12 -9 -10 -3 Z" fill="#f6e3c4" stroke="#b07a3c" stroke-width="1.2"/>'
            '</g></g></g>')
     fx = ('<g class="hearts"><text x="96" y="30">❤</text><text x="112" y="14">❤</text><text x="84" y="8">❤</text></g>'
           '<text class="crunch" x="0" y="122" font-size="13" font-weight="900" fill="#ffe14d" font-family="sans-serif">喀滋喀滋</text>')
-    return (f'<svg class="feedsvg" viewBox="-10 0 290 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="阿聰和牠的碗">{defs}'
+    return (f'<svg class="feedsvg" viewBox="-10 0 290 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="站長狗">{defs}'
             f'<ellipse cx="150" cy="224" rx="100" ry="8" fill="#000" opacity=".35"/><g class="dog">{body}</g>{can}{fx}</svg>')
 
 if __name__ == "__main__":

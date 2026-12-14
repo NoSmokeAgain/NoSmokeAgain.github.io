@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""產生全站 favicon / app icon（賽博阿聰頭，圖來源 assets/acong-head.svg）。輸出到 repo 根目錄與 assets/。"""
+"""產生全站 favicon / app icon（站長狗頭，圖來源 assets/mascot-head.svg）。輸出到 repo 根目錄與 assets/。"""
 import pathlib, io
 from playwright.sync_api import sync_playwright
 from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HEAD = (ROOT / "assets/acong-head.svg").read_text(encoding="utf-8")
+HEAD = (ROOT / "assets/mascot-head.svg").read_text(encoding="utf-8")
 HTML = """<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:transparent}
 .i{width:512px;height:512px;border-radius:{R};background:radial-gradient(circle at 50% 40%,#3a1060 0,#0a0614 72%);display:grid;place-items:center;overflow:hidden;box-sizing:border-box;border:{B}px solid #ff2bd6}
