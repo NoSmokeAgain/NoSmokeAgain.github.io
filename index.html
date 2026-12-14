@@ -102,6 +102,7 @@ main{max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-ri
 
 @media (max-width:420px){.card time{display:none}.card .go{margin-right:auto}.hero .sub{font-size:15px}}
 .card.hot .th img{object-position:left top}
+[hidden]{display:none!important}
 .empty{display:none;text-align:center;color:var(--mute);padding:40px 0;font:14px var(--mono)}
 footer{max-width:1180px;margin:30px auto 0;padding:26px 16px calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:13px;line-height:1.8}
 footer b{font:900 13px var(--disp);letter-spacing:.3em;color:var(--pink);display:block;margin-bottom:6px;text-shadow:0 0 10px rgba(255,43,214,.6)}
@@ -286,7 +287,7 @@ let cur="全部";
 function apply(){const k=q.value.trim().toLowerCase();let n=0;
  cards.forEach(c=>{const ok=(cur==="全部"||c.dataset.cat===cur)&&(!k||c.dataset.q.toLowerCase().includes(k));c.hidden=!ok;if(ok)n++});
  document.getElementById("empty").style.display=n?"none":"block"}
-tabs.forEach(t=>t.addEventListener("click",()=>{cur=t.dataset.c;tabs.forEach(x=>x.setAttribute("aria-selected",x===t));apply()}));
+tabs.forEach(t=>t.addEventListener("click",()=>{cur=t.dataset.c;tabs.forEach(x=>x.setAttribute("aria-selected",x===t));apply();const m=document.querySelector("main"),y=m.getBoundingClientRect().top+scrollY-130;if(scrollY>y)scrollTo({top:y})}));
 q.addEventListener("input",apply);
 const now=Date.now();
 cards.forEach(c=>{const d=Date.parse(c.querySelector("time").getAttribute("datetime"));if(now-d<14*864e5){const s=document.createElement("span");s.className="new";s.textContent="NEW";c.querySelector(".th").appendChild(s)}});
