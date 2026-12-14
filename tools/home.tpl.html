@@ -1,110 +1,151 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<!--site:analytics-->
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});</script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W59FJ5XL"></script>
-<!--/site:analytics-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{{BRAND}}｜點開就能玩的台灣小遊戲</title>
-<meta name="description" content="每個遊戲三分鐘，玩完會想傳給朋友。持續更新的台灣小遊戲合集。">
+<title>{{BRAND}}｜點開就能玩的台灣小遊戲・免下載免註冊</title>
+<meta name="description" content="{{BRAND}}：{{COUNT}} 個點開就能玩的台灣網頁小遊戲與實用工具。拿出你的手路菜、大叔下樓梯、誰是臥底、台中米其林寶典、籌碼選股…每個三分鐘，免下載、免註冊，手機直接玩。">
 <link rel="canonical" href="{{BASE}}/">
-<link rel="icon" href="{{ICON}}">
+{{ICONS}}
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0a0614">
+<meta name="application-name" content="{{BRAND}}">
+<meta name="apple-mobile-web-app-title" content="{{BRAND}}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{BRAND}}">
+<meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="{{BRAND}}｜點開就能玩的台灣小遊戲">
-<meta property="og:description" content="每個遊戲三分鐘，玩完會想傳給朋友。">
+<meta property="og:description" content="{{COUNT}} 個網頁小遊戲，每個三分鐘，玩完會想傳給朋友。">
 <meta property="og:url" content="{{BASE}}/">
 <meta property="og:image" content="{{BASE}}/assets/og-home.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script type="application/ld+json">{{JSONLD}}</script>
 <style>
-/* Layout: a single-column social feed. Each game is a post: avatar, name, time, text, swipeable media, action row. */
-:root{--bg:#ffffff;--ink:#101010;--mute:#8a8a8a;--line:#e6e6e6;--chip:#f3f3f3;--heart:#ff3040;--card:#101010;--cardink:#fff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#101010;--ink:#f3f5f7;--mute:#777;--line:#2a2a2a;--chip:#1e1e1e;--heart:#ff3040;--card:#f3f5f7;--cardink:#101010;color-scheme:dark}}
+/* 賽博 × 罪惡都市：深紫夜空、霓虹粉／青、透視網格地板；每個遊戲是一張任務卡 */
+:root{--bg:#0a0614;--bg2:#120a24;--ink:#f4ecff;--mute:#9d8fbf;--pink:#ff2bd6;--cyan:#00f0ff;--yel:#ffe14d;--line:rgba(255,43,214,.28);--glass:rgba(20,10,40,.72);color-scheme:dark;
+ --cjk:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--mono:"Share Tech Mono",ui-monospace,Menlo,monospace;--disp:"Orbitron",var(--cjk)}
 *{box-sizing:border-box}
-html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Helvetica Neue",sans-serif;font-size:15px;line-height:1.45}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 var(--cjk);overflow-x:hidden}
 a{color:inherit;text-decoration:none}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg)}
-.bar{max-width:620px;margin:0 auto;height:56px;display:grid;place-items:center;position:relative}
-.logo{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:19px}
-.tabs{max-width:620px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px))}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:1 0 auto;border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;font-family:inherit;padding:12px 14px;cursor:pointer;position:relative;white-space:nowrap}
-.tab[aria-selected=true]{color:var(--ink)}
-.tab[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:1.5px;background:var(--ink)}
-main{max-width:620px;margin:0 auto}
-.post{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:14px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
-.av{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:18px}
-.body{min-width:0}
-.hd{display:flex;align-items:center;gap:6px;font-size:15px}
-.hd b{font-weight:600}
-.hd .t{color:var(--mute)}
-.hd .more{margin-left:auto;color:var(--ink);letter-spacing:1px}
-.pin{font-size:12.5px;color:var(--mute);margin-bottom:2px}
-.txt{margin:2px 0 0;white-space:pre-line;overflow-wrap:anywhere}
-.txt strong{font-weight:600}
-.made{margin-top:2px;font-size:12.5px;color:var(--mute)}
-.shot{display:block;width:min(52vw,210px);aspect-ratio:390/600;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:10px;background:var(--chip)}
-.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.acts .go{margin-left:auto;border:1px solid var(--line);font-weight:600;font-size:14px;padding:6px 16px}
-.made span{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 8px;margin-right:6px;color:var(--ink)}
-.media{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0 0;padding-right:16px;scroll-snap-type:x mandatory}
-.media::-webkit-scrollbar{display:none}
-.media a{flex:none;scroll-snap-align:start;width:min(62vw,250px);aspect-ratio:390/600;border-radius:10px;overflow:hidden;border:1px solid var(--line);position:relative;background:var(--chip)}
-.media img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.media .play{background:var(--card);color:var(--cardink);display:flex;flex-direction:column;justify-content:flex-end;padding:16px;gap:6px;border-color:transparent}
-.media .play b{font-size:22px;line-height:1.25;font-weight:800}
-.media .play span{font-size:14px;opacity:.75}
-.media .play i{font-style:normal;font-weight:700;border:1.5px solid currentColor;border-radius:999px;padding:6px 14px;align-self:flex-start;margin-top:6px;font-size:14px}
-.acts{display:flex;gap:4px;align-items:center;margin:8px 0 0 -8px}
-.acts button,.acts a{border:0;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:999px;font-weight:500;font-size:13px;font-family:inherit}
-.acts button:hover,.acts a:hover{background:var(--chip)}
-.acts svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.acts .liked{color:var(--heart)}.acts .liked svg{fill:var(--heart);stroke:var(--heart)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.on{opacity:1}
-.end{text-align:center;color:var(--mute);font-size:13px;padding:30px 16px 50px;line-height:1.7}
-button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+
+/* 上方列 */
+.nav{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:rgba(10,6,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1180px;margin:0 auto;height:56px;display:flex;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.nav img{width:32px;height:32px;border-radius:50%;box-shadow:0 0 14px rgba(255,43,214,.6)}
+.nav .nm{font-weight:900;font-size:17px;letter-spacing:.04em}
+.nav .dom{font:12px var(--mono);color:var(--cyan);letter-spacing:.12em;margin-left:auto;opacity:.8}
+
+/* 主視覺：夕陽 + 網格 */
+.hero{position:relative;overflow:hidden;padding:40px 20px 0;text-align:center;background:linear-gradient(180deg,#0a0614 0%,#1d0a3a 45%,#3a0d4f 70%,#0a0614 100%)}
+.sun{position:absolute;left:50%;top:70px;width:min(78vw,420px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,var(--yel) 0%,#ff7a3d 45%,var(--pink) 80%);
+ -webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px),linear-gradient(#000 0 55%,transparent 55%);-webkit-mask-composite:source-over;mask:linear-gradient(180deg,#000 0 52%,transparent 52%),repeating-linear-gradient(180deg,#000 0 12px,transparent 12px 18px);mask-composite:add;opacity:.85;filter:drop-shadow(0 0 40px rgba(255,43,214,.55))}
+.hero .kick{position:relative;font:13px var(--mono);color:var(--cyan);letter-spacing:.35em;text-transform:uppercase}
+.hero h1{position:relative;margin:10px 0 6px;font-weight:900;font-style:italic;font-size:clamp(40px,10.5vw,100px);line-height:1;letter-spacing:.02em;transform:skewX(-6deg);
+ color:#fff;text-shadow:-3px 0 0 var(--cyan),3px 0 0 var(--pink),0 0 28px rgba(255,43,214,.7)}
+.hero h1 span{display:block;font:900 clamp(13px,2.6vw,20px) var(--disp);letter-spacing:.5em;color:var(--yel);text-shadow:0 0 12px rgba(255,225,77,.7);margin-top:12px;font-style:normal}
+.hero .sub{position:relative;margin:14px auto 0;max-width:30em;color:#e2d6ff;font-size:16px}
+.stats{position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.stats b{font:700 13px var(--mono);letter-spacing:.08em;border:1px solid var(--line);background:var(--glass);padding:7px 12px;border-radius:4px;color:var(--ink)}
+.stats b i{font-style:normal;color:var(--pink)}
+.grid{position:relative;height:120px;margin:26px -20px 0;perspective:260px;overflow:hidden}
+.grid::before{content:"";position:absolute;left:-50%;right:-50%;top:0;height:300%;transform-origin:top;transform:rotateX(62deg);
+ background:linear-gradient(90deg,rgba(0,240,255,.55) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(0deg,rgba(255,43,214,.6) 1px,transparent 1px) 0 0/48px 48px;animation:run 2.4s linear infinite}
+.grid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0614 0%,transparent 30%,transparent 60%,#0a0614 100%)}
+@keyframes run{to{background-position:0 48px,0 48px}}
+
+/* 篩選列 */
+.ctl{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:15;background:rgba(10,6,20,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.ctl .in{max-width:1180px;margin:0 auto;display:flex;gap:8px;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none}
+.ctl .in::-webkit-scrollbar{display:none}
+.tab{flex:none;font:700 14px var(--cjk);color:var(--mute);background:transparent;border:1px solid rgba(157,143,191,.35);border-radius:3px;padding:7px 14px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.tab[aria-selected=true]{color:#0a0614;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 16px rgba(0,240,255,.6)}
+.q{flex:1 0 150px;min-width:150px;margin-left:auto;font:14px var(--cjk);color:var(--ink);background:rgba(255,255,255,.04);border:1px solid rgba(157,143,191,.35);border-radius:3px;padding:8px 12px;outline:none}
+.q:focus{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 0 14px rgba(255,43,214,.4)}
+.q::placeholder{color:var(--mute)}
+
+/* 任務卡 */
+main{max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.sec{font:700 12px var(--mono);letter-spacing:.3em;color:var(--cyan);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+@media (min-width:720px){.cards{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}}
+.card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--bg2),#0d0719);border:1px solid rgba(157,143,191,.22);border-radius:6px;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.card:hover,.card:focus-within{transform:translateY(-4px);border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 10px 30px rgba(255,43,214,.3)}
+.card .th{position:relative;aspect-ratio:390/520;overflow:hidden;background:#1a0f30}
+.card .th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;filter:saturate(1.1)}
+.card .th::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(10,6,20,.95));pointer-events:none}
+.card .no{position:absolute;left:10px;top:10px;z-index:1;font:900 12px var(--disp);letter-spacing:.1em;color:#0a0614;background:var(--yel);padding:3px 7px;transform:skewX(-10deg)}
+.card .new{position:absolute;right:10px;top:10px;z-index:1;font:900 11px var(--disp);letter-spacing:.12em;color:#fff;background:var(--pink);padding:3px 7px;box-shadow:0 0 12px var(--pink)}
+.card .bd{padding:0 12px 12px;margin-top:-30px;position:relative;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .cat{font:12px var(--mono);color:var(--cyan);letter-spacing:.15em}
+.card h2{margin:0;font-weight:900;font-style:italic;font-size:19px;line-height:1.25;letter-spacing:.01em}
+.card h2 a::after{content:"";position:absolute;inset:0;z-index:2}
+.card p{margin:0;color:#c9bde6;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .ft{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:8px}
+.card .go{white-space:nowrap;font:900 12px var(--disp);letter-spacing:.12em;color:var(--pink);text-shadow:0 0 10px rgba(255,43,214,.6)}
+.card time{font:11px var(--mono);color:var(--mute);margin-left:auto}
+.card .sh{position:relative;z-index:3;border:0;background:none;color:var(--mute);cursor:pointer;padding:4px;border-radius:4px;display:grid;place-items:center}
+.card .sh:hover{color:var(--cyan)}
+.card .sh svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* 首張大卡 */
+@media (min-width:720px){.card.hot{grid-column:span 2;grid-row:span 1;flex-direction:row}.card.hot .th{flex:0 0 46%;aspect-ratio:auto;min-height:100%}.card.hot .th::after{background:linear-gradient(90deg,transparent 60%,rgba(13,7,25,.9))}.card.hot .bd{margin:0;padding:22px 20px;justify-content:center}.card.hot h2{font-size:30px}.card.hot p{font-size:15px;-webkit-line-clamp:5}}
+
+@media (max-width:420px){.card time{display:none}.card .go{margin-right:auto}.hero .sub{font-size:15px}}
+.card.hot .th img{object-position:left top}
+.empty{display:none;text-align:center;color:var(--mute);padding:40px 0;font:14px var(--mono)}
+footer{max-width:1180px;margin:30px auto 0;padding:26px 16px calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:13px;line-height:1.8}
+footer b{font:900 13px var(--disp);letter-spacing:.3em;color:var(--pink);display:block;margin-bottom:6px;text-shadow:0 0 10px rgba(255,43,214,.6)}
+footer a{color:var(--cyan)}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:60;text-align:center;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.toast b{display:block;font:900 italic 30px var(--cjk);color:var(--yel);text-shadow:2px 2px 0 #000,0 0 18px rgba(255,225,77,.6);letter-spacing:.06em}
+.toast span{font:13px var(--mono);color:#fff;background:rgba(0,0,0,.7);padding:4px 10px;border-radius:3px}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.grid::before{animation:none}.card{transition:none}}
 </style>
 </head>
 <body>
-<div class="top"><div class="bar"><div class="logo" aria-label="{{BRAND}}">3</div></div><div class="tabs" id="tabs" role="tablist"></div></div>
-<main id="feed"></main>
-<div class="end">已經滑到底了<br>每個遊戲都是一則貼文，新作會出現在最上面。<br>本站沒有追蹤 cookie；按讚只存在你自己的手機。</div>
-<div class="toast" id="toast"></div>
+<header class="nav"><div class="in"><img src="/assets/icon-96.png" alt="" width="32" height="32"><span class="nm">{{BRAND}}</span><span class="dom">HAPPYDOG.TW</span></div></header>
+<section class="hero">
+ <div class="sun" aria-hidden="true"></div>
+ <div class="kick">// welcome to night city</div>
+ <h1>三分鐘遊樂場<span>3 MIN PLAYGROUND</span></h1>
+ <p class="sub">點開就能玩的台灣網頁小遊戲。不用下載、不用註冊，每個三分鐘，玩完會想傳給朋友。</p>
+ <div class="stats"><b><i>{{COUNT}}</i> 個任務</b><b>免下載</b><b>免註冊</b><b>持續更新</b></div>
+ <div class="grid" aria-hidden="true"></div>
+</section>
+<nav class="ctl" aria-label="分類"><div class="in" id="tabs" role="tablist">{{TABS}}<input class="q" id="q" type="search" placeholder="搜尋遊戲…" aria-label="搜尋遊戲"></div></nav>
+<main>
+ <div class="sec">SELECT MISSION</div>
+ <div class="cards" id="cards">
+{{CARDS}}
+ </div>
+ <div class="empty" id="empty">找不到任務。換個關鍵字試試。</div>
+</main>
+<footer><b>MISSION LOG</b>每個遊戲都是一個任務，新作會出現在最前面。<br>不用登入，不收集會員資料。<br>追蹤新作：<a href="https://www.threads.net/@happydoogielife" rel="noopener">Threads @happydoogielife</a></footer>
+<div class="toast" id="toast" role="status"><b>任務完成</b><span id="tmsg"></span></div>
 <script>
 const G={{GAMES}};
-const ICO={heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3.1 4.8 6.6 4.6c2.1-.1 3.6 1.1 5.4 3 1.8-1.9 3.3-3.1 5.4-3 3.5.2 5.4 3.7 3.8 6.8C19 15.6 12 20 12 20z"/></svg>',
- chat:'<svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 20.5 12z"/></svg>',
- repost:'<svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg>',
- send:'<svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>'};
-let liked={};try{liked=JSON.parse(localStorage.getItem("sm_liked")||"{}")}catch(e){}
-const pad=n=>String(n).padStart(2,"0");
-function ago(iso){const d=new Date(iso),s=(Date.now()-d)/1000;if(s<60)return"剛剛";if(s<3600)return Math.floor(s/60)+" 分鐘";if(s<86400)return Math.floor(s/3600)+" 小時";if(s<7*86400)return Math.floor(s/86400)+" 天";return`${d.getMonth()+1}/${d.getDate()}`}
-function made(iso){const d=new Date(new Date(iso).toLocaleString("en-US",{timeZone:"Asia/Taipei"}));return`${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
-const url=g=>new URL(`./${g.slug}/`,location.href).href;
-function post(g){const L=liked[g.slug];return`<article class="post"><div class="av">3</div><div class="body">
- <div class="hd"><b>{{BRAND}}</b><span class="t">${ago(g.date)}・${g.cat}</span></div>
- <p class="txt"><strong>${g.title}</strong>\n${g.desc}</p>
- <a class="shot" href="./${g.slug}/"><img src="./assets/thumbs/${g.slug}.jpg" alt="${g.title} 遊戲畫面" loading="lazy"></a>
- <div class="acts"><button type="button" data-a="like" data-s="${g.slug}" class="${L?"liked":""}" aria-label="喜歡">${ICO.heart}</button><button type="button" data-a="share" data-s="${g.slug}" aria-label="分享">${ICO.send}</button><a class="go" href="./${g.slug}/">開始玩</a></div>
- <div class="made">製造日期 ${made(g.date)}</div>
-</div></article>`}
-const pinned=`<article class="post"><div class="av">3</div><div class="body"><div class="pin">📌 置頂</div><div class="hd"><b>{{BRAND}}</b></div>
- <p class="txt"><strong>點開就能玩，玩完會想傳給朋友。</strong>\n不用下載、不用註冊。這裡每一則都是一個小遊戲，往下滑挑一個玩。目前 ${G.length} 個，持續更新。</p></div></article>`;
-const CATS=["最新",...[...new Set(G.map(g=>g.cat))]];let cur="最新";
-function render(){document.getElementById("tabs").innerHTML=CATS.map(c=>`<button class="tab" role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c}</button>`).join("");
- document.getElementById("feed").innerHTML=(cur==="最新"?pinned:"")+G.filter(g=>cur==="最新"||g.cat===cur).map(post).join("")}
-let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1500)}
-document.addEventListener("click",async e=>{const tb=e.target.closest(".tab");if(tb){cur=tb.dataset.c;render();scrollTo({top:0});return}
- const b=e.target.closest("button[data-a]");if(!b)return;const g=G.find(x=>x.slug===b.dataset.s);
- if(b.dataset.a==="like"){liked[g.slug]=!liked[g.slug];b.classList.toggle("liked",liked[g.slug]);try{localStorage.setItem("sm_liked",JSON.stringify(liked))}catch(err){}}
- if(b.dataset.a==="copy"){try{await navigator.clipboard.writeText(url(g));toast("已複製連結")}catch(err){toast(url(g))}}
- if(b.dataset.a==="share"){if(navigator.share){try{await navigator.share({title:g.title,text:g.desc,url:url(g)})}catch(err){}}else{try{await navigator.clipboard.writeText(url(g));toast("已複製連結")}catch(err){toast(url(g))}}}});
-render();
+const cards=[...document.querySelectorAll(".card")],tabs=[...document.querySelectorAll(".tab")],q=document.getElementById("q");
+let cur="全部";
+function apply(){const k=q.value.trim().toLowerCase();let n=0;
+ cards.forEach(c=>{const ok=(cur==="全部"||c.dataset.cat===cur)&&(!k||c.dataset.q.toLowerCase().includes(k));c.hidden=!ok;if(ok)n++});
+ document.getElementById("empty").style.display=n?"none":"block"}
+tabs.forEach(t=>t.addEventListener("click",()=>{cur=t.dataset.c;tabs.forEach(x=>x.setAttribute("aria-selected",x===t));apply()}));
+q.addEventListener("input",apply);
+const now=Date.now();
+cards.forEach(c=>{const d=Date.parse(c.querySelector("time").getAttribute("datetime"));if(now-d<14*864e5){const s=document.createElement("span");s.className="new";s.textContent="NEW";c.querySelector(".th").appendChild(s)}});
+let tt;function toast(m){document.getElementById("tmsg").textContent=m;const t=document.getElementById("toast");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
+document.addEventListener("click",async e=>{const b=e.target.closest(".sh");if(!b)return;e.preventDefault();
+ const g=G.find(x=>x.slug===b.dataset.s),u=new URL(`./${g.slug}/`,location.href).href;
+ if(navigator.share){try{await navigator.share({title:g.title,text:g.desc,url:u})}catch(err){}return}
+ try{await navigator.clipboard.writeText(u);toast("連結已複製")}catch(err){toast(u)}});
 </script>
 </body>
 </html>

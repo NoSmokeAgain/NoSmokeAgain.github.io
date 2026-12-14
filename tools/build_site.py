@@ -14,7 +14,7 @@ BRAND = CONF["brand"]
 TZ = datetime.timezone(datetime.timedelta(hours=8))
 SKIP = {"assets", "tools", ".github", "redirects", "node_modules", "youkong", "chip-screener", "supabase"}
 M0, M1 = "<!--site:meta-->", "<!--/site:meta-->"
-ICON = "data:image/svg+xml," + html.escape('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#111"/><text x="32" y="45" font-size="36" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900">3</text></svg>', quote=True)
+ICON = '<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'  # 圖檔由 tools/make_icons.py 產生
 SKEL = '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>'
 
 def now(): return datetime.datetime.now(TZ).replace(microsecond=0)
@@ -27,7 +27,7 @@ def games_dirs():
 def meta_block(slug, g):
     url = f"{BASE}/{slug}/"
     t = html.escape(g["title"]); ds = html.escape(g["desc"])
-    return (f'{M0}\n<meta name="description" content="{ds}">\n<link rel="canonical" href="{url}">\n<link rel="icon" href="{ICON}">\n'
+    return (f'{M0}\n<meta name="description" content="{ds}">\n<link rel="canonical" href="{url}">\n{ICON}\n'
             f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="{BRAND}">\n'
             f'<meta property="og:title" content="{t}｜{BRAND}">\n<meta property="og:description" content="{ds}">\n'
             f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{url}og.png">\n'
@@ -117,25 +117,72 @@ h1{margin:0;font-weight:900;font-size:{{FS}}px;line-height:1.15}p{margin:0;font-
 </style></head><body><div class="l"><div class="br"><i>3</i>{{BRAND}}</div><h1>{{TITLE}}</h1><p>{{DESC}}</p><div class="cta">點開就能玩 →</div></div>
 <div class="ph"><div><img src="{{SHOT}}"></div></div></body></html>"""
 
+SHARE_SVG = '<svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>'
+
+def card(i, g, hot):
+    e = lambda x: html.escape(x, quote=True)
+    sl, t, ds, c, d = g["slug"], e(g["title"]), e(g["desc"]), e(g["cat"]), g["date"]
+    return (f'<article class="card{" hot" if hot else ""}" data-cat="{c}" data-q="{t} {ds} {c}">'
+            f'<div class="th"><img src="./assets/thumbs/{sl}.jpg" alt="{t} 遊戲畫面" width="390" height="600"{"" if i < 4 else " loading=\"lazy\""}>'
+            f'<span class="no">#{i + 1:02d}</span></div>'
+            f'<div class="bd"><span class="cat">// {c}</span><h2><a href="./{sl}/">{t}</a></h2><p>{ds}</p>'
+            f'<div class="ft"><span class="go">開始任務 ▶</span><time datetime="{d}">{d[:10].replace("-", ".")}</time>'
+            f'<button class="sh" type="button" data-s="{sl}" aria-label="分享 {t}">{SHARE_SVG}</button></div></div></article>')
+
 def write_home(games):
-    data = [{k: g[k] for k in ("slug", "title", "desc", "cat", "date")} for g in games]
+    have = {g["slug"] for g in games}
+    for n in sorted(SKIP):  # 自己有建置流程的資料夾（如籌碼選股），放 game.json 也會上首頁，但不改它的頁面
+        gj = ROOT / n / "game.json"
+        if n not in have and gj.exists():
+            g = json.loads(gj.read_text(encoding="utf-8")); g["slug"] = n; games.append(g)
+    games.sort(key=lambda g: g["date"], reverse=True)
+    shown = [g for g in games if not g.get("hidden")]  # game.json 寫 "hidden": true＝下架，不上首頁與 sitemap
+    data = [{k: g[k] for k in ("slug", "title", "desc", "cat", "date")} for g in shown]
+    cats = ["全部"] + list(dict.fromkeys(g["cat"] for g in shown))
+    tabs = "".join(f'<button class="tab" role="tab" type="button" aria-selected="{str(c == "全部").lower()}" data-c="{html.escape(c)}">{html.escape(c)}</button>' for c in cats)
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "@id": f"{BASE}/#website", "url": f"{BASE}/", "name": BRAND, "alternateName": ["三分鐘遊樂場 happydog.tw", CONF["domain"]], "inLanguage": "zh-Hant"},
+        {"@type": "ItemList", "name": f"{BRAND} 遊戲列表", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "url": f"{BASE}/{g['slug']}/", "name": g["title"]} for i, g in enumerate(shown)]}]}
     t = (ROOT / "tools/home.tpl.html").read_text(encoding="utf-8")
-    t = t.replace("{{BASE}}", BASE).replace("{{ICON}}", ICON).replace("{{BRAND}}", BRAND).replace("{{GAMES}}", json.dumps(data, ensure_ascii=False))
+    t = (t.replace("{{BASE}}", BASE).replace("{{ICONS}}", ICON).replace("{{BRAND}}", BRAND).replace("{{COUNT}}", str(len(shown)))
+          .replace("{{TABS}}", tabs).replace("{{CARDS}}", "\n".join(card(i, g, i == 0) for i, g in enumerate(shown)))
+          .replace("{{JSONLD}}", json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))
+          .replace("{{GAMES}}", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     (ROOT / "index.html").write_text(t, encoding="utf-8")
+    (ROOT / "site.webmanifest").write_text(json.dumps({"name": BRAND, "short_name": BRAND, "start_url": "/", "display": "standalone",
+        "background_color": "#0a0614", "theme_color": "#0a0614", "icons": [
+            {"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False, indent=1), encoding="utf-8")
     today = now().date().isoformat()
-    urls = [(f"{BASE}/", today)] + [(f"{BASE}/{g['slug']}/", g["date"][:10]) for g in games]
+    urls = [(f"{BASE}/", today)] + [(f"{BASE}/{g['slug']}/", g["date"][:10]) for g in shown]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n", encoding="utf-8")
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\nSitemap: {BASE}/youkong/sitemap.xml\nSitemap: {BASE}/chip-screener/sitemap.xml\n", encoding="utf-8")
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
     if CONF.get("domain"): (ROOT / "CNAME").write_text(CONF["domain"] + "\n", encoding="utf-8")
 
+def home_only():
+    """只重做首頁／sitemap，不動各遊戲頁、不重拍縮圖：python tools/build_site.py --home"""
+    out = []
+    for d in games_dirs():
+        gj = d / "game.json"
+        if gj.exists():
+            g = json.loads(gj.read_text(encoding="utf-8")); g["slug"] = d.name; out.append(g)
+    out.sort(key=lambda g: g["date"], reverse=True)
+    return out
+
 if __name__ == "__main__":
-    games = load_games()
-    make_images(games)
+    if "--home" in sys.argv:
+        games = home_only()
+    else:
+        games = load_games()
+        make_images(games)
     write_home(games)
     print(f"{len(games)} games, base={BASE}")
 
 # 全站 GA／GTM 代碼
 import subprocess as _sp, sys as _sys
-_sp.run([_sys.executable, str(pathlib.Path(__file__).with_name("add_analytics.py"))])
+if __name__ == "__main__":
+    _sp.run([_sys.executable, str(pathlib.Path(__file__).with_name("add_analytics.py"))] + (["index.html"] if "--home" in _sys.argv else []), cwd=ROOT)
