@@ -66,7 +66,8 @@ CAPITAL = 200_000
 START = "20261214"          # 第一個成交日
 LAST_BEFORE_START = "20261211"
 FEE, FEE_MIN, TAX = 0.001425, 20, 0.003
-STOP_LOSS, TAKE_PROFIT = -0.10, 0.15
+STOP_LOSS, TAKE_PROFIT = -0.10, 0.15     # 以投入資金計：小貪、大貪
+MARGIN_SL, MARGIN_TP = -0.20, 0.30        # 融資巨貪：以自備款計（約等於股價 -8%／+12%）
 NEWS_PENALTY, NEWS_CAP = 3, 30   # 近 7 日每則利多新聞扣 3 分，最多扣 30
 MARGIN_PT, MARGIN_CAP = 1, 10    # 融資餘額 5 日變化：每減少 1% 加 1 分、每增加 1% 扣 1 分，最多 ±10
 LOT = 1000
@@ -380,20 +381,25 @@ def run_one(chips, cfg):
         sells, held = [], {p["c"] for p in st["positions"]}
         for p in st["positions"]:
             close = p.get("close") or p["entry_px"]
-            ret = close / p["entry_px"] - 1
+            mv = close * p["qty"]
+            if p.get("loan"):     # 以投入資金（自備款）計算報酬，已含手續費與融資利息
+                ret = (mv - p["loan"] - interest(p["loan"], p["entry_date"], D) - p["cost"]) / p["cost"]
+            else:
+                ret = (mv - p["cost"]) / p["cost"]
+            sl, tp = (MARGIN_SL, MARGIN_TP) if cfg["mode"] == "margin" else (STOP_LOSS, TAKE_PROFIT)
             if p.get("loan") and close * p["qty"] / p["loan"] < MAINT:
                 sells.append({"c": p["c"], "reason": f"擔保維持率 {close * p['qty'] / p['loan'] * 100:.0f}% 低於 130%，斷頭"})
-            elif ret <= STOP_LOSS:
-                sells.append({"c": p["c"], "reason": f"停損（{ret * 100:.1f}%）"})
-            elif ret >= TAKE_PROFIT:
+            elif ret <= sl:
+                sells.append({"c": p["c"], "reason": f"停損（投入資金 {ret * 100:.1f}%）"})
+            elif ret >= tp:
                 hi = high_1y(p["c"], p["m"], D)
                 f_today = inst_on(p["c"], D).get("f") or 0
                 if hi is not None and close >= hi:
-                    p["hold_reason"] = "獲利 ≥15% 但創一年新高，續抱"
+                    p["hold_reason"] = f"獲利 ≥{tp * 100:.0f}% 但創一年新高，續抱"
                 elif f_today > 0:
-                    p["hold_reason"] = "獲利 ≥15% 但外資今日買超，續抱"
+                    p["hold_reason"] = f"獲利 ≥{tp * 100:.0f}% 但外資今日買超，續抱"
                 else:
-                    sells.append({"c": p["c"], "reason": f"停利（{ret * 100:.1f}%，外資今日未買超）"})
+                    sells.append({"c": p["c"], "reason": f"停利（投入資金 {ret * 100:.1f}%，外資今日未買超）"})
                     p.pop("hold_reason", None)
             else:
                 p.pop("hold_reason", None)
