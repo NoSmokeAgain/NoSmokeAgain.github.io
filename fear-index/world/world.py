@@ -163,6 +163,35 @@ def btc():
         raise RuntimeError('yfinance BTC-USD: incomplete hourly candles')
 
 
+def tw_sectors():
+    """證交所類股指數當天漲跌幅 {類股: %}；抓不到就回傳 {}（重點句略過，不擋發文）。"""
+    ymd = P.strftime('%Y%m%d')
+    for t in ('IND', 'ALLBUT0999'):
+        try:
+            j = get(f'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={ymd}&type={t}&response=json')
+        except Exception as e:
+            print('twse sectors failed', t, e); continue
+        out = {}
+        for tb in j.get('tables') or []:
+            f = tb.get('fields') or []
+            if '指數' not in f or '漲跌百分比(%)' not in f:
+                continue
+            ni, pi, si = f.index('指數'), f.index('漲跌百分比(%)'), f.index('漲跌(+/-)') if '漲跌(+/-)' in f else None
+            for r in tb.get('data') or []:
+                n = r[ni]
+                if not n.endswith('類指數') or '未含' in n or '報酬' in n:
+                    continue
+                try:
+                    v = abs(float(str(r[pi]).replace(',', '')))
+                except ValueError:
+                    continue
+                neg = '-' in str(r[pi]) or (si is not None and '-' in str(r[si]) and '+' not in str(r[si]))
+                out[n[:-3]] = -v if neg else v
+        if out:
+            return out
+    return {}
+
+
 if MOCK:  # 12/11 真實收盤，走勢線為示意
     def mk(cl, pv, sp): return {'close': cl, 'prev': pv, 'chg': (cl / pv - 1) * 100, 'spark': sp + [pv, cl]}
     data = [mk(36814.39, 38880.12, [38100, 38400, 38633.29]), mk(57564.61, 59814.04, [58600, 59000, 59354.99]),
@@ -171,9 +200,12 @@ if MOCK:  # 12/11 真實收盤，走勢線為示意
     if '--closed' in sys.argv:
         data[3] = {'closed': True, 'last': '2026-12-10'}
     b = mk(46934.52, 46882.9, [45200, 46100, 47300, 46500])
+    sectors = {'電子': -5.62, '半導體': -5.9, '金融保險': -3.21, '航運': -7.12, '生技醫療': -1.1, '塑膠': -4.0}
 else:
     data = [stock(m[2], m[4]) for m in MARKETS]
     b = btc()
+    sectors = {} if data[0].get('closed') else tw_sectors()
+    print('sectors', sectors)
 
 if all(d.get('closed') for d in data):
     print('all stock markets closed for', P, '- no post'); sys.exit(0)
@@ -196,7 +228,61 @@ card = {'date': f'{P:%Y.%m.%d}', 'wk': '週' + WK[P.weekday()], 'items': items, 
         'best': {'name': nm(best), 'chg': best['chg']}, 'worst': {'name': nm(worst), 'chg': worst['chg']}}
 
 fmt = lambda d: '休市' if d.get('closed') else pc(d['chg'])
-lines = [f'全球市場收盤（{md(P)} 週{WK[P.weekday()]}）',
+# 重點句：只用數字判斷，不加主觀看法
+SHORT = {'TW': '台股', 'JP': '日股', 'KR': '韓股', 'CN': '陸股'}
+asia = [x for x in items if x['code'] != 'US' and not x.get('closed')]
+us = [x for x in items if x['code'] == 'US' and not x.get('closed')]
+
+
+def over(vals):  # 共同超過的門檻（5% 或 3%）
+    m = min(abs(v) for v in vals)
+    return next((t for t in (10, 5, 3) if m > t), None)
+
+
+parts = []
+if len(asia) >= 2:
+    if all(x['chg'] > 0 for x in asia):
+        parts.append('亞股全面上漲')
+    elif all(x['chg'] < 0 for x in asia):
+        parts.append('亞股全面下跌')
+    else:
+        parts.append('亞股漲跌互見')
+    for sign, word in ((1, '漲'), (-1, '跌')):
+        for lo, hi in ((10, 1e9), (5, 10), (3, 5)):
+            g = [x for x in asia if lo < x['chg'] * sign <= hi]
+            if g:
+                parts.append('、'.join(SHORT[x['code']] for x in g) + f'{word}逾 {lo}%')
+if us:
+    when = '美股前一晚' if (P - R_US).days == 1 else f'美股上週{WK[R_US.weekday()]}' if P.weekday() == 0 else f'美股 {md(R_US)}'
+    if len(us) == 2 and us[0]['chg'] * us[1]['chg'] < 0:
+        parts.append(when + '漲跌互見')
+    else:
+        a = sum(x['chg'] for x in us) / len(us)
+        parts.append(when + ('平盤' if abs(a) < 0.05 else ('小漲' if a > 0 else '小跌') if abs(a) < 0.5 else ('大漲' if a > 0 else '大跌') if abs(a) >= 1.5 else ('上漲' if a > 0 else '下跌')))
+hl = ['，'.join(parts) + '。'] if parts else []
+tw = next((x for x in asia if x['code'] == 'TW'), None)
+if tw and len(sectors) >= 5:  # 類股：依大盤方向講最重／最強，再補一個相對抗跌或相對弱勢
+    lo, hi = min(sectors, key=sectors.get), max(sectors, key=sectors.get)
+    f1 = lambda n: f'{n}股{"漲" if sectors[n] > 0 else "跌"}幅 {abs(sectors[n]):.1f}%'
+    ext, opp = (lo, hi) if tw['chg'] < 0 else (hi, lo)
+    mid = f'，{f1("電子")}' if '電子' in sectors and '電子' not in (ext, opp) else ''  # 電子股是台股權重最大的類股，固定帶到
+    if tw['chg'] < 0:
+        hl_sec = f'類股以{f1(ext)} 最重{mid}，{f1(opp)} ' + ('逆勢上漲' if sectors[opp] > 0 else '相對抗跌') + '。'
+    else:
+        hl_sec = f'類股以{f1(ext)} 最強{mid}，{f1(opp)} ' + ('逆勢下跌' if sectors[opp] < 0 else '相對落後') + '。'
+else:
+    hl_sec = ''
+if tw and len(asia) >= 3:
+    if tw['chg'] == max(x['chg'] for x in asia):
+        hl.append('台股今天在亞洲最強。')
+    elif tw['chg'] == min(x['chg'] for x in asia):
+        hl.append('台股今天在亞洲最弱。')
+if hl_sec:
+    hl.insert(1, hl_sec)
+if abs(b['chg']) > 3:
+    hl.append(f"比特幣 24 小時{'漲' if b['chg'] > 0 else '跌'}逾 {over([b['chg']])}%。")
+
+lines = [f'全球市場收盤（{md(P)} 週{WK[P.weekday()]}）', *hl, '',
          f'台灣 加權指數 {fmt(data[0])}',
          f'日本 日經 225 {fmt(data[1])}',
          f'韓國 KOSPI {fmt(data[2])}',
