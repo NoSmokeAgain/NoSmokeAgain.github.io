@@ -40,14 +40,14 @@ h1{font-size:80px;font-weight:900;letter-spacing:1px;margin-top:18px;line-height
 </style></head><body>
 <div class="top"><div class="kicker"><i></i>GLOBAL MARKETS DAILY</div><div class="date" id="date"></div></div>
 <h1>全球市場收盤</h1>
-<div class="sub">美・台・日・韓・中 股市與比特幣　台北時間 08:00 結算</div>
+<div class="sub">美・台・日・韓・中 股市與比特幣　台北時間 08:00（UTC+8）結算</div>
 <div class="kpis" id="kpis"></div>
 <div class="thead"><span>市場</span><span>收盤</span><span>5 日走勢</span><span>漲跌幅</span></div>
 <div id="rows"></div>
-<div class="sec">加密貨幣・截至 08:00 的 24 小時</div>
+<div class="sec">加密貨幣・截至台北 08:00（UTC 00:00）的 24 小時</div>
 <div id="crypto"></div>
 <div class="foot">
-  <div>資料：Yahoo Finance・騰訊財經・Coinbase<br>漲紅跌綠｜統計觀察，非投資建議</div>
+  <div>資料：Yahoo Finance・騰訊財經・Coinbase　股市為各市場當地交易日收盤<br>漲紅跌綠｜統計觀察，非投資建議</div>
   <div class="brand">happydog.tw</div>
 </div>
 <script>
@@ -80,7 +80,7 @@ function row(x){
    <div class="sp">${spark(x.spark,c)}</div>
    <div class="chg"><div class="pill" style="background:${c}">${pct(x.chg)}</div></div></div>`;
 }
-$('date').innerHTML=`<b>${D.date}</b>${D.wk}`;
+$('date').innerHTML=`交易日　<b>${D.date}</b>${D.wk}`;
 const B=D.breadth;
 $('kpis').innerHTML=`
  <div class="k"><span>股市漲跌</span><b><span style="color:var(--up);font-size:34px;letter-spacing:0">${B.up} 漲</span>　<span style="color:var(--down);font-size:34px;letter-spacing:0">${B.down} 跌</span>${B.closed?`　<span style="color:var(--muted);font-size:26px;letter-spacing:0">${B.closed} 休市</span>`:''}</b></div>

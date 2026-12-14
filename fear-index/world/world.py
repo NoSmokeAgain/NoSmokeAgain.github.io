@@ -195,7 +195,7 @@ lines = [f'全球市場收盤（{md(R)} 週{WK[R.weekday()]}）',
          f'中國 滬深 300 {fmt(data[5])}',
          f'比特幣 {pc(b["chg"])}',
          '',
-         '台北 08:00 結算；比特幣為截至 08:00 的 24 小時漲跌。',
+         '台北時間（UTC+8）08:00 結算；股市為各市場當地交易日收盤，比特幣為截至台北 08:00（UTC 00:00）的 24 小時漲跌。',
          '統計觀察，非投資建議。']
 j = {'slot': 'world', 'report_date': R.isoformat(), 'cards': [card], 'topic_tag': '股市', 'text': '\n'.join(lines),
      'image_urls': [f'https://happydog.tw/fear-index/world/{P}-1.png']}
