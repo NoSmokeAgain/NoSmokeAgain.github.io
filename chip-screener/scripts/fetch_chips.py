@@ -691,6 +691,12 @@ def build():
         return
     safe(lambda: add_news(stocks), None)
     safe(lambda: record_streaks(stocks, out_dates, weeks), None)
+    def _perf():
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import perf
+        perf.record_prices(stocks, out_dates[-1])
+        perf.summarize()
+    safe(_perf, None)
     out = {"demo": False, "updated": datetime.now(TPE).strftime("%Y-%m-%d %H:%M"),
            "dates": out_dates, "weeks": weeks, "revMonth": rev_month, "quarter": q_label,
            "stocks": stocks}

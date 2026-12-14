@@ -92,6 +92,17 @@ th.tip{text-decoration:underline dotted #4a505a;text-underline-offset:4px}
 .wt{font-size:12px;border:1px solid var(--line)}
 .wt th,.wt td{padding:6px 8px;line-height:1.35}.wt th{position:static;cursor:default}
 .wt small{font-size:11px}
+.mlist{display:none}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.mcard .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mcard .t b{font-size:16px}.mcard .t .s{font-size:22px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.mcard .m{font-size:12px;color:var(--mute);margin:2px 0 8px}
+.mcard .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;font-size:13px}.mcard .g i{display:block;font-style:normal;font-size:11px;color:var(--dim)}.mcard .g small{font-size:11px;color:var(--mute)}
+@media(max-width:640px){.tablebox{display:none}.mlist{display:grid;gap:8px;margin-top:12px}.picks{display:none}#picksH{display:none!important}}
+.perf{margin-top:26px;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.perf h2{font-size:16px;margin:0 0 10px}.perf h2 span{font-size:12px;color:var(--mute);font-weight:400;margin-left:6px}
+.perf table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.perf th,.perf td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.perf th:first-child,.perf td:first-child{text-align:left}.perf th{color:var(--mute);font-weight:500;font-size:12px}.perf td small{display:block;color:var(--dim);font-size:11px}
+.pnote{font-size:12px;color:var(--dim);margin:10px 0 0;line-height:1.6}
 .tablebox{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
 th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -195,6 +206,13 @@ footer a{color:var(--mute)}
       <tbody id="tbody"></tbody>
     </table>
   </div>
+  <div class="mlist" id="mlist"></div>
+
+  <section class="perf" id="perfBox">
+    <h2>上榜後績效 <span>每週追蹤，跟全市場平均比</span></h2>
+    <div id="perfTbl" class="mute">載入中…</div>
+    <p class="pnote">以上榜當週（週五）收盤價為準，計算之後 1／2／4／8 週的平均報酬與勝率（上漲檔數比例）；「全市場」是同期所有上市櫃股票的等權平均。不含手續費與稅，過去表現不代表未來。</p>
+  </section>
 
   <details class="legend" id="legend"><summary>欄位說明</summary><dl id="legendList"></dl></details>
 
@@ -426,8 +444,24 @@ function render(){
   document.querySelectorAll(".preset").forEach(b=>{ state.preset=b.dataset.p; const n=filtered().length; b.innerHTML=`${esc(preset().name)}<em>${n}</em>`; });
   state.preset=keep;
   if(!list.length){ $("tbody").innerHTML=`<tr><td colspan="${cols.length}" class="empty">沒有符合條件的股票，試著放寬區間或成交量。</td></tr>`; return; }
+  renderMobile(list, P);
   $("tbody").innerHTML = list.map(r=>`<tr data-c="${esc(r.c)}">${cols.map(c=>`<td class="${c.m?"hide-m":""}">${CELL[c.k](r)}</td>`).join("")}</tr>`).join("");
 }
+
+function renderMobile(list, P){
+  const key=P.cols==="combo"?"adj":"score", lab=P.cols==="combo"?"綜合":"籌碼";
+  if(!list.length){ $("mlist").innerHTML=`<div class="mcard" style="cursor:default;color:var(--mute)">沒有符合條件的股票。</div>`; return; }
+  const cell=(t,v)=>`<div><i>${t}</i>${v}</div>`;
+  $("mlist").innerHTML=list.map((r,i)=>{
+    const sn=r["st_"+STK[state.preset]];
+    return `<div class="mcard" data-c="${esc(r.c)}">
+      <div class="t"><b>${i+1}. ${esc(r.n)} <span class="code">${esc(r.c)}</span></b><span class="s">${r[key]}</span></div>
+      <div class="m">${fmt(r.p,r.p<100?2:1)} <span class="${sgn(r.chg)}">${signed(r.chg,2)}</span>${r.i?" · "+esc(indShort(r.i)):""}${sn?` · 連榜 ${sn} 週`:""} · ${lab}分數</div>
+      <div class="g">${cell("外資",`${pct(r.fN,"",0)}${r.fW?`<br><small>${r.fW>0?"連買":"連賣"} ${Math.abs(r.fW)} 週</small>`:""}`)}${cell("散戶（張）",pct(r.rSd,"",0))}${cell("大戶（張）",pct(r.bSd,"",0))}
+        ${cell("營收年增",pct(r.revY))}${cell("融資",r.mgD==null?dash:pct(r.mgD,"",0))}${cell("利多新聞",r.nb==null?dash:r.nb+" 則")}</div></div>`;
+  }).join("");
+}
+$("mlist").onclick=e=>{ const c=e.target.closest(".mcard[data-c]"); if(c) openDetail(c.dataset.c); };
 
 function renderPicks(list, P){
   const top=list.slice(0,5), key=P.cols==="combo"?"adj":"score", lab=P.cols==="combo"?"綜合分數":"籌碼分數";
@@ -669,6 +703,18 @@ const SB = window.supabase ? window.supabase.createClient("https://jcqjuxdfauoog
   if(!vid){ vid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)); store.set("vid",vid); }
   try{ const {data,error}=await SB.rpc("chip_hit",{vid:String(vid)}); if(!error&&data!=null){ $("views").innerHTML=`總瀏覽人數 <b>${fmt(data)}</b>`; $("views").hidden=false; } }catch(e){}
 })();
+
+/* ---------- 上榜後績效 ---------- */
+fetch("data/history/perf.json?t="+Date.now()).then(r=>r.json()).then(p=>{
+  const S=p.stats||{}, H=p.horizons||[1,2,4,8], NM={c12:"條件一＋二",c1:"條件一",c2:"條件二"};
+  const any=Object.values(S).some(x=>Object.keys(x).length);
+  if(!any){ $("perfTbl").textContent=`從 ${md(p.since||"")} 那週開始記錄，每週六更新；1 週後出現第一筆，8 週後四個區間都會有數字。`; return; }
+  const c=x=>x?`<span class="${sgn(x.avg)}">${signed(x.avg,2)}%</span><small>勝率 ${fmt(x.win,0)}%・${x.n} 檔次</small>`:`<span class="mute">–</span>`;
+  const mk=h=>{ const v=Object.values(S).map(x=>x[h]).find(Boolean); return v?`<span class="${sgn(v.mkt)}">${signed(v.mkt,2)}%</span>`:`<span class="mute">–</span>`; };
+  $("perfTbl").innerHTML=`<table><thead><tr><th></th>${H.map(h=>`<th>${h} 週後</th>`).join("")}</tr></thead><tbody>
+    ${Object.keys(NM).map(k=>`<tr><td>${NM[k]}</td>${H.map(h=>`<td>${c((S[k]||{})[h])}</td>`).join("")}</tr>`).join("")}
+    <tr><td class="mute">全市場平均</td>${H.map(h=>`<td>${mk(h)}</td>`).join("")}</tr></tbody></table>`;
+}).catch(()=>{ $("perfTbl").textContent="績效資料載入失敗"; });
 
 if(window.CHIPS) init(window.CHIPS);
 else fetch("data/chips.json?t="+Date.now()).then(r=>r.json()).then(init)
