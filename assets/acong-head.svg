@@ -1,32 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<defs>
-<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9893f"/><stop offset="1" stop-color="#b8662a"/></linearGradient>
-<linearGradient id="vis" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00f0ff" stop-opacity=".85"/><stop offset=".5" stop-color="#7a5cff" stop-opacity=".75"/><stop offset="1" stop-color="#ff2bd6" stop-opacity=".85"/></linearGradient>
-</defs>
-<!-- ears: folded rose ears -->
-<path d="M40 25 C36 14 27 9 20 12 C12 16 8 26 11 34 C17 31 24 31 30 34 Z" fill="#a85a22"/>
-<path d="M21 15 C15 19 13 26 15 31 C19 29 23 29 27 30 C26 24 24 19 21 15 Z" fill="#e99a86" opacity=".6"/>
-<path d="M60 25 C64 14 73 9 80 12 C88 16 92 26 89 34 C83 31 76 31 70 34 Z" fill="#a85a22"/>
-<path d="M79 15 C85 19 87 26 85 31 C81 29 77 29 73 30 C74 24 76 19 79 15 Z" fill="#e99a86" opacity=".6"/>
-<!-- head -->
-<path d="M50 21 C67 21 78 32 78 48 C78 60 71 70 64 78 C58 85 42 85 36 78 C29 70 22 60 22 48 C22 32 33 21 50 21 Z" fill="url(#fur)"/>
-<!-- dark marks -->
-<ellipse cx="36" cy="40" rx="8" ry="4" fill="#5b2e12" opacity=".55" transform="rotate(-15 36 40)"/>
-<ellipse cx="64" cy="40" rx="8" ry="4" fill="#5b2e12" opacity=".55" transform="rotate(15 64 40)"/>
-<!-- blaze + muzzle -->
-<path d="M48.5 22 C49 30 48.5 44 47.5 58 C42 62 38 68 39 75 C43 84 57 84 61 75 C62 68 58 62 52.5 58 C51.5 44 51 30 51.5 22 Z" fill="#fff8f0"/>
-<!-- visor -->
-<path d="M18 44 C30 38 70 38 82 44 L80 54 C68 50 32 50 20 54 Z" fill="url(#vis)"/>
-<path d="M19 44 C31 38 69 38 81 44" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>
-<!-- glowing eyes -->
-<ellipse cx="36" cy="47" rx="4.5" ry="3.2" fill="#eaffff"/>
-<ellipse cx="64" cy="47" rx="4.5" ry="3.2" fill="#ffe8fb"/>
-<!-- nose -->
-<path d="M44 66 C44 62 56 62 56 66 C56 70 52 72 50 72 C48 72 44 70 44 66 Z" fill="#1a1020"/>
-<ellipse cx="48" cy="65" rx="2" ry="1" fill="#fff" opacity=".6"/>
-<path d="M50 72 L50 76 M46 78 C48 80 52 80 54 78" stroke="#1a1020" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-<path d="M50 21 C67 21 78 32 78 48 C78 60 71 70 64 78 C58 85 42 85 36 78 C29 70 22 60 22 48 C22 32 33 21 50 21 Z" fill="none" stroke="#00f0ff" stroke-width="1.4" opacity=".9"/>
-<!-- harness collar -->
-<path d="M30 82 C40 90 60 90 70 82 L72 88 C60 96 40 96 28 88 Z" fill="#ff7aa8"/>
-<rect x="45" y="86" width="10" height="7" rx="1.5" fill="#2f5bff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 16 96 100"><defs>
+ <linearGradient id="w" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="226"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eee8"/><stop offset="1" stop-color="#c9c0b7"/></linearGradient>
+ <linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6cdc4"/><stop offset="1" stop-color="#9a8f86"/></linearGradient>
+ <linearGradient id="tan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9a25a"/><stop offset=".55" stop-color="#c47430"/><stop offset="1" stop-color="#8a4a1c"/></linearGradient>
+ <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8662a"/><stop offset="1" stop-color="#7a3d16"/></linearGradient>
+ <linearGradient id="vis" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00f0ff"/><stop offset=".55" stop-color="#8a5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient>
+ <linearGradient id="har" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc2"/><stop offset="1" stop-color="#e2558f"/></linearGradient>
+ <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
+</defs><path d="M40 96 C50 112 76 112 88 98 L90 118 L38 118 Z" fill="#f6f1ec"/><g transform="translate(0 0)">
+ <!-- far ear -->
+ <path d="M72 33 C80 24 92 22 101 27 C103 34 101 44 96 52 C92 45 87 40 80 38 Z" fill="url(#ear)"/><path d="M74 33 C82 27 92 25 100 28" stroke="#e9a25a" stroke-width="1.2" fill="none"/>
+ <!-- skull -->
+ <path d="M30 56 C30 38 46 28 62 28 C80 28 92 40 92 58 C92 70 86 80 78 88 C72 96 64 102 54 102 C42 102 30 92 28 78 C27 70 30 62 30 56 Z" fill="url(#tan)"/>
+ <!-- cheek darker marks -->
+ <path d="M37 49 C42 45 50 45 55 48" stroke="#5a2a0e" stroke-width="5" stroke-linecap="round" opacity=".22" fill="none"/>
+ <path d="M66 47 C71 45 78 46 82 49" stroke="#5a2a0e" stroke-width="5" stroke-linecap="round" opacity=".22" fill="none"/>
+ <!-- blaze -->
+ <path d="M58 29 C60 40 59 54 56 66 L62 66 C64 54 63 40 62 29 Z" fill="#fffaf4"/>
+ <!-- muzzle -->
+ <path d="M44 70 C46 62 54 60 60 62 C68 60 76 64 76 72 C76 84 68 96 58 98 C48 98 42 88 44 70 Z" fill="#fffaf4"/>
+ <path d="M44 84 C48 96 54 100 60 99 C52 96 46 90 44 84 Z" fill="#e2d8cf"/>
+ <!-- near ear (rose fold) -->
+ <path d="M50 32 C42 24 30 21 21 26 C18 32 19 42 24 52 C28 45 33 40 40 38 Z" fill="url(#ear)"/><path d="M48 31 C40 25 30 23 22 27" stroke="#e9a25a" stroke-width="1.2" fill="none"/>
+ <path d="M25 30 C23 36 23 42 25 47 C29 42 33 39 38 37 C34 33 30 31 25 30 Z" fill="#5e2c10" opacity=".45"/>
+ <!-- eyes -->
+ <ellipse cx="46" cy="55" rx="5" ry="4.4" fill="#1c0e06"/><ellipse cx="46" cy="55.4" rx="3.6" ry="3.3" fill="#3b1f0d"/><circle cx="46" cy="55.5" r="2.2" fill="#0d0603"/><circle cx="47.6" cy="53.6" r="1.3" fill="#fff"/><circle cx="44.6" cy="57" r=".5" fill="#fff" opacity=".7"/>
+ <ellipse cx="74" cy="53.5" rx="4.4" ry="4" fill="#1c0e06"/><ellipse cx="74" cy="53.9" rx="3.2" ry="3" fill="#3b1f0d"/><circle cx="74" cy="54" r="2" fill="#0d0603"/><circle cx="75.4" cy="52.2" r="1.2" fill="#fff"/>
+ <!-- nose / mouth -->
+ <path d="M53 74 C53 70 64 70 64 74 C64 78 60 80 58.5 80 C57 80 53 78 53 74 Z" fill="#160d1c"/>
+ <ellipse cx="56.5" cy="72.5" rx="2" ry="1" fill="#fff" opacity=".55"/>
+ <path d="M58.5 80 L58.5 84 C56 87 52 87 50 85 M58.5 84 C61 87 65 87 67 85" stroke="#160d1c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+ 
+</g>
 </svg>

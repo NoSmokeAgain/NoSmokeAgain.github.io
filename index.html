@@ -45,9 +45,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .nav .dom{font:12px var(--mono);color:var(--cyan);letter-spacing:.12em;margin-left:auto;opacity:.8}
 
 /* 主視覺：夕陽 + 網格 */
-.hero{position:relative;overflow:hidden;padding:40px 20px 0;text-align:center;background:linear-gradient(180deg,#0a0614 0%,#1d0a3a 45%,#3a0d4f 70%,#0a0614 100%)}
-.sun{position:absolute;left:50%;top:70px;width:min(78vw,420px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,var(--yel) 0%,#ff7a3d 45%,var(--pink) 80%);
- -webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px),linear-gradient(#000 0 55%,transparent 55%);-webkit-mask-composite:source-over;mask:linear-gradient(180deg,#000 0 52%,transparent 52%),repeating-linear-gradient(180deg,#000 0 12px,transparent 12px 18px);mask-composite:add;opacity:.85;filter:drop-shadow(0 0 40px rgba(255,43,214,.55))}
+.hero{position:relative;overflow:hidden;padding:44px 20px 0;text-align:center;background:#07041a;min-height:clamp(600px,58vw,720px)}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,4,26,.7) 0%,rgba(7,4,26,.25) 40%,transparent 62%,transparent 86%,#0a0614 100%)}
 .hero .kick{position:relative;font:13px var(--mono);color:var(--cyan);letter-spacing:.35em;text-transform:uppercase}
 .hero h1{position:relative;margin:10px 0 6px;font-weight:900;font-style:italic;font-size:clamp(40px,10.5vw,100px);line-height:1;letter-spacing:.02em;transform:skewX(-6deg);
  color:#fff;text-shadow:-3px 0 0 var(--cyan),3px 0 0 var(--pink),0 0 28px rgba(255,43,214,.7)}
@@ -56,14 +56,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .stats{position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 0}
 .stats b{font:700 13px var(--mono);letter-spacing:.08em;border:1px solid var(--line);background:var(--glass);padding:7px 12px;border-radius:4px;color:var(--ink)}
 .stats b i{font-style:normal;color:var(--pink)}
-.grid{position:relative;height:120px;margin:26px -20px 0;perspective:260px;overflow:hidden}
-.grid::before{content:"";position:absolute;left:-50%;right:-50%;top:0;height:300%;transform-origin:top;transform:rotateX(62deg);
- background:linear-gradient(90deg,rgba(0,240,255,.55) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(0deg,rgba(255,43,214,.6) 1px,transparent 1px) 0 0/48px 48px;animation:run 2.4s linear infinite}
-.grid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0614 0%,transparent 30%,transparent 60%,#0a0614 100%)}
-@keyframes run{to{background-position:0 48px,0 48px}}
-.pup{position:absolute;z-index:3;bottom:14px;right:max(5%,calc(50% - 560px));width:clamp(118px,21vw,230px);animation:bob 3.2s ease-in-out infinite}
+.pup{position:absolute;z-index:3;bottom:5%;left:calc(50% + 10px);width:clamp(150px,19vw,250px);animation:bob 3.4s ease-in-out infinite}
+@media (max-width:600px){.pup{left:auto;right:8%;bottom:4%}}
 .pup img{width:100%;height:auto;display:block}
-.say{position:absolute;right:78%;top:-6px;white-space:nowrap;font:700 13px var(--cjk);color:#0a0614;background:var(--yel);padding:5px 10px;border-radius:10px 10px 0 10px;box-shadow:0 0 14px rgba(255,225,77,.6)}
+.say{position:absolute;right:62%;top:-14px;white-space:nowrap;font:700 13px var(--cjk);color:#0a0614;background:var(--yel);padding:5px 10px;border-radius:10px 10px 0 10px;box-shadow:0 0 14px rgba(255,225,77,.6)}
 @keyframes bob{50%{transform:translateY(-6px)}}
 
 /* 篩選列 */
@@ -117,19 +113,19 @@ footer a{color:var(--cyan)}
 .toast span{font:13px var(--mono);color:#fff;background:rgba(0,0,0,.7);padding:4px 10px;border-radius:3px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.grid::before,.pup{animation:none}.card{transition:none}}
+@media (prefers-reduced-motion:reduce){.pup{animation:none}.card{transition:none}}
 </style>
 </head>
 <body>
 <header class="nav"><div class="in"><img src="/assets/icon-96.png" alt="阿聰" width="34" height="34"><span class="nm">三分鐘遊樂場</span><span class="dom">HAPPYDOG.TW</span></div></header>
 <section class="hero">
- <div class="sun" aria-hidden="true"></div>
- <div class="kick">// welcome to night city</div>
+ <img class="bg" src="/assets/park.svg" alt="" aria-hidden="true">
+ <div class="shade"></div>
+ <div class="kick">// night city dog park</div>
  <h1>三分鐘遊樂場<span>3 MIN PLAYGROUND</span></h1>
  <p class="sub">點開就能玩的台灣網頁小遊戲。不用下載、不用註冊，每個三分鐘，玩完會想傳給朋友。</p>
  <div class="stats"><b><i>28</i> 個任務</b><b>免下載</b><b>免註冊</b><b>持續更新</b></div>
- <div class="grid" aria-hidden="true"></div>
- <div class="pup"><span class="say">汪！挑一個任務吧</span><img src="/assets/acong.svg" alt="站長狗阿聰（賽博版）" width="220" height="190"></div>
+ <div class="pup"><span class="say">汪！挑一個任務吧</span><img src="/assets/acong.svg" alt="站長狗阿聰" width="300" height="240"></div>
 </section>
 <nav class="ctl" aria-label="分類"><div class="in" id="tabs" role="tablist"><button class="tab" role="tab" type="button" aria-selected="true" data-c="全部">全部</button><button class="tab" role="tab" type="button" aria-selected="false" data-c="台股">台股</button><button class="tab" role="tab" type="button" aria-selected="false" data-c="新作">新作</button><button class="tab" role="tab" type="button" aria-selected="false" data-c="實用">實用</button><button class="tab" role="tab" type="button" aria-selected="false" data-c="好笑">好笑</button><button class="tab" role="tab" type="button" aria-selected="false" data-c="療癒">療癒</button><input class="q" id="q" type="search" placeholder="搜尋遊戲…" aria-label="搜尋遊戲"></div></nav>
 <main>
