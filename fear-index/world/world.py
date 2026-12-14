@@ -66,8 +66,28 @@ def yahoo_bars(sym):
     return out
 
 
+def yf_bars(sym):
+    """用 yfinance（會處理 Yahoo 的 cookie／crumb，GitHub 主機直接打 API 常被 429）。日期為交易所當地日期。"""
+    import yfinance as yf
+    err = None
+    for i in range(4):
+        try:
+            h = yf.Ticker(sym).history(period='1mo', interval='1d', auto_adjust=False)
+            if len(h):
+                return sorted({ts.date(): float(c) for ts, c in h['Close'].items() if c == c}.items())
+            err = 'empty'
+        except Exception as e:
+            err = e
+        time.sleep(5 * (i + 1))
+    raise RuntimeError(f'yfinance {sym}: {err}')
+
+
 def stock(sym):
-    bars = yahoo_bars(sym)
+    try:
+        bars = yf_bars(sym)
+    except Exception as e:
+        print('yfinance failed, fallback to raw yahoo:', e)
+        bars = yahoo_bars(sym)
     for i, (d, c) in enumerate(bars):
         if d == R and i > 0:
             return {'close': c, 'chg': (c / bars[i - 1][1] - 1) * 100}
