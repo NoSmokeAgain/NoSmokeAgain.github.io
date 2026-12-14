@@ -222,12 +222,17 @@ def build():
     ok, rows = candidates(chips)
     codes = set(build_stocks(chips, rows, {r["c"] for r in ok}))
     stock = {s["c"]: s for s in chips["stocks"]}
-    names = "、".join(r["n"] for r in ok[:3])
+    names = ""
     title = f"籌碼選股名單 {ds}｜外資買超＋散戶退場 共 {len(ok)} 檔"
     desc = (f"{ds} 收盤後，同時符合外資連買、獲利成長、散戶退場、千張大戶增加的台股共 {len(ok)} 檔"
             + (f"，綜合分數前三名：{names}。" if names else "。") + "每日依證交所、集保公開資料自動更新。")
     trs = []
+    nlock = (len(ok) + 1) // 2          # 前半段登入後才看得到（工具頁）
+    if nlock:
+        trs.append(f"<tr><td colspan='11' style='text-align:center;padding:16px;color:#8a8f98'>排名前 {nlock} 檔請到<a href='{BASE}/'>籌碼選股工具</a>用 Google 免費登入查看</td></tr>")
     for i, r in enumerate(ok, 1):
+        if i <= nlock:
+            continue
         s = stock[r["c"]]
         trs.append(
             f"<tr><td>{i}. <a href='../stock/{r['c']}.html'>{e(r['n'])}</a> <span class='mute'>{e(r['c'])}</span></td><td>{e(ind_short(s.get('i', '')))}</td>"
