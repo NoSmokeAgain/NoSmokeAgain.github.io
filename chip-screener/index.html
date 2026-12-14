@@ -40,13 +40,7 @@ h1{font-size:24px;margin:0;letter-spacing:.04em}
 .admin[hidden]{display:none}
 .admin input[type=checkbox]{width:auto;padding:0}
 .demo{margin:14px 0 0;padding:10px 14px;border:1px solid #5a4a1c;background:#1d1910;color:var(--accent);border-radius:8px;font-size:13px}
-.star{background:none;border:0;color:#4a4f58;cursor:pointer;font-size:15px;padding:0 6px 0 0;line-height:1}.star.on{color:#e9b949}.star:hover{color:#e9b949}
-#auth{display:flex;align-items:center;gap:8px;font-size:13px}#auth .em{color:var(--mute);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#auth button{background:var(--chip);border:1px solid var(--line);color:var(--text);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px}
-#auth button.go{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
 .views{font-size:12px;color:var(--mute);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 10px}.views b{color:var(--text);font-variant-numeric:tabular-nums}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1e23;border:1px solid var(--line);color:var(--text);padding:12px 16px;border-radius:12px;font-size:14px;z-index:50;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.toast[hidden]{display:none}.toast button{background:var(--text);color:var(--bg);border:0;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
 .preset{background:var(--chip);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px}
 .preset:hover{border-color:#3a3f47}
@@ -149,7 +143,6 @@ footer a{color:var(--mute)}
     <span class="meta" id="meta">載入中…</span>
     <a href="sim.html" class="meta" style="margin-left:auto;color:var(--accent)">模擬：小貪／大貪／巨貪 →</a>
     <span class="views" id="views" hidden></span>
-    <span id="auth"></span>
   </header>
   <div class="admin" id="admin" hidden>
     <span>手動更新</span>
@@ -233,7 +226,6 @@ footer a{color:var(--mute)}
   </footer>
 </div>
 
-<div class="toast" id="toast" hidden></div>
 <div id="detail">
   <div class="mask" onclick="closeDetail()"></div>
   <aside class="drawer" id="drawer"></aside>
@@ -248,7 +240,6 @@ const PRESETS = [
   {id:"c12",  name:"條件一＋二", desc:"同時符合條件一（外資買超＋獲利成長）與條件二（散戶退、大戶進），依綜合分數排序：籌碼分數，扣近 7 日利多新聞（每則 −3，最多 −30），再加減融資變化（融資每減少 1% 加 1 分、增加 1% 扣 1 分，最多 ±10）。", n:10, cols:"combo", sort:"adj",
    rules:[...C1, ...C2]},
   {id:"my1",  name:"條件一", desc:"外資買超＋獲利成長：外資近 10 日買超、連買 2 週以上，累計營收、累季毛利率與營益率都比去年好，量能 1,000 張以上。", n:10, rules:C1},
-  {id:"fav",  name:"★ 自選股", desc:"你加入的股票，不套用任何條件，方便每週追蹤集保、法人與融資變化。登入後點股票名稱旁的 ☆ 加入，免費 10 檔。", cols:"combo", sort:"adj", rules:[]},
   {id:"my2",  name:"條件二", desc:"散戶退、大戶進：比較期間內散戶人數與張數都減少、大戶張數增加，依籌碼集中度變化排序。適合 2 週到 2 個月的波段。", cols:"hold", sort:"cD", rules:C2},
 ];
 const FIELDS = { // 條件顯示用
@@ -352,9 +343,7 @@ function filtered(){
   const pmin=+$("pmin").value||0, pmax=Math.min(+$("pmax").value||Infinity, capPrice()), vmin=+$("vmin").value||0;
   const q=$("q").value.trim();
   const ind=$("ind").value;
-  const fav = state.preset==="fav";
-  let out = fav ? rows.filter(r=>FAV.has(r.c)&&(!q||r.c.includes(q)||r.n.includes(q))&&(!ind||r.i===ind))
-                : rows.filter(r=>r.p>=pmin&&r.p<=pmax&&r.v>=vmin&&(!q||r.c.includes(q)||r.n.includes(q))&&(!ind||r.i===ind));
+  let out = rows.filter(r=>r.p>=pmin&&r.p<=pmax&&r.v>=vmin&&(!q||r.c.includes(q)||r.n.includes(q))&&(!ind||r.i===ind));
   const hasMg=rows.some(r=>r.mgD!=null);
   out=out.filter(r=>preset().rules.every(([k,lo,hi])=>{ if(k==="mgD"&&!hasMg) return true;const v=r[k]; return v!=null&&!isNaN(v)&&(lo==null||v>=lo)&&(hi==null||v<=hi);}));
   const k=state.sort, d=state.dir;
@@ -375,7 +364,7 @@ const wk = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買"
 const st = s => !s ? dash : `<span class="streak ${s<0?"neg":""}">${s>0?"連買":"連賣"} ${Math.abs(s)}</span>`;
 const CELL = {
   name: r=>{ const k=STK[state.preset], n=r["st_"+k];
-    return `<div>${starBtn(r.c)}${esc(r.c?r.n:"")} <span class="code">${esc(r.c)}</span></div><div class="sub">${r.i?esc(indShort(r.i)):""}${n?` <span class="lb${n>=3?" hot":""}">連榜 ${n} 週</span>`:""}</div>`; },
+    return `<div>${esc(r.n)} <span class="code">${esc(r.c)}</span></div><div class="sub">${r.i?esc(indShort(r.i)):""}${n?` <span class="lb${n>=3?" hot":""}">連榜 ${n} 週</span>`:""}</div>`; },
   p:    r=>`<div>${fmt(r.p,r.p<100?2:1)}</div><div class="sub ${sgn(r.chg)}">${signed(r.chg,2)}</div>`,
   fx:   r=>`<div>${pct(r.fN,"",0)}</div><div class="sub">${r.fW?wk(r.fW):"–"}</div>`,
   tx:   r=>`<div>${pct(r.tN,"",0)}</div><div class="sub">${r.tS?st(r.tS):"–"}</div>`,
@@ -436,7 +425,7 @@ function render(){
   const keep=state.preset;
   document.querySelectorAll(".preset").forEach(b=>{ state.preset=b.dataset.p; const n=filtered().length; b.innerHTML=`${esc(preset().name)}<em>${n}</em>`; });
   state.preset=keep;
-  if(!list.length){ $("tbody").innerHTML=`<tr><td colspan="${cols.length}" class="empty">${P.id==="fav" ? (USER?"還沒有自選股。在「條件一＋二」等清單點股票名稱旁的 ☆ 加入。":"登入後才能使用自選股。") : "沒有符合條件的股票，試著放寬區間或成交量。"}</td></tr>`; return; }
+  if(!list.length){ $("tbody").innerHTML=`<tr><td colspan="${cols.length}" class="empty">沒有符合條件的股票，試著放寬區間或成交量。</td></tr>`; return; }
   $("tbody").innerHTML = list.map(r=>`<tr data-c="${esc(r.c)}">${cols.map(c=>`<td class="${c.m?"hide-m":""}">${CELL[c.k](r)}</td>`).join("")}</tr>`).join("");
 }
 
@@ -509,7 +498,7 @@ function openDetail(code){
     : `${rl}${period()}${word(r.rPd,"人")}、${word(r.rSd,"張")}；${bl}${word(r.bPd,"人")}、${word(r.bSd,"張")}${r.mgD!=null?`；融資${word(r.mgD,"張")}`:""}。`;
   $("drawer").innerHTML=`
     <button class="close" onclick="closeDetail()">關閉</button>
-    <h2>${starBtn(r.c)}${esc(r.n)} <span class="code" style="font-size:14px">${esc(r.c)}</span>${r.i?`<span class="ind" style="font-size:12px">${esc(indShort(r.i))}</span>`:""}</h2>
+    <h2>${esc(r.n)} <span class="code" style="font-size:14px">${esc(r.c)}</span>${r.i?`<span class="ind" style="font-size:12px">${esc(indShort(r.i))}</span>`:""}</h2>
     <div class="meta">收盤 ${fmt(r.p,2)} <span class="${sgn(r.chg)}">${signed(r.chg,2)}</span>　成交 ${fmt(r.v)} 張　籌碼分數 <b style="color:var(--accent)">${r.score}</b></div>
     <div class="say">${say}</div>
     <div class="meta" style="margin-top:6px">上榜紀錄：${["c12","c1","c2"].map(k=>`${STK_NAME[k]} ${r["st_"+k]?`連續 ${r["st_"+k]} 週`:"未上榜"}${r["n_"+k]?`（近 8 週 ${r["n_"+k]} 週）`:""}`).join("　")}</div>
@@ -616,7 +605,7 @@ $("thead").onclick=e=>{
 };
 $("picks").onclick=e=>{ const c=e.target.closest(".pick"); if(c) openDetail(c.dataset.c); };
 $("advBtn").onclick=()=>{ const on=!document.querySelector(".controls").classList.contains("showadv"); document.querySelector(".controls").classList.toggle("showadv",on); $("advBtn").textContent=on?"收起進階 ▴":"進階篩選 ▾"; store.set("adv",on); };
-$("tbody").onclick=e=>{ const sb=e.target.closest("[data-star]"); if(sb){ e.stopPropagation(); toggleFav(sb.dataset.star); return; } const tr=e.target.closest("tr[data-c]"); if(tr) openDetail(tr.dataset.c); };
+$("tbody").onclick=e=>{ const tr=e.target.closest("tr[data-c]"); if(tr) openDetail(tr.dataset.c); };
 ["pmin","pmax","vmin","q"].forEach(id=>$(id).addEventListener("input",render));
 $("ind").addEventListener("change",render);
 
@@ -671,43 +660,7 @@ $("adRun").onclick=async()=>{
 };
 window.addEventListener("hashchange",adShow); adShow();
 
-/* ---------- Google 登入＋自選股（Supabase）---------- */
 const SB = window.supabase ? window.supabase.createClient("https://jcqjuxdfauoogggvmvsb.supabase.co", SBKEY) : null;
-let USER=null, FAV=new Set(), FAVLIM=10;
-function starBtn(c){ const on=FAV.has(c); return `<button class="star ${on?"on":""}" data-star="${esc(c)}" title="${on?"移出自選股":"加入自選股"}" onclick="event.stopPropagation();toggleFav('${esc(c)}')">${on?"★":"☆"}</button>`; }
-function toast(html, ms=4000){ const t=$("toast"); t.innerHTML=html; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true, ms); }
-async function login(){ if(!SB) return toast("登入元件載入失敗，請重新整理"); await SB.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin+location.pathname}}); }
-async function logout(){ await SB.auth.signOut(); }
-function renderAuth(){
-  $("auth").innerHTML = USER ? `<span class="em">${esc(USER.email||"")}</span><button onclick="logout()">登出</button>` : `<button class="go" onclick="login()">Google 登入</button>`;
-}
-async function setUser(u){
-  USER=u||null; renderAuth();
-  if(USER){
-    const {data}=await SB.from("chip_watchlist").select("code");
-    FAV=new Set((data||[]).map(x=>x.code));
-    const {data:pl}=await SB.from("chip_plans").select("tier").maybeSingle();
-    FAVLIM = pl && pl.tier==="pro" ? 50 : 10;
-  } else FAV=new Set();
-  if(DATA) render();
-}
-async function toggleFav(c){
-  if(!USER){ toast(`登入後就能加入自選股（免費 10 檔）<button onclick="login()">Google 登入</button>`, 6000); return; }
-  if(FAV.has(c)){
-    const {error}=await SB.from("chip_watchlist").delete().eq("code",c);
-    if(error) return toast("移除失敗，請稍後再試");
-    FAV.delete(c);
-  } else {
-    if(FAV.size>=FAVLIM) return toast(`自選股最多 ${FAVLIM} 檔，先移除一檔再加`);
-    const {error}=await SB.from("chip_watchlist").insert({code:c});
-    if(error) return toast(/watchlist_limit/.test(error.message) ? `自選股最多 ${FAVLIM} 檔，先移除一檔再加` : "加入失敗，請稍後再試");
-    FAV.add(c); toast(`已加入自選股（${FAV.size}/${FAVLIM}）`, 2000);
-  }
-  render();
-  if($("detail").className && $("drawer").querySelector("[data-star]")) $("drawer").querySelectorAll("[data-star]").forEach(b=>{ const on=FAV.has(b.dataset.star); b.classList.toggle("on",on); b.textContent=on?"★":"☆"; });
-}
-renderAuth();
-if(SB){ SB.auth.getSession().then(({data})=>setUser(data.session&&data.session.user)); SB.auth.onAuthStateChange((ev,sess)=>{ if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") setUser(sess&&sess.user); }); }
 
 /* ---------- 瀏覽人數（不重複訪客，Supabase）---------- */
 (async()=>{
