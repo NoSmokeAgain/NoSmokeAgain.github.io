@@ -89,16 +89,31 @@ def eastmoney_bars(secid):
     return sorted((datetime.date.fromisoformat(k.split(',')[0]), float(k.split(',')[1])) for k in (j.get('data') or {}).get('klines') or [])
 
 
-ALT = {'000300.SS': '1.000300'}
+def tencent_bars(code):
+    j = get(f'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={code},day,,,30,')
+    d = j['data'][code]
+    return sorted((datetime.date.fromisoformat(k[0]), float(k[2])) for k in (d.get('day') or d.get('qfqday') or []))
+
+
+def sina_bars(code):
+    j = get(f'https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol={code}&scale=240&ma=no&datalen=30')
+    return sorted((datetime.date.fromisoformat(k['day'][:10]), float(k['close'])) for k in j or [])
+
+
+# Yahoo 的 000300.SS 歷史資料常缺，滬深 300 先用騰訊、新浪、東方財富
+ALT = {'000300.SS': [lambda: tencent_bars('sh000300'), lambda: sina_bars('sh000300'), lambda: eastmoney_bars('1.000300')]}
 
 
 def stock(sym):
     bars = []
-    if sym in ALT:
+    for i, f in enumerate(ALT.get(sym, [])):
         try:
-            bars = eastmoney_bars(ALT[sym])
+            bars = f()
         except Exception as e:
-            print('eastmoney failed:', e)
+            print(sym, 'source', i, 'failed:', e); bars = []
+        if any(d >= R - datetime.timedelta(days=7) for d, _ in bars):
+            break
+        print(sym, 'source', i, 'no recent bars:', bars[-2:])
     if not any(d >= R - datetime.timedelta(days=7) for d, _ in bars):
         try:
             bars = yf_bars(sym)
