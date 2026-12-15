@@ -12,3 +12,4 @@
 - `data/geo.json`：地點 id → [經度, 緯度]，航線圖用。新增地點時 places.json 和 geo.json 都要加；build.py 會印出缺哪個。超出東亞範圍的會列在地圖下方。
 - 目的地頁和抽籤頁的費用，都讀 trip-draw/index.html 的 CITIES 估價；抽籤頁 <!--seo:list--> 之間由 build.py 產生，不要手改。
 - `latest.json`：最新一週排名（1–20 名）與已有頁面的地點，trip-draw（下一站抽籤）開頁時讀取，用來顯示本週名次和「本週脆友 Top 10」名單。build.py 若印出「下一站抽籤還沒有這些城市」，到 trip-draw/index.html 補 CITIES、TEASE、AP、NS 四處。
+- 每週更新注意：(1) 新地點要同時加 places.json、geo.json、threads-daily 的 travel/match.json；(2) build.py 每次都會重寫 trip-draw/index.html 的費用表，commit 時要一起加 trip-draw；若補了新城市到抽籤遊戲，補完再跑一次 build.py；(3) 圖卡 card.html、style.css、routemap.py 是定稿，每週只換資料，q 太長就縮短文字，不改版型。
