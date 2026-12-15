@@ -90,7 +90,7 @@ def main():
     title=f"{NAME}｜本週 Threads 最多人討論的電影、評價與票房";desc="每週整理 Threads 上討論度最高的院線片與 Netflix 電影，附脆友星等、票房，好評負評各一則，歷史週榜都留著。"
     arch="".join(f'<li><a href="/movie-rank/{x["week"]}/">{e(x["range"])}</a><span>{e("、".join(r["t"] for r in x["rows"][:3]))}</span></li>' for x in ds)
     body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › {NAME}</p>
-<h1>{NAME}</h1><p class="lead">{desc}每週二更新。</p>
+<h1>{NAME}</h1><p class="lead">{desc}每週一更新。</p>
 <h2>最新一週（{e(d["range"])}）</h2><p>{e(d["summary"])}</p><ol class="toc">{"".join(f'<li><a href="/movie-rank/{d["week"]}/#{e(r["slug"])}">{e(r["t"])}</a><b>{r["n"]:,}</b></li>' for r in d["rows"])}</ol>
 <a class="cta" href="/movie-rank/{d["week"]}/">看評價和票房</a>
 <h2>歷史週榜</h2><ul class="arch">{arch}</ul>
