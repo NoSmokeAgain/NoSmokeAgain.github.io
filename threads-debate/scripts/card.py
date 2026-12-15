@@ -1,6 +1,7 @@
-import json,sys
+import json,sys,pathlib
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/"tools"));from dates import with_year
 from playwright.sync_api import sync_playwright
-D=json.load(open(sys.argv[1]));R=D['rows'];M=R[0]['n']
+D=json.load(open(sys.argv[1]));D['range']=with_year(D['range'],D['date']);R=D['rows'];M=R[0]['n']
 h=lambda z:f'<svg width={z} height={z} viewBox="0 0 24 24"><path fill="#ff6b7f" d="M12 21s-8.5-5.4-8.5-11.4A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 8.5 3C20.5 15.6 12 21 12 21z"/></svg>'
 bub='<svg width=25 height=25 viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>'
 q=lambda c,x:f'<div class="q {c}"><div>{x[0]}</div><p><span>@{x[1]}</span><span class=l>{h(22)}{x[2]}</span></p></div>'

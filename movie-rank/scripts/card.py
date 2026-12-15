@@ -1,7 +1,7 @@
 """產生兩張 1080x1350 圖卡：card.png（討論度 Top N）、card2.png（好評 vs 負評）。用法：card.py data.json outdir"""
 import json,sys,math,pathlib,html
 from playwright.sync_api import sync_playwright
-D=json.load(open(sys.argv[1],encoding="utf-8"));OUT=pathlib.Path(sys.argv[2]);R=D["rows"];e=html.escape
+D=json.load(open(sys.argv[1],encoding="utf-8"));sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/"tools"));from dates import with_year;D["range"]=with_year(D["range"],D["date"]);OUT=pathlib.Path(sys.argv[2]);R=D["rows"];e=html.escape
 def stars(v,lab=None,size=""):
     if v is None: return f'<span class="st na{size}">★★★★★<b>{e(lab or "—")}</b></span>'
     n=math.floor(v+0.3); return f'<span class="st{size}">{"★"*n}<i>{"★"*(5-n)}</i><b>{v:.1f}</b></span>'
@@ -25,7 +25,7 @@ h1{font-size:70px;font-weight:900;line-height:1.1;margin-top:6px}.dt{font-size:2
 .q .lb{font-size:18px;font-weight:700;color:#121212;background:#6fbf73;padding:1px 8px;border-radius:4px;margin-right:8px;vertical-align:2px}.q.b .lb{background:#e0533d;color:#fff}
 .none{font-size:21px;color:#77736b;margin:4px 0 0 18px}'''
 CN='<i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>'
-top=lambda h:f'<div class="top"><div><div class="k">脆友電影週榜</div><h1>{h}</h1></div><div class="dt">{D["date"][:4]}<br>{e(D["range"])}</div></div>'
+top=lambda h:f'<div class="top"><div><div class="k">脆友電影週榜</div><h1>{h}</h1></div><div class="dt">{e(D["range"])}</div></div>'
 rows="".join(f'<div class="row{" f" if i==0 else ""}"><div class="rk">{i+1}</div><div class="in"><div class="nm"><span class="tag{" nf" if r["type"]=="Netflix" else ""}">{e(r["type"])}</span>{e(r["t"])}</div>{stars(r["star"],r.get("label"))}<div class="bo">{e(r["bo"])}</div></div><div class="cnt"><div class="n">{r["n"]:,}</div><div class="l">則討論</div></div></div>' for i,r in enumerate(R))
 c1=f'<div class="card" id="c1">{CN}{top(f"本週討論度<br>Top {len(R)}")}{rows}<div class="ft"><span>討論＝Threads 相關貼文＋留言・星等＝好評比例・票房：開眼、片商</span><span>@happydoogielife</span></div></div>'
 def q(x,cls,lab): return f'<div class="q {cls}"><div class="tx"><span class="lb">{lab}</span>{e(x[0])}</div><div class="m"><s>♥ {x[2]}</s>💬 {x[3]}</div></div>'

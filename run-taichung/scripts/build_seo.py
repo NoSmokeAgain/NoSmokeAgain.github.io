@@ -103,7 +103,7 @@ for c, (cn, slug) in CITY.items():
     types = []
     for x in g:
         if x["type"] not in types: types.append(x["type"])
-    title = f"{cn}跑步地點推薦 {len(g)} 個｜距離、爬升、路面、補給一次看"
+    title = f"2026 {cn}跑步地點推薦 {len(g)} 個｜距離、爬升、路面、補給一次看"
     desc = f"{cn}跑者常去的 {len(g)} 個跑步地點：{'、'.join(x['n'] for x in g[:5])}等，附距離、爬升、路面、建議時段、廁所補給與導航。"
     page = f"""<!doctype html>
 <html lang="zh-Hant">

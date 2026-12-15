@@ -29,7 +29,7 @@ def sg(x):
 def week_range(fri):
     d = datetime.strptime(fri, "%Y%m%d")
     m = d - timedelta(days=4)
-    return f"{m.month}/{m.day}–{d.month}/{d.day}"
+    return f"{m.year}/{m.month}/{m.day}–" + (f"{d.year}/" if d.year != m.year else "") + f"{d.month}/{d.day}"
 
 
 def card_html(top, n_all, rng, sims):

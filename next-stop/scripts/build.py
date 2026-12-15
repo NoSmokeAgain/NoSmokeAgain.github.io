@@ -5,6 +5,7 @@ import json,html,sys,hashlib,pathlib,io
 from PIL import Image
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT.parent/"tools"));from dates import with_year
 BASE="https://happydog.tw/next-stop/";NAME="脆友下一站";HOME="開心狗 HappyDog"
 P=json.loads((ROOT/"data/places.json").read_text(encoding="utf-8"))
 e=lambda s:html.escape(str(s),quote=True)
@@ -68,6 +69,7 @@ def fresh(d,sig):
     d.mkdir(parents=True,exist_ok=True);f.write_text(sig);return True
 def main():
     ds=sorted((json.loads(f.read_text(encoding="utf-8")) for f in (ROOT/"data").glob("*-w*.json")),key=lambda d:d["week"],reverse=True)
+    for d in ds: d["range"]=with_year(d["range"],d["date"])
     sm=[];hist={}
     for d in ds:
         ns=[r["n"] for r in d["rows"]];assert ns==sorted(ns,reverse=True),d["week"]+" 沒有依留言數排序"
@@ -88,7 +90,7 @@ def main():
         b.close()
     for k,d in enumerate(ds):
         u=f'{BASE}{d["week"]}/';t3="、".join(nm(r["id"]) for r in d["rows"][:3]);img=u+"og.png"
-        title=f'{d["month"]} 月出國去哪玩？{t3}最多人聊（{d["range"]}）｜{NAME}'
+        title=f'{d["date"][:4]} 年 {d["month"]} 月出國去哪玩？{t3}最多人聊（{d["range"]}）｜{NAME}'
         desc=f'{d["range"]} Threads 上最多人討論的 10 個國外旅遊目的地：'+"、".join(nm(r["id"]) for r in d["rows"])+"。附留言數和大家在問的問題。"
         nav='<nav class="pn">'+(f'<a href="/next-stop/{ds[k+1]["week"]}/">← 上一週 {ds[k+1]["range"]}</a>' if k+1<len(ds) else "<span></span>")+(f'<a href="/next-stop/{ds[k-1]["week"]}/">下一週 {ds[k-1]["range"]} →</a>' if k else "")+"</nav>"
         more=f'<h2>第 11 到 {10+len(d["more"])} 名</h2><ol class="more" start="11">'+"".join(f"<li>{e(full(i))}（{n}）</li>" for i,n in d["more"])+"</ol><p class=\"meta\">括號內是留言數</p>" if d.get("more") else ""
@@ -97,11 +99,11 @@ def main():
 {board(d["rows"])}{more}{out}
 <h2>圖卡版</h2><img src="card.png" width="1080" height="1350" loading="lazy" alt="{e(desc)}">
 {nav}<p><a class="cta" href="/trip-draw/?top=1">還沒決定？從這 10 個裡抽一個</a></p>'''
-        page(d["week"]+"/",title,desc,f'{d["month"]} 月出國，大家最想去哪（{d["range"]}）',d["summary"],body,img,[art(title,desc,u,d["published"],d["date"],[img,u+"card.png"]),ilist(f'{NAME} {d["range"]}',[r["id"] for r in d["rows"]])],[(d["range"],u)])
+        page(d["week"]+"/",title,desc,f'{d["date"][:4]} 年 {d["month"]} 月出國，大家最想去哪（{d["range"]}）',d["summary"],body,img,[art(title,desc,u,d["published"],d["date"],[img,u+"card.png"]),ilist(f'{NAME} {d["range"]}',[r["id"] for r in d["rows"]])],[(d["range"],u)])
         sm.append((u,d["date"],u+"card.png"))
     for i,h in hist.items():
         d,rk,r=h[0];u=f"{BASE}{i}/";n=nm(i)
-        title=f'{n}旅遊：{r["seo"]}｜{NAME}'
+        title=f'{d["date"][:4]} {n}旅遊：{r["seo"]}｜{NAME}'
         desc=f'{n}旅遊討論整理：'+"、".join(p["t"] for p in r["points"])+f'。{d["range"]} 排名第 {rk}，{r["n"]:,} 則留言。'
         def pts(r): return "".join(f'<section class="pt"><h3>{e(p["t"])}</h3>'+(f'<p class="meta">❤ {w(p["k"])}・{p["n"]:,} 則留言</p>' if p.get("n") else "")+f'<p>{e(p["x"])}</p></section>' for p in r["points"])
         old="".join(f'<h2>{e(x["range"])} 在聊的</h2>{pts(y)}' for x,_,y in h[1:5])
@@ -124,7 +126,7 @@ def main():
         page(y+"/",title,desc,f"{y} 國外旅遊熱門目的地",f"累計 {len(ws)} 期週榜的留言數，每週更新。",board([dict(id=i,n=z[0],k=z[3],note=f"上榜 {z[1]} 週，最高第 {z[2]} 名") for i,z in top]),f'{BASE}{ws[0]["week"]}/og.png',[ilist(f"{y} {NAME}年度排行",[i for i,_ in top])],[(y+" 年度排行",u)],"website")
         sm.append((u,ws[0]["date"],None))
     d=ds[0];t3="、".join(nm(r["id"]) for r in d["rows"][:3])
-    title=f"國外旅遊去哪玩？每週熱門目的地 Top 10｜{NAME}";desc=f'每週整理 Threads 上最多人討論的 10 個國外旅遊目的地，細到城市。本週前三名：{t3}。附留言數和大家在問的問題。'
+    title=f"{d['date'][:4]} 國外旅遊去哪玩？每週熱門目的地 Top 10｜{NAME}";desc=f'每週整理 Threads 上最多人討論的 10 個國外旅遊目的地，細到城市。本週前三名：{t3}。附留言數和大家在問的問題。'
     arch="".join(f'<li><a href="/next-stop/{x["week"]}/">{x["range"]}</a><span>{e("、".join(nm(r["id"]) for r in x["rows"][:5]))}</span></li>' for x in ds)
     yl="<h2>年度排行</h2><ul>"+"".join(f'<li><a href="/next-stop/{y}/">{y} 熱門目的地</a></li>' for y in years)+"</ul>" if years else ""
     body=f'''<h2 style="margin-top:8px">最新一週（{d["range"]}）</h2><p>{e(d["summary"])}</p>{board(d["rows"])}
@@ -132,7 +134,7 @@ def main():
 <p><a class="cta" href="/trip-draw/?top=1">還沒決定？從這 10 個裡抽一個</a></p>{yl}
 <h2>歷史週榜</h2><ul class="arch">{arch}</ul>
 <h2>怎麼排的</h2><p>先用「旅遊推薦」「自由行」「獨旅」這類通用詞，看大家在聊哪些地方，再把候選城市用同一種搜法各搜一次，看近 7 天的 Threads 貼文。逐篇判斷是不是在講去那裡旅遊，離題、業配、重複轉貼和外文貼文都剔除。</p><p>排名看留言數加總，不看愛心，因為愛心容易被一篇漂亮照片帶走。單篇要有 15 則以上留言才採計，一個地方至少 5 篇才排名。北海道和沖繩各算一個目的地，札幌、小樽算在北海道。</p>'''
-    page("",title,desc,NAME+"：國外旅遊熱門目的地","每週整理 Threads 上最多人討論的 10 個國外旅遊目的地，細到城市。",body,f'{BASE}{d["week"]}/og.png',[{"@type":"CollectionPage","name":NAME,"url":BASE,"description":desc,"inLanguage":"zh-Hant","dateModified":d["date"]},ilist(f'{NAME} {d["range"]}',[r["id"] for r in d["rows"]])],[],"website")
+    page("",title,desc,f"{NAME}：{d['date'][:4]} 國外旅遊熱門目的地","每週整理 Threads 上最多人討論的 10 個國外旅遊目的地，細到城市。",body,f'{BASE}{d["week"]}/og.png',[{"@type":"CollectionPage","name":NAME,"url":BASE,"description":desc,"inLanguage":"zh-Hant","dateModified":d["date"]},ilist(f'{NAME} {d["range"]}',[r["id"] for r in d["rows"]])],[],"website")
     sm.insert(0,(BASE,d["date"],None))
     (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+"".join(f"  <url><loc>{u}</loc><lastmod>{m}</lastmod>"+(f"<image:image><image:loc>{i}</image:loc></image:image>" if i else "")+"</url>\n" for u,m,i in sm)+"</urlset>\n",encoding="utf-8")
     (ROOT/"game.json").write_text(json.dumps(dict(title=NAME,desc="每週 Threads 上最多人討論的 10 個國外旅遊目的地，附大家在問的問題。",cat="實用",date=d["date"]+"T16:00:00+08:00"),ensure_ascii=False)+"\n",encoding="utf-8")

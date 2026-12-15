@@ -5,6 +5,7 @@ import json,html,sys,hashlib,subprocess,pathlib,math
 from PIL import Image
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT.parent/"tools"));from dates import with_year
 BASE="https://happydog.tw/movie-rank/";NAME="脆友電影週榜"
 e=lambda s:html.escape(str(s),quote=True)
 GA='''<!--site:analytics-->
@@ -68,6 +69,7 @@ h1{{font-size:76px;font-weight:900;line-height:1.1}}p{{font-size:28px;color:#bdb
         g=p.chromium.launch().new_page(viewport={"width":1200,"height":630});g.set_content(h);g.screenshot(path=str(out))
 def main():
     ds=sorted((json.loads(f.read_text(encoding="utf-8")) for f in (ROOT/"data").glob("*-w*.json")),key=lambda d:d["week"],reverse=True)
+    for d in ds: d["range"]=with_year(d["range"],d["date"])
     for k,d in enumerate(ds):
         ns=[r["n"] for r in d["rows"]];assert ns==sorted(ns,reverse=True),d["week"]+" 沒有依討論數排序"
         out=ROOT/d["week"];out.mkdir(exist_ok=True);u=f'{BASE}{d["week"]}/'
@@ -87,7 +89,7 @@ def main():
 {nav}'''
         (out/"index.html").write_text(page(title,desc,u,u+"og.png",[art,itemlist(d,u),CRUMB(d)],body),encoding="utf-8")
     d=ds[0];u=f'{BASE}{d["week"]}/'
-    title=f"{NAME}｜本週 Threads 最多人討論的電影、評價與票房";desc="每週整理 Threads 上討論度最高的院線片與 Netflix 電影，附脆友星等、票房，好評負評各一則，歷史週榜都留著。"
+    title=f"{NAME} {d['date'][:4]}｜本週 Threads 最多人討論的電影、評價與票房";desc="每週整理 Threads 上討論度最高的院線片與 Netflix 電影，附脆友星等、票房，好評負評各一則，歷史週榜都留著。"
     arch="".join(f'<li><a href="/movie-rank/{x["week"]}/">{e(x["range"])}</a><span>{e("、".join(r["t"] for r in x["rows"][:3]))}</span></li>' for x in ds)
     body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › {NAME}</p>
 <h1>{NAME}</h1><p class="lead">{desc}每週一更新。</p>

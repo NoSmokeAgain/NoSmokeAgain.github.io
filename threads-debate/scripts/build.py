@@ -6,6 +6,7 @@ import json,html,sys,hashlib,subprocess,pathlib
 from PIL import Image
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT.parent/"tools"));from dates import with_year
 BASE="https://happydog.tw/threads-debate/"
 NAME="Threads 吵架週榜"
 e=lambda s:html.escape(str(s),quote=True)
@@ -63,6 +64,7 @@ h1{{font-size:76px;font-weight:900;line-height:1.1}}p{{font-size:28px;color:#a9a
         g=p.chromium.launch().new_page(viewport={"width":1200,"height":630});g.set_content(h);g.screenshot(path=str(out))
 def main():
     ds=sorted((json.loads(f.read_text(encoding="utf-8")) for f in (ROOT/"data").glob("*-w*.json")),key=lambda d:d["week"],reverse=True)
+    for d in ds: d["range"]=with_year(d["range"],d["date"])
     for k,d in enumerate(ds):
         ns=[r["n"] for r in d["rows"]];assert ns==sorted(ns,reverse=True),d["week"]+" 沒有依留言數排序"
         out=ROOT/d["week"];out.mkdir(exist_ok=True);u=f'{BASE}{d["week"]}/'
@@ -86,7 +88,7 @@ def main():
 {nav}'''
         (out/"index.html").write_text(page(title,desc,u,u+"og.png",[art,itemlist(d,u),CRUMB(d)],body),encoding="utf-8")
     d=ds[0];u=f'{BASE}{d["week"]}/'
-    title=f"{NAME}｜每週 Threads 網友在吵什麼";desc="每週整理 Threads 留言最多的五個爭議話題，附兩邊說法、留言數和讚數，歷史週榜都留著。"
+    title=f"{NAME} {d['date'][:4]}｜每週 Threads 網友在吵什麼";desc="每週整理 Threads 留言最多的五個爭議話題，附兩邊說法、留言數和讚數，歷史週榜都留著。"
     arch="".join(f'<li><a href="/threads-debate/{x["week"]}/">{e(x["range"])}</a><span>{e("、".join(r["t"] for r in x["rows"][:3]))}</span></li>' for x in ds)
     body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › {NAME}</p>
 <h1>{NAME}</h1><p class="lead">{desc}每週五更新。</p>
