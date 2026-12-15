@@ -189,7 +189,7 @@ def write_home(games):
     urls = [(f"{BASE}/", today)] + [(f"{BASE}/{g['slug']}/", g.get("updated", g["date"])[:10]) for g in shown]  # game.json 可寫 "updated"＝內容更新日，只影響 sitemap，不影響首頁排序
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n", encoding="utf-8")
-    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\nSitemap: {BASE}/youkong/sitemap.xml\nSitemap: {BASE}/chip-screener/sitemap.xml\nSitemap: {BASE}/michelin/sitemap.xml\nSitemap: {BASE}/michelin-kh/sitemap.xml\nSitemap: {BASE}/run-taichung/sitemap.xml\nSitemap: {BASE}/etf-top10/sitemap.xml\nSitemap: {BASE}/cvs/sitemap.xml\nSitemap: {BASE}/threads-debate/sitemap.xml\nSitemap: {BASE}/movie-rank/sitemap.xml\nSitemap: {BASE}/beauty/sitemap.xml\nSitemap: {BASE}/next-stop/sitemap.xml\n", encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\nSitemap: {BASE}/youkong/sitemap.xml\nSitemap: {BASE}/chip-screener/sitemap.xml\nSitemap: {BASE}/michelin/sitemap.xml\nSitemap: {BASE}/michelin-kh/sitemap.xml\nSitemap: {BASE}/michelin-tn/sitemap.xml\nSitemap: {BASE}/run-taichung/sitemap.xml\nSitemap: {BASE}/etf-top10/sitemap.xml\nSitemap: {BASE}/cvs/sitemap.xml\nSitemap: {BASE}/threads-debate/sitemap.xml\nSitemap: {BASE}/movie-rank/sitemap.xml\nSitemap: {BASE}/beauty/sitemap.xml\nSitemap: {BASE}/next-stop/sitemap.xml\n", encoding="utf-8")
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
     if CONF.get("domain"): (ROOT / "CNAME").write_text(CONF["domain"] + "\n", encoding="utf-8")
 

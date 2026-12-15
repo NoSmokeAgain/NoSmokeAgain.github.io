@@ -6,6 +6,7 @@
 名單有改（index.html 裡的 STARS/BIB/SEL/INFO/PRICE）就重跑：
   python michelin/scripts/build_seo.py tc   （台中）
   python michelin/scripts/build_seo.py kh   （高雄）
+  python michelin/scripts/build_seo.py tn   （台南）
 """
 import html, json, re, subprocess, datetime, sys
 from pathlib import Path
@@ -21,6 +22,11 @@ CITIES = {
                     "前鎮區": "qianzhen", "三民區": "sanmin", "左營區": "zuoying", "楠梓區": "nanzi", "鳳山區": "fengshan",
                     "橋頭區": "qiaotou", "岡山區": "gangshan", "湖內區": "hunei", "旗山區": "qishan", "美濃區": "meinong", "甲仙區": "jiaxian"},
            "bibnote": "高雄的必比登推介多半是肉燥飯、鴨肉飯、米糕、海產這類在地小吃，不少是銅板價。"},
+    "tn": {"dir": "michelin-tn", "city": "台南", "app": "台南米其林寶典", "other": ("tc", "台中米其林寶典"),
+           "slug": {"中西區": "zhongxi", "東區": "east", "北區": "north", "南區": "south", "安平區": "anping", "安南區": "annan",
+                    "仁德區": "rende", "新化區": "xinhua", "龍崎區": "longqi", "七股區": "qigu", "將軍區": "jiangjun",
+                    "北門區": "beimen", "學甲區": "xuejia", "後壁區": "houbi", "楠西區": "nanxi"},
+           "bibnote": "台南的必比登推介多半是牛肉湯、鹹粥、米糕、虱目魚、碗粿這類早餐和小吃，很多一早開賣、賣完就收。"},
 }
 C = CITIES[sys.argv[1] if len(sys.argv) > 1 else "tc"]
 CITY, APPN, DIRN = C["city"], C["app"], C["dir"]
@@ -34,7 +40,7 @@ BRAND = "開心狗 HappyDog"
 TODAY = datetime.date.today().isoformat()
 e = html.escape
 SLUG = C["slug"]
-OTHER = CITIES[C["other"][0]]["dir"], C["other"][1]
+OTHER = [(v["dir"], v["app"]) for k, v in CITIES.items() if v is not C]
 DORDER = list(SLUG)
 CATN = {"star": "星級", "bib": "必比登推介", "sel": "入選", "off": "已退榜"}
 SN = ["", "一星", "二星", "三星"]
@@ -165,7 +171,7 @@ def main_page():
                f'<p>{NOW} {CITY}米其林共 {cnt["star"] + cnt["bib"] + cnt["sel"]} 家上榜：星級 {cnt["star"]} 家、必比登推介 {cnt["bib"]} 家、入選 {cnt["sel"]} 家。'
                f'上面可以依行政區和每人預算篩選，每家都附 {data["years"][0]} 年以來的上榜紀錄和 Google 地圖導航。</p>'
                f'<h2>依行政區看{CITY}米其林</h2>' + dlinks() +
-               f'<p>另外也有：<a href="/{OTHER[0]}/">{OTHER[1]}</a>。</p>'
+               '<p>另外也有：' + '、'.join(f'<a href="/{d}/">{n}</a>' for d, n in OTHER) + '。</p>'
                '<h2>常見問題</h2>' + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq) + "</section>")
     items = [{"@type": "ListItem", "position": i + 1, "item": restaurant_ld(r)} for i, r in enumerate(cur)]
     ld = ld_script([

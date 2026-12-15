@@ -5,6 +5,7 @@ Sitemap: https://happydog.tw/youkong/sitemap.xml
 Sitemap: https://happydog.tw/chip-screener/sitemap.xml
 Sitemap: https://happydog.tw/michelin/sitemap.xml
 Sitemap: https://happydog.tw/michelin-kh/sitemap.xml
+Sitemap: https://happydog.tw/michelin-tn/sitemap.xml
 Sitemap: https://happydog.tw/run-taichung/sitemap.xml
 Sitemap: https://happydog.tw/etf-top10/sitemap.xml
 Sitemap: https://happydog.tw/cvs/sitemap.xml
