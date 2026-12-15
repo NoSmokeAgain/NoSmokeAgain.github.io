@@ -27,7 +27,7 @@ def page(title,desc,url,img,ld,body,typ="article"):
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="{typ}">
-<meta property="og:site_name" content="三分鐘遊樂場">
+<meta property="og:site_name" content="開心狗 HappyDog">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
@@ -39,7 +39,7 @@ def page(title,desc,url,img,ld,body,typ="article"):
 </head>
 <body><div class="wrap">
 {body}
-<footer>資料整理自 Threads 公開貼文，以單篇貼文的留言數排序，是用關鍵字搜尋得到的範圍，不是全站統計。留言內容經改寫、帳號已遮蔽。不收選舉口水戰，也不收攻擊特定族群的題目。<br><a href="https://happydog.tw/">三分鐘遊樂場</a>・<a href="https://www.threads.com/@happydoogielife" rel="me">Threads @happydoogielife</a></footer>
+<footer>資料整理自 Threads 公開貼文，以單篇貼文的留言數排序，是用關鍵字搜尋得到的範圍，不是全站統計。留言內容經改寫、帳號已遮蔽。不收選舉口水戰，也不收攻擊特定族群的題目。<br><a href="https://happydog.tw/">開心狗 HappyDog</a>・<a href="https://www.threads.com/@happydoogielife" rel="me">Threads @happydoogielife</a></footer>
 </div></body></html>
 '''
 def topics(d):
@@ -52,7 +52,7 @@ def topics(d):
 '''
     if d["calm"]: o+='<section><h2>留言很多，但沒吵起來</h2><ul>'+"".join(f"<li>{e(c)}</li>" for c in d["calm"])+"</ul></section>\n"
     return o
-CRUMB=lambda d=None:{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"三分鐘遊樂場","item":"https://happydog.tw/"},{"@type":"ListItem","position":2,"name":NAME,"item":BASE}]+([{"@type":"ListItem","position":3,"name":label(d),"item":f'{BASE}{d["week"]}/'}] if d else [])}
+CRUMB=lambda d=None:{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"開心狗 HappyDog","item":"https://happydog.tw/"},{"@type":"ListItem","position":2,"name":NAME,"item":BASE}]+([{"@type":"ListItem","position":3,"name":label(d),"item":f'{BASE}{d["week"]}/'}] if d else [])}
 def itemlist(d,u):return {"@type":"ItemList","name":f'{NAME} {d["range"]}',"numberOfItems":len(d["rows"]),"itemListElement":[{"@type":"ListItem","position":i+1,"name":r["t"],"url":f"{u}#t{i+1}"} for i,r in enumerate(d["rows"])]}
 def og(d,out):
     li="".join(f'<div><b>{i+1}</b>{e(r["t"])}<i>{r["n"]:,}</i></div>' for i,r in enumerate(d["rows"][:3]))
@@ -75,7 +75,7 @@ def main():
         desc=f'{d["range"]} Threads 留言最多的五個爭議話題：'+"、".join(tt)+"。兩邊說法和留言數一次看。"
         nav='<nav class="pn">'+(f'<a href="/threads-debate/{ds[k+1]["week"]}/">← 上一週 {e(ds[k+1]["range"])}</a>' if k+1<len(ds) else "<span></span>")+(f'<a href="/threads-debate/{ds[k-1]["week"]}/">下一週 {e(ds[k-1]["range"])} →</a>' if k else "")+"</nav>"
         toc='<ol class="toc">'+"".join(f'<li><a href="#t{i+1}">{e(r["t"])}</a><b>{r["n"]:,}</b></li>' for i,r in enumerate(d["rows"]))+"</ol>"
-        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydoogielife"},"publisher":{"@type":"Organization","name":"三分鐘遊樂場","url":"https://happydog.tw/"}}
+        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydoogielife"},"publisher":{"@type":"Organization","name":"開心狗 HappyDog","url":"https://happydog.tw/"}}
         body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › <a href="/threads-debate/">{NAME}</a> › {label(d)}</p>
 <h1>本週 Threads 吵什麼 <span class="dt">{e(d["range"])}</span></h1><p class="lead">{e(d["summary"])}</p><p class="meta">近 7 天 {d["posts"]} 篇貼文，<time datetime="{d["date"]}">更新於 {d["date"].replace("-","/")}</time></p>
 {toc}{topics(d)}<section><h2>圖卡版</h2><img src="card.png" width="1080" height="1350" loading="lazy" alt="{e(desc)}"></section>

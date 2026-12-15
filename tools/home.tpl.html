@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{{BRAND}}｜點開就能玩的台灣小遊戲・免下載免註冊</title>
-<meta name="description" content="{{BRAND}}：{{COUNT}} 個點開就能玩的台灣網頁小遊戲與實用工具。拿出你的手路菜、大叔下樓梯、誰是臥底、台中米其林寶典、籌碼選股…每個三分鐘，免下載、免註冊，手機直接玩。">
+<title>{{BRAND}}｜台灣小遊戲・台股工具・生活指南</title>
+<meta name="description" content="{{BRAND}}：{{N_GAME}} 個點開就能玩的台灣網頁小遊戲、{{N_INVEST}} 個每天自動更新的台股工具（籌碼選股、ETF 殖利率排行），還有台中高雄米其林、跑點地圖等生活指南。免下載、免註冊，手機直接用。">
 <link rel="canonical" href="{{BASE}}/">
 {{ICONS}}
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0a0614">
-<meta name="application-name" content="{{BRAND}}">
-<meta name="apple-mobile-web-app-title" content="{{BRAND}}">
+<meta name="application-name" content="開心狗">
+<meta name="apple-mobile-web-app-title" content="開心狗">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{BRAND}}">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:title" content="{{BRAND}}｜點開就能玩的台灣小遊戲">
-<meta property="og:description" content="{{COUNT}} 個網頁小遊戲，每個三分鐘，玩完會想傳給朋友。">
+<meta property="og:title" content="{{BRAND}}｜台灣小遊戲・台股工具・生活指南">
+<meta property="og:description" content="{{N_GAME}} 個小遊戲、{{N_INVEST}} 個台股工具、{{N_LIFE}} 份生活指南，點開就能用。">
 <meta property="og:url" content="{{BASE}}/">
 <meta property="og:image" content="{{BASE}}/assets/og-home.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -50,8 +50,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .hero h1 span{display:block;font:900 clamp(13px,2.6vw,20px) var(--disp);letter-spacing:.5em;color:var(--yel);text-shadow:0 0 12px rgba(255,225,77,.7);margin-top:12px;font-style:normal}
 .hero .sub{position:relative;margin:14px auto 0;max-width:30em;color:#e2d6ff;font-size:16px}
 .stats{position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 0}
-.stats b{font:700 13px var(--mono);letter-spacing:.08em;border:1px solid var(--line);background:var(--glass);padding:7px 12px;border-radius:4px;color:var(--ink)}
-.stats b i{font-style:normal;color:var(--pink)}
+.stats a{font:700 13px var(--mono);letter-spacing:.08em;border:1px solid var(--line);background:var(--glass);padding:7px 12px;border-radius:4px;color:var(--ink)}
+.stats a i{font-style:normal;color:var(--pink)}
 .pup{position:absolute;z-index:3;bottom:5%;left:calc(50% + 10px);width:clamp(150px,19vw,250px);animation:bob 3.4s ease-in-out infinite}
 @media (max-width:600px){.pup{left:auto;right:8%;bottom:4%}}
 .pup img{width:100%;height:auto;display:block}
@@ -64,13 +64,23 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .ctl .in::-webkit-scrollbar{display:none}
 .tab{flex:none;font:700 14px var(--cjk);color:var(--mute);background:transparent;border:1px solid rgba(157,143,191,.35);border-radius:3px;padding:7px 14px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 .tab[aria-selected=true]{color:#0a0614;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 16px rgba(0,240,255,.6)}
+.jump{flex:none;font:700 14px var(--cjk);color:var(--ink);border:1px solid rgba(157,143,191,.35);border-radius:3px;padding:7px 12px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);background:rgba(255,255,255,.03)}
+.jump i{font:700 11px var(--mono);font-style:normal;color:var(--pink);margin-left:6px}
+.jump.on{color:#0a0614;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 16px rgba(0,240,255,.6)}.jump.on i{color:#0a0614}
+.zone{scroll-margin-top:130px;margin:0 0 42px}
+.zh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin:0 0 16px}
+.zh h2{margin:2px 0 0;font-weight:900;font-style:italic;font-size:clamp(24px,4vw,32px);line-height:1.15}
+.zh h2 small{font:700 13px var(--mono);font-style:normal;color:var(--pink);margin-left:10px;vertical-align:middle}
+.zh p{margin:4px 0 0;color:#c9bde6;font-size:14px}
+.subtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.subtabs::-webkit-scrollbar{display:none}
 .q{flex:1 0 150px;min-width:150px;margin-left:auto;font:14px var(--cjk);color:var(--ink);background:rgba(255,255,255,.04);border:1px solid rgba(157,143,191,.35);border-radius:3px;padding:8px 12px;outline:none}
 .q:focus{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 0 14px rgba(255,43,214,.4)}
 .q::placeholder{color:var(--mute)}
 
 /* 任務卡 */
-main{max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
-.sec{font:700 12px var(--mono);letter-spacing:.3em;color:var(--cyan);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+main{max-width:1180px;margin:0 auto;padding:30px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.sec{font:700 12px var(--mono);letter-spacing:.3em;color:var(--cyan);margin:0;display:flex;align-items:center;gap:10px}
 .sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
 @media (min-width:720px){.cards{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}}
@@ -83,8 +93,8 @@ main{max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-ri
 .card .new{position:absolute;right:10px;top:10px;z-index:1;font:900 11px var(--disp);letter-spacing:.12em;color:#fff;background:var(--pink);padding:3px 7px;box-shadow:0 0 12px var(--pink)}
 .card .bd{padding:0 12px 12px;margin-top:-30px;position:relative;display:flex;flex-direction:column;gap:4px;flex:1}
 .card .cat{font:12px var(--mono);color:var(--cyan);letter-spacing:.15em}
-.card h2{margin:0;font-weight:900;font-style:italic;font-size:19px;line-height:1.25;letter-spacing:.01em}
-.card h2 a::after{content:"";position:absolute;inset:0;z-index:2}
+.card h3{margin:0;font-weight:900;font-style:italic;font-size:19px;line-height:1.25;letter-spacing:.01em}
+.card h3 a::after{content:"";position:absolute;inset:0;z-index:2}
 .card p{margin:0;color:#c9bde6;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card .ft{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:8px}
 .card .go{white-space:nowrap;font:900 12px var(--disp);letter-spacing:.12em;color:var(--pink);text-shadow:0 0 10px rgba(255,43,214,.6)}
@@ -94,7 +104,7 @@ main{max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-ri
 .card .sh svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* 首張大卡 */
-@media (min-width:720px){.card.hot{grid-column:span 2;grid-row:span 1;flex-direction:row}.card.hot .th{flex:0 0 46%;aspect-ratio:auto;min-height:100%}.card.hot .th::after{background:linear-gradient(90deg,transparent 60%,rgba(13,7,25,.9))}.card.hot .bd{margin:0;padding:22px 20px;justify-content:center}.card.hot h2{font-size:30px}.card.hot p{font-size:15px;-webkit-line-clamp:5}}
+@media (min-width:720px){.card.hot{grid-column:span 2;grid-row:span 1;flex-direction:row}.card.hot .th{flex:0 0 46%;aspect-ratio:auto;min-height:100%}.card.hot .th::after{background:linear-gradient(90deg,transparent 60%,rgba(13,7,25,.9))}.card.hot .bd{margin:0;padding:22px 20px;justify-content:center}.card.hot h3{font-size:30px}.card.hot p{font-size:15px;-webkit-line-clamp:5}}
 
 @media (max-width:420px){.card time{display:none}.card .go{margin-right:auto}.hero .sub{font-size:15px}}
 .card.hot .th img{object-position:left top}
@@ -159,22 +169,19 @@ footer a{color:var(--cyan)}
 </style>
 </head>
 <body>
-<header class="nav"><div class="in"><img src="/assets/icon-96.png" alt="站長狗" width="34" height="34"><span class="nm">{{BRAND}}</span><a class="feedlink" href="#feed">🦴 餵站長狗</a><span class="dom">HAPPYDOG.TW</span></div></header>
+<header class="nav"><div class="in"><img src="/assets/icon-96.png" alt="站長狗" width="34" height="34"><span class="nm">{{BRAND}}</span><a class="feedlink" href="#feed">🦴 餵站長狗</a></div></header>
 <section class="hero">
  <img class="bg" src="/assets/park.svg" alt="" aria-hidden="true">
  <div class="shade"></div>
  <div class="kick">// night city dog park</div>
- <h1>三分鐘遊樂場<span>3 MIN PLAYGROUND</span></h1>
- <p class="sub">點開就能玩的台灣網頁小遊戲。不用下載、不用註冊，每個三分鐘，玩完會想傳給朋友。</p>
- <div class="stats"><b><i>{{COUNT}}</i> 個任務</b><b>免下載</b><b>免註冊</b><b>持續更新</b></div>
- <div class="pup"><span class="say">汪！挑一個任務吧</span><img src="/assets/mascot.svg" alt="站長狗" width="300" height="240"></div>
+ <h1>開心狗<span>HAPPYDOG.TW</span></h1>
+ <p class="sub">台灣小遊戲、台股工具、生活指南。點開就能用，不用下載、不用註冊。</p>
+ <div class="stats"><a href="#game"><i>{{N_GAME}}</i> 個小遊戲</a><a href="#invest"><i>{{N_INVEST}}</i> 個台股工具</a><a href="#life"><i>{{N_LIFE}}</i> 份生活指南</a></div>
+ <div class="pup"><span class="say">汪！今天想看什麼？</span><img src="/assets/mascot.svg" alt="站長狗" width="300" height="240"></div>
 </section>
-<nav class="ctl" aria-label="分類"><div class="in" id="tabs" role="tablist">{{TABS}}<input class="q" id="q" type="search" placeholder="搜尋遊戲…" aria-label="搜尋遊戲"></div></nav>
+<nav class="ctl" aria-label="區塊"><div class="in">{{SECNAV}}<input class="q" id="q" type="search" placeholder="搜尋遊戲、工具…" aria-label="搜尋"></div></nav>
 <main>
- <div class="sec">SELECT MISSION</div>
- <div class="cards" id="cards">
-{{CARDS}}
- </div>
+{{ZONES}}
  <div class="empty" id="empty"><img src="/assets/mascot-head.svg" alt="" width="72" height="72"><br>站長狗聞了半天也找不到。換個關鍵字試試。</div>
 </main>
 <section class="feed" id="feed" aria-labelledby="feedh"><div class="in">
@@ -187,17 +194,19 @@ footer a{color:var(--cyan)}
   <div class="pay" id="pay" hidden><p>站長狗吃飽了，尾巴搖到停不下來。<br>想真的請牠吃罐罐？</p><a class="btn" id="paybtn" href="#" target="_blank" rel="noopener">🥫 請站長狗吃罐罐</a><small>透過綠界付款，金額自由。打賞是純支持，不會解鎖任何內容。</small></div>
  </div>
 </div></section>
-<footer><img class="fdog" src="/assets/mascot-head.svg" alt="站長狗" width="56" height="56"><b>MISSION LOG</b>站長狗罩這座城市。<br>每個遊戲都是一個任務，新作會出現在最前面。<br>不用登入，不收集會員資料。<br>追蹤新作：<a href="https://www.threads.net/@happydoogielife" rel="noopener">Threads @happydoogielife</a></footer>
-<div class="toast" id="toast" role="status"><img src="/assets/mascot-head.svg" alt="" width="46" height="46"><b>任務完成</b><span id="tmsg"></span></div>
+<footer><img class="fdog" src="/assets/mascot-head.svg" alt="站長狗" width="56" height="56"><b>HAPPYDOG.TW</b>開心狗｜站長狗罩這座城市。<br>新東西會出現在各區最前面。<br>不用登入，不收集會員資料。<br>追蹤新作：<a href="https://www.threads.net/@happydoogielife" rel="noopener">Threads @happydoogielife</a></footer>
+<div class="toast" id="toast" role="status"><img src="/assets/mascot-head.svg" alt="" width="46" height="46"><b>分享成功</b><span id="tmsg"></span></div>
 <script>
 const G={{GAMES}};
-const cards=[...document.querySelectorAll(".card")],tabs=[...document.querySelectorAll(".tab")],q=document.getElementById("q");
+const cards=[...document.querySelectorAll(".card")],tabs=[...document.querySelectorAll(".subtabs .tab")],zones=[...document.querySelectorAll(".zone")],q=document.getElementById("q");
 let cur="全部";
 function apply(){const k=q.value.trim().toLowerCase();let n=0;
- cards.forEach(c=>{const ok=(cur==="全部"||c.dataset.cat===cur)&&(!k||c.dataset.q.toLowerCase().includes(k));c.hidden=!ok;if(ok)n++});
+ zones.forEach(z=>{let m=0;z.querySelectorAll(".card").forEach(c=>{const ok=(z.dataset.sec!=="game"||cur==="全部"||c.dataset.cat===cur)&&(!k||c.dataset.q.toLowerCase().includes(k));c.hidden=!ok;if(ok)m++});z.hidden=!m;n+=m});
  document.getElementById("empty").style.display=n?"none":"block"}
-tabs.forEach(t=>t.addEventListener("click",()=>{cur=t.dataset.c;tabs.forEach(x=>x.setAttribute("aria-selected",x===t));apply();const m=document.querySelector("main"),y=m.getBoundingClientRect().top+scrollY-130;if(scrollY>y)scrollTo({top:y})}));
+tabs.forEach(t=>t.addEventListener("click",()=>{cur=t.dataset.c;tabs.forEach(x=>x.setAttribute("aria-selected",x===t));apply()}));
 q.addEventListener("input",apply);
+const jumps=[...document.querySelectorAll(".jump")];
+if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)jumps.forEach(j=>j.classList.toggle("on",j.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-140px 0px -60% 0px"});zones.forEach(z=>io.observe(z))}
 const now=Date.now();
 cards.forEach(c=>{const d=Date.parse(c.querySelector("time").getAttribute("datetime"));if(now-d<14*864e5){const s=document.createElement("span");s.className="new";s.textContent="NEW";c.querySelector(".th").appendChild(s)}});
 let tt;function toast(m){document.getElementById("tmsg").textContent=m;const t=document.getElementById("toast");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
