@@ -95,11 +95,11 @@ $('kpis').innerHTML=`
 $('rows').innerHTML=D.items.filter(x=>x.code!=='US').map(row).join('');
 $('ussec').textContent=`美股・前一交易日（美東 ${D.us_date}）`;
 $('us').innerHTML=D.items.filter(x=>x.code==='US').map(row).join('');
-$('macsec').textContent=`美元・黃金・美債（美東 ${D.us_date}）・比特幣（24 小時）`;
+$('macsec').textContent=`美元/台幣（台北）・黃金・美債（美東 ${D.us_date}）・比特幣（24 小時）`;
 const tile=(n,v,ch,col)=>`<div class="t"><span>${n}</span><b>${v}</b><em style="color:${col}">${ch}</em></div>`;
 $('tiles').innerHTML=(D.macro||[]).map(m=>m.missing?tile(m.name,'—','暫無資料',css('--dim')):
   m.bp!=null?tile(m.name,m.close.toFixed(2)+'%',(m.bp>0?'+':m.bp<0?'−':'')+Math.abs(m.bp).toFixed(0)+' bp',C(m.bp)):
-  tile(m.name,num(m.close,m.close>1000?1:2),pct(m.chg),C(m.chg))).join('')
+  tile(m.name,num(m.close,m.code==='USDTWD'?3:m.close>1000?1:2),pct(m.chg),C(m.chg))).join('')
   +tile('比特幣','$'+num(D.crypto.close,0),pct(D.crypto.chg),C(D.crypto.chg));
 </script>
 </body></html>

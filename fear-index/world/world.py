@@ -32,8 +32,8 @@ MARKETS = [  # (地區, 指數名, Yahoo 代號, 代碼, 交易日)
     ('美國', '那斯達克', '^IXIC', 'US', R_US),
     ('美國', '費城半導體', '^SOX', 'US', R_US),
 ]
-# 美元、黃金、美債：美東前一交易日收盤（抓不到只顯示 —，不擋發文）
-MACRO = [('美元指數', 'DX-Y.NYB', 'DXY'), ('黃金', 'GC=F', 'GOLD'), ('美債 10 年', '^TNX', 'UST10')]
+# 美元兌台幣：台北今天 16:00；黃金、美債：美東前一交易日收盤（抓不到只顯示 —，不擋發文）
+MACRO = [('美元/台幣', 'TWD=X', 'USDTWD'), ('黃金', 'GC=F', 'GOLD'), ('美債 10 年', '^TNX', 'UST10')]
 RED, GREEN, GREY = '#ff5a4e', '#3ecf8e', '#6b7078'
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
 WK = '一二三四五六日'
@@ -140,12 +140,13 @@ def stock(sym, R):
 
 
 def macro(sym):
+    ref = P if sym == 'TWD=X' else R_US
     try:
         bars = yf_bars(sym)
     except Exception as e:
         print('macro failed', sym, e); return None
-    bars = [(d, c) for d, c in bars if d <= R_US]
-    if len(bars) < 2 or bars[-1][0] < R_US - datetime.timedelta(days=4):
+    bars = [(d, c) for d, c in bars if d <= ref]
+    if len(bars) < 2 or bars[-1][0] < ref - datetime.timedelta(days=4):
         print('macro stale', sym, bars[-2:]); return None
     (d0, pv), (d1, c) = bars[-2], bars[-1]
     if sym == '^TNX' and c > 20:  # 舊格式是殖利率 ×10
@@ -220,7 +221,7 @@ if MOCK:  # 12/11 真實收盤，走勢線為示意
             mk(5064.32, 5351.09, [5150, 5210, 5260.88]), mk(3989.75, 4016.95, [3970, 3985, 3995.85]),
             mk(7066.17, 7046.57, [7190, 7230, 7257.08, 7258.07]), mk(23587.96, 23334.34, [23800, 23950, 24026.11, 24063.38])]
     data.append(mk(7012.4, 7150.2, [7300, 7250, 7200, 7180]))
-    macros = [dict(mk(99.12, 99.4, [99.8, 99.6, 99.5]), bp=None), dict(mk(4210.5, 4180.2, [4150, 4170, 4190]), bp=None),
+    macros = [dict(mk(32.415, 32.376, [32.2, 32.3, 32.35]), bp=None), dict(mk(4210.5, 4180.2, [4150, 4170, 4190]), bp=None),
               dict(mk(4.252, 4.221, [4.18, 4.2, 4.21]), bp=3.1)]
     if '--closed' in sys.argv:
         data[3] = {'closed': True, 'last': '2026-12-10'}
@@ -316,10 +317,11 @@ lines = [f'全球市場收盤（{md(P)} 週{WK[P.weekday()]}）', *hl, '',
          f'中國 滬深 300 {fmt(data[3])}',
          f'美國（{md(R_US)} 週{WK[R_US.weekday()]}）S&P 500 {fmt(data[4])}、那斯達克 {fmt(data[5])}、費半 {fmt(data[6])}',
          '、'.join(f"{x['name']} {x['close']:.2f}%（{'+' if x['bp'] >= 0 else '−'}{abs(x['bp']):.0f}bp）" if x.get('bp') is not None
+                   else f"{x['name']} {x['close']:.3f}（{pc(x['chg'])}）" if x['code'] == 'USDTWD'
                    else f"{x['name']} {pc(x['chg'])}" for x in macro_items if not x['missing']),
          f'比特幣 {pc(b["chg"])}',
          '',
-         '台北時間（UTC+8）16:00 結算：亞股為今天收盤，美股、美元、黃金、美債為前一交易日收盤，比特幣為截至 16:00 的 24 小時漲跌。',
+         '台北時間（UTC+8）16:00 結算：亞股、美元/台幣為今天收盤，美股、黃金、美債為前一交易日收盤，比特幣為截至 16:00 的 24 小時漲跌。',
          '統計觀察，非投資建議。']
 j = {'slot': 'world', 'report_date': P.isoformat(), 'us_date': R_US.isoformat(), 'cards': [card], 'topic_tag': '股市', 'text': '\n'.join(lines),
      'image_urls': [f'https://happydog.tw/fear-index/world/{P}-1.png']}
