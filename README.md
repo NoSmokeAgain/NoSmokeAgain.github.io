@@ -1,4 +1,4 @@
-# 開心狗 HappyDog
+# 快樂小狗 HappyDog
 
 ## 第一次上線
 1. GitHub 新增 repo，名稱：`nosmokeagain.github.io`（公開）。

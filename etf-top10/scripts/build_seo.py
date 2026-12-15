@@ -12,7 +12,7 @@ APP = Path(__file__).resolve().parent.parent
 MAIN = APP / "index.html"
 SITE = "https://happydog.tw"
 BASE = f"{SITE}/etf-top10"
-BRAND = "開心狗 HappyDog"
+BRAND = "快樂小狗 HappyDog"
 e = html.escape
 FN = {"m": "月配", "q": "季配", "h": "半年配", "y": "年配"}
 

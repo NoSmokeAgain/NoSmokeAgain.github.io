@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""開心狗 HappyDog site builder.
+"""快樂小狗 HappyDog site builder.
 
 Drop a folder with an index.html at the repo root (optionally a game.json) and run this.
 It fills in game.json, injects share meta, makes thumbnail + share image, and rebuilds

@@ -1,12 +1,13 @@
 {
- "brand": "開心狗 HappyDog",
+ "brand": "快樂小狗 HappyDog",
  "base": "https://happydog.tw",
  "domain": "happydog.tw",
  "donate": "",
- "short_name": "開心狗",
+ "short_name": "快樂小狗",
  "alt_names": [
-  "開心狗",
+  "快樂小狗",
   "HappyDog",
-  "開心狗 HappyDog"
+  "開心狗",
+  "三分鐘遊樂場"
  ]
 }
