@@ -408,7 +408,7 @@ def stock_view(r):
             ok = vr is not None and vr < 0.8
             v.update(state="進入買區" + ("＋量縮" if ok else ""), note="0.382～0.618 回檔區", rank=0 if ok else 1)
         else:
-            v.update(state="深回檔", note="低於 0.618，靠近失效價", rank=4)
+            v.update(state="深回檔", note=f"低於 0.618；0.786 在 {fmt(H1 - 0.786 * rng)}，跌破 {fmt(L0)} 失效", rank=4)
     else:                                   # 目前在上漲：上一段 p0(H) → p1(L)
         H0, L1 = p0[1], p1[1]
         rng = H0 - L1
@@ -431,7 +431,7 @@ def stock_view(r):
     if big_bear and v["rank"] < 5:
         v["note"] = (v.get("note", "") + "；母級空頭，只適合短打").lstrip("；")
         v["rank"] += 2
-    if v["rank"] < 5 and v.get("t1") and v.get("stop") and v["t1"] > c > v["stop"]:
+    if v["state"] in ("進入買區", "進入買區＋量縮", "起漲初段", "突破前高") and v.get("t1") and v.get("stop") and v["t1"] > c > v["stop"]:
         v["rr"] = round((v["t1"] - c) / (c - v["stop"]), 2)
     for k in ("stop", "t1", "t2"):
         if k in v:
