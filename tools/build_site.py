@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""三分鐘遊樂場 site builder.
+"""開心狗 HappyDog site builder.
 
 Drop a folder with an index.html at the repo root (optionally a game.json) and run this.
 It fills in game.json, injects share meta, makes thumbnail + share image, and rebuilds
@@ -121,15 +121,42 @@ h1{margin:0;font-weight:900;font-size:{{FS}}px;line-height:1.15}p{margin:0;font-
 
 SHARE_SVG = '<svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>'
 
-def card(i, g, hot):
+SECS = [  # 首頁三大區：key, 標題, 英文小字, 一句話, 卡片按鈕字
+    ("game", "小遊戲", "GAMES", "點開就能玩，每個三分鐘，玩完會想傳給朋友。", "開始玩 ▶"),
+    ("invest", "台股工具", "STOCK TOOLS", "每天收盤後自動更新：籌碼、ETF、點位，免費看。", "打開 ▶"),
+    ("life", "生活指南", "CITY GUIDE", "米其林、跑點、週年慶，還有每週 Threads 話題榜。", "去看看 ▶"),
+]
+
+def sec_of(g):
+    """game.json 可寫 "sec" 指定區塊；沒寫就用分類判斷：台股→台股工具、實用→生活指南、其他→小遊戲"""
+    return g.get("sec") or {"台股": "invest", "實用": "life"}.get(g["cat"], "game")
+
+def card(i, g, hot, go="開始玩 ▶"):
     e = lambda x: html.escape(x, quote=True)
     sl, t, ds, c, d = g["slug"], e(g["title"]), e(g["desc"]), e(g["cat"]), g["date"]
     return (f'<article class="card{" hot" if hot else ""}" data-cat="{c}" data-q="{t} {ds} {c}">'
-            f'<div class="th"><img src="./assets/thumbs/{sl}.jpg" alt="{t} 遊戲畫面" width="390" height="600"{"" if i < 4 else " loading=\"lazy\""}>'
+            f'<div class="th"><img src="./assets/thumbs/{sl}.jpg" alt="{t} 畫面" width="390" height="600"{"" if i < 4 else " loading=\"lazy\""}>'
             f'<span class="no">#{i + 1:02d}</span></div>'
-            f'<div class="bd"><span class="cat">// {c}</span><h2><a href="./{sl}/">{t}</a></h2><p>{ds}</p>'
-            f'<div class="ft"><span class="go">開始任務 ▶</span><time datetime="{d}">{d[:10].replace("-", ".")}</time>'
+            f'<div class="bd"><span class="cat">// {c}</span><h3><a href="./{sl}/">{t}</a></h3><p>{ds}</p>'
+            f'<div class="ft"><span class="go">{go}</span><time datetime="{d}">{d[:10].replace("-", ".")}</time>'
             f'<button class="sh" type="button" data-s="{sl}" aria-label="分享 {t}">{SHARE_SVG}</button></div></div></article>')
+
+def sections(shown):
+    out, counts = [], {}
+    for key, name, en, lead, go in SECS:
+        items = [g for g in shown if sec_of(g) == key]
+        counts[key] = len(items)
+        if not items: continue
+        sub = ""
+        if key == "game":
+            cats = ["全部"] + list(dict.fromkeys(g["cat"] for g in items))
+            sub = '<div class="subtabs" role="tablist" aria-label="遊戲分類">' + "".join(
+                f'<button class="tab" role="tab" type="button" aria-selected="{str(c == "全部").lower()}" data-c="{html.escape(c)}">{html.escape(c)}</button>' for c in cats) + "</div>"
+        cards = "\n".join(card(i, g, key == "game" and i == 0, go) for i, g in enumerate(items))
+        out.append(f'<section class="zone" id="{key}" data-sec="{key}" aria-labelledby="h-{key}">'
+                   f'<div class="zh"><div><div class="sec">{en}</div><h2 id="h-{key}">{name}<small>{len(items)}</small></h2><p>{lead}</p></div>{sub}</div>'
+                   f'<div class="cards">\n{cards}\n</div></section>')
+    return "\n".join(out), counts
 
 def write_home(games):
     have = {g["slug"] for g in games}
@@ -140,19 +167,20 @@ def write_home(games):
     games.sort(key=lambda g: g["date"], reverse=True)
     shown = [g for g in games if not g.get("hidden")]  # game.json 寫 "hidden": true＝下架，不上首頁與 sitemap
     data = [{k: g[k] for k in ("slug", "title", "desc", "cat", "date")} for g in shown]
-    cats = ["全部"] + list(dict.fromkeys(g["cat"] for g in shown))
-    tabs = "".join(f'<button class="tab" role="tab" type="button" aria-selected="{str(c == "全部").lower()}" data-c="{html.escape(c)}">{html.escape(c)}</button>' for c in cats)
+    zones, counts = sections(shown)
+    secnav = "".join(f'<a class="jump" href="#{k}">{n}<i>{counts[k]}</i></a>' for k, n, *_ in SECS if counts.get(k))
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebSite", "@id": f"{BASE}/#website", "url": f"{BASE}/", "name": BRAND, "alternateName": ["三分鐘遊樂場 happydog.tw", CONF["domain"]], "inLanguage": "zh-Hant"},
-        {"@type": "ItemList", "name": f"{BRAND} 遊戲列表", "itemListElement": [
+        {"@type": "WebSite", "@id": f"{BASE}/#website", "url": f"{BASE}/", "name": BRAND, "alternateName": CONF.get("alt_names", []) + [CONF["domain"]], "inLanguage": "zh-Hant"},
+        {"@type": "ItemList", "name": f"{BRAND} 內容列表", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "url": f"{BASE}/{g['slug']}/", "name": g["title"]} for i, g in enumerate(shown)]}]}
     t = (ROOT / "tools/home.tpl.html").read_text(encoding="utf-8")
     t = (t.replace("{{BASE}}", BASE).replace("{{ICONS}}", ICON).replace("{{BRAND}}", BRAND).replace("{{COUNT}}", str(len(shown)))
-          .replace("{{TABS}}", tabs).replace("{{FEED_SVG}}", feed_svg()).replace("{{DONATE}}", html.escape(CONF.get("donate", ""), quote=True)).replace("{{CARDS}}", "\n".join(card(i, g, i == 0) for i, g in enumerate(shown)))
+          .replace("{{N_GAME}}", str(counts.get("game", 0))).replace("{{N_INVEST}}", str(counts.get("invest", 0))).replace("{{N_LIFE}}", str(counts.get("life", 0)))
+          .replace("{{SECNAV}}", secnav).replace("{{ZONES}}", zones).replace("{{FEED_SVG}}", feed_svg()).replace("{{DONATE}}", html.escape(CONF.get("donate", ""), quote=True))
           .replace("{{JSONLD}}", json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))
           .replace("{{GAMES}}", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     (ROOT / "index.html").write_text(t, encoding="utf-8")
-    (ROOT / "site.webmanifest").write_text(json.dumps({"name": BRAND, "short_name": BRAND, "start_url": "/", "display": "standalone",
+    (ROOT / "site.webmanifest").write_text(json.dumps({"name": BRAND, "short_name": CONF.get("short_name", BRAND), "start_url": "/", "display": "standalone",
         "background_color": "#0a0614", "theme_color": "#0a0614", "icons": [
             {"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
             {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"},

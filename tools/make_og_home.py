@@ -27,7 +27,7 @@ h1{{margin:14px 0 0;font-weight:900;font-style:italic;font-size:84px;line-height
 .dog{{position:absolute;left:420px;bottom:20px;width:270px}}
 .c img{{width:100%;height:100%;object-fit:cover;object-position:top}}
 </style></head><body><img class="park" src="{park}"><div class="shade"></div>
-<div class="l"><div class="k">// WELCOME TO NIGHT CITY</div><h1>三分鐘遊樂場</h1><div class="s">3 MIN PLAYGROUND</div><div class="p">點開就能玩・免下載・免註冊</div></div>
+<div class="l"><div class="k">// HAPPYDOG.TW</div><h1>開心狗</h1><div class="s">HAPPYDOG</div><div class="p">小遊戲・台股工具・生活指南</div></div>
 <div class="cs">{cards}</div><img class="dog" src="{dog}"><div class="d">HAPPYDOG.TW</div></body></html>"""
 with sync_playwright() as pw:
     b = pw.chromium.launch(); p = b.new_page(viewport={"width": 1200, "height": 630})

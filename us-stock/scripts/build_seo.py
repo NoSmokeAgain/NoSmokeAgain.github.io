@@ -11,7 +11,7 @@ APP = Path(__file__).resolve().parent.parent
 MAIN = APP / "index.html"
 URL = "https://happydog.tw/us-stock/"
 SITE = "https://happydog.tw"
-BRAND = "三分鐘遊樂場"
+BRAND = "開心狗 HappyDog"
 e = html.escape
 JS = r"""
 const fs=require('fs');const s=fs.readFileSync(process.argv[1],'utf8');
