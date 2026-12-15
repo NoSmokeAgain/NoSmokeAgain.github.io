@@ -11,30 +11,35 @@ body{width:1080px;height:1350px;background:var(--bg);color:var(--text);font-fami
 .kicker i{width:14px;height:14px;background:var(--accent);border-radius:3px}
 .date{font-size:26px;color:var(--muted);letter-spacing:1px}
 .date b{color:var(--text);font-weight:700;margin-right:12px}
-h1{font-size:80px;font-weight:900;letter-spacing:1px;margin-top:18px;line-height:1.1}
+h1{font-size:72px;font-weight:900;letter-spacing:1px;margin-top:18px;line-height:1.1}
 .sub{font-size:27px;color:var(--muted);margin-top:10px}
-.kpis{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:16px;margin-top:32px}
-.k{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 24px;height:124px;display:flex;flex-direction:column;justify-content:space-between}
+.kpis{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:16px;margin-top:24px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 22px;height:104px;display:flex;flex-direction:column;justify-content:space-between}
 .k span{font-size:21px;color:var(--muted);letter-spacing:1px}
 .k b{font-size:34px;font-weight:800;white-space:nowrap}
 .k em{font-style:normal;font-size:22px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .k .row2{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .thead,.r{display:grid;grid-template-columns:350px 210px 170px 1fr;align-items:center}
-.thead{margin-top:30px;padding:0 4px 12px;border-bottom:1px solid var(--line);font-size:20px;color:var(--dim);letter-spacing:2px}
+.thead{margin-top:20px;padding:0 4px 12px;border-bottom:1px solid var(--line);font-size:20px;color:var(--dim);letter-spacing:2px}
 .thead span:nth-child(2),.thead span:nth-child(4){text-align:right}
 .thead span:nth-child(3){text-align:center}
-.r{height:88px;padding:0 4px;border-bottom:1px solid var(--line)}
+.r{height:74px;padding:0 4px;border-bottom:1px solid var(--line)}
 .mk{display:flex;align-items:center;gap:18px}
 .badge{width:62px;height:36px;border:1.5px solid #2a313c;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;letter-spacing:1.5px;color:#c8ced6;background:#0e1218;flex:none}
-.mk b{display:block;font-size:32px;font-weight:800;line-height:1.15}
+.mk b{display:block;font-size:29px;font-weight:800;line-height:1.15}
 .mk small{display:block;font-size:21px;color:var(--muted);margin-top:2px}
 .px{text-align:right}
-.px b{display:block;font-size:31px;font-weight:700;letter-spacing:.5px}
+.px b{display:block;font-size:28px;font-weight:700;letter-spacing:.5px}
 .px small{display:block;font-size:20px;margin-top:2px}
 .sp{display:flex;justify-content:center}
 .chg{display:flex;justify-content:flex-end}
-.pill{min-width:176px;height:54px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:800;color:#fff;letter-spacing:.5px}
-.sec{margin-top:18px;font-size:20px;color:var(--dim);letter-spacing:3px;padding:0 4px 10px;border-bottom:1px solid var(--line)}
+.pill{min-width:170px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:800;color:#fff;letter-spacing:.5px}
+.sec{margin-top:14px;font-size:20px;color:var(--dim);letter-spacing:3px;padding:0 4px 10px;border-bottom:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.t{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.t span{display:block;font-size:19px;color:var(--muted)}
+.t b{display:block;font-size:28px;font-weight:800;margin-top:4px;white-space:nowrap}
+.t em{display:block;font-style:normal;font-size:22px;font-weight:700;margin-top:2px;white-space:nowrap}
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:19px;color:var(--dim);line-height:1.6}
 .foot .brand{font-size:22px;color:var(--muted);font-weight:700;letter-spacing:2px;text-align:right}
 </style></head><body>
@@ -46,8 +51,8 @@ h1{font-size:80px;font-weight:900;letter-spacing:1px;margin-top:18px;line-height
 <div id="rows"></div>
 <div class="sec" id="ussec"></div>
 <div id="us"></div>
-<div class="sec">加密貨幣・截至台北 16:00（UTC 08:00）的 24 小時</div>
-<div id="crypto"></div>
+<div class="sec" id="macsec"></div>
+<div class="tiles" id="tiles"></div>
 <div class="foot">
   <div>資料：Yahoo Finance・騰訊財經・Coinbase　股市為各市場當地交易日收盤<br>漲紅跌綠｜統計觀察，非投資建議</div>
 </div>
@@ -72,11 +77,11 @@ function spark(arr,color){
    <circle cx="${lx}" cy="${ly}" r="4.5" fill="${color}"/></svg>`;
 }
 function row(x){
-  if(x.closed) return `<div class="r"><div class="mk"><div class="badge">${x.code}</div><div><b>${x.region}</b><small>${x.name}</small></div></div>
+  if(x.closed) return `<div class="r"><div class="mk"><div class="badge">${x.badge||x.code}</div><div><b>${x.region}</b><small>${x.name}</small></div></div>
    <div class="px"><b style="color:var(--dim)">—</b><small style="color:var(--dim)">${x.last?'上次收盤 '+x.last:''}</small></div><div class="sp"></div>
    <div class="chg"><div class="pill" style="background:#1d232c;color:var(--muted)">休市</div></div></div>`;
   const c=C(x.chg);
-  return `<div class="r"><div class="mk"><div class="badge">${x.code}</div><div><b>${x.region}</b><small>${x.name}</small></div></div>
+  return `<div class="r"><div class="mk"><div class="badge">${x.badge||x.code}</div><div><b>${x.region}</b><small>${x.name}</small></div></div>
    <div class="px"><b>${num(x.close)}</b><small style="color:${c}">${pts(x.close-x.prev)}</small></div>
    <div class="sp">${spark(x.spark,c)}</div>
    <div class="chg"><div class="pill" style="background:${c}">${pct(x.chg)}</div></div></div>`;
@@ -90,6 +95,11 @@ $('kpis').innerHTML=`
 $('rows').innerHTML=D.items.filter(x=>x.code!=='US').map(row).join('');
 $('ussec').textContent=`美股・前一交易日（美東 ${D.us_date}）`;
 $('us').innerHTML=D.items.filter(x=>x.code==='US').map(row).join('');
-$('crypto').innerHTML=row(D.crypto);
+$('macsec').textContent=`美元・黃金・美債（美東 ${D.us_date}）・比特幣（24 小時）`;
+const tile=(n,v,ch,col)=>`<div class="t"><span>${n}</span><b>${v}</b><em style="color:${col}">${ch}</em></div>`;
+$('tiles').innerHTML=(D.macro||[]).map(m=>m.missing?tile(m.name,'—','暫無資料',css('--dim')):
+  m.bp!=null?tile(m.name,m.close.toFixed(2)+'%',(m.bp>0?'+':m.bp<0?'−':'')+Math.abs(m.bp).toFixed(0)+' bp',C(m.bp)):
+  tile(m.name,num(m.close,m.close>1000?1:2),pct(m.chg),C(m.chg))).join('')
+  +tile('比特幣','$'+num(D.crypto.close,0),pct(D.crypto.chg),C(D.crypto.chg));
 </script>
 </body></html>

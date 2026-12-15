@@ -30,7 +30,10 @@ MARKETS = [  # (地區, 指數名, Yahoo 代號, 代碼, 交易日)
     ('中國', '滬深 300', '000300.SS', 'CN', P),
     ('美國', 'S&P 500', '^GSPC', 'US', R_US),
     ('美國', '那斯達克', '^IXIC', 'US', R_US),
+    ('美國', '費城半導體', '^SOX', 'US', R_US),
 ]
+# 美元、黃金、美債：美東前一交易日收盤（抓不到只顯示 —，不擋發文）
+MACRO = [('美元指數', 'DX-Y.NYB', 'DXY'), ('黃金', 'GC=F', 'GOLD'), ('美債 10 年', '^TNX', 'UST10')]
 RED, GREEN, GREY = '#ff5a4e', '#3ecf8e', '#6b7078'
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
 WK = '一二三四五六日'
@@ -136,6 +139,22 @@ def stock(sym, R):
     return {'closed': True, 'last': last[-1][0].isoformat() if last else None}
 
 
+def macro(sym):
+    try:
+        bars = yf_bars(sym)
+    except Exception as e:
+        print('macro failed', sym, e); return None
+    bars = [(d, c) for d, c in bars if d <= R_US]
+    if len(bars) < 2 or bars[-1][0] < R_US - datetime.timedelta(days=4):
+        print('macro stale', sym, bars[-2:]); return None
+    (d0, pv), (d1, c) = bars[-2], bars[-1]
+    if sym == '^TNX' and c > 20:  # 舊格式是殖利率 ×10
+        c, pv = c / 10, pv / 10
+    print(sym, d1, round(c, 3))
+    return {'close': c, 'prev': pv, 'chg': (c / pv - 1) * 100, 'bp': (c - pv) * 100 if sym == '^TNX' else None,
+            'date': d1.isoformat(), 'spark': [x for _, x in bars[-6:]]}
+
+
 def btc():
     """截至 T 的 24 小時漲跌；走勢線為前 5 天每天同一時間的價格。"""
     end = T.astimezone(datetime.timezone.utc)
@@ -200,12 +219,16 @@ if MOCK:  # 12/11 真實收盤，走勢線為示意
     data = [mk(36814.39, 38880.12, [38100, 38400, 38633.29]), mk(57564.61, 59814.04, [58600, 59000, 59354.99]),
             mk(5064.32, 5351.09, [5150, 5210, 5260.88]), mk(3989.75, 4016.95, [3970, 3985, 3995.85]),
             mk(7066.17, 7046.57, [7190, 7230, 7257.08, 7258.07]), mk(23587.96, 23334.34, [23800, 23950, 24026.11, 24063.38])]
+    data.append(mk(7012.4, 7150.2, [7300, 7250, 7200, 7180]))
+    macros = [dict(mk(99.12, 99.4, [99.8, 99.6, 99.5]), bp=None), dict(mk(4210.5, 4180.2, [4150, 4170, 4190]), bp=None),
+              dict(mk(4.252, 4.221, [4.18, 4.2, 4.21]), bp=3.1)]
     if '--closed' in sys.argv:
         data[3] = {'closed': True, 'last': '2026-12-10'}
     b = mk(46934.52, 46882.9, [45200, 46100, 47300, 46500])
     sectors = {'電子': -5.62, '半導體': -5.9, '金融保險': -3.21, '航運': -7.12, '生技醫療': -1.1, '塑膠': -4.0}
 else:
     data = [stock(m[2], m[4]) for m in MARKETS]
+    macros = [macro(m[1]) for m in MACRO]
     b = btc()
     sectors = {} if data[0].get('closed') else tw_sectors()
     print('sectors', sectors)
@@ -218,15 +241,16 @@ md = lambda d: f'{d.month}/{d.day}'
 items = []
 for (region, name, sym, code, rd), d in zip(MARKETS, data):
     note = f'{md(rd)} 週{WK[rd.weekday()]}' if rd != P else ''
-    items.append(dict(d, region=region, name=name, code=code, note=note,
+    items.append(dict(d, region=region, name=name, code=code, badge='SOX' if sym == '^SOX' else code, note=note,
                       last=md(datetime.date.fromisoformat(d['last'])) if d.get('last') else ''))
 crypto = dict(b, region='比特幣', name='BTC / USD', code='BTC')
+macro_items = [dict(m or {}, name=n, code=c, missing=m is None) for (n, _, c), m in zip(MACRO, macros)]
 open_ = [x for x in items if not x.get('closed')]
 up, down = sum(x['chg'] > 0 for x in open_), sum(x['chg'] < 0 for x in open_)
 best, worst = max(open_, key=lambda x: x['chg']), min(open_, key=lambda x: x['chg'])
 nm = lambda x: x['name'] if x['region'] == '美國' else f"{x['region']} {x['name']}"
 card = {'date': f'{P:%Y.%m.%d}', 'wk': '週' + WK[P.weekday()], 'items': items, 'crypto': crypto,
-        'us_date': f'{md(R_US)} 週{WK[R_US.weekday()]}',
+        'us_date': f'{md(R_US)} 週{WK[R_US.weekday()]}', 'macro': macro_items,
         'breadth': {'up': up, 'down': down, 'closed': len(items) - len(open_)},
         'best': {'name': nm(best), 'chg': best['chg']}, 'worst': {'name': nm(worst), 'chg': worst['chg']}}
 
@@ -234,7 +258,7 @@ fmt = lambda d: '休市' if d.get('closed') else pc(d['chg'])
 # 重點句：只用數字判斷，不加主觀看法
 SHORT = {'TW': '台股', 'JP': '日股', 'KR': '韓股', 'CN': '陸股'}
 asia = [x for x in items if x['code'] != 'US' and not x.get('closed')]
-us = [x for x in items if x['code'] == 'US' and not x.get('closed')]
+us = [x for x in items if x['code'] == 'US' and x['name'] != '費城半導體' and not x.get('closed')]
 
 
 def over(vals):  # 共同超過的門檻（5% 或 3%）
@@ -290,10 +314,12 @@ lines = [f'全球市場收盤（{md(P)} 週{WK[P.weekday()]}）', *hl, '',
          f'日本 日經 225 {fmt(data[1])}',
          f'韓國 KOSPI {fmt(data[2])}',
          f'中國 滬深 300 {fmt(data[3])}',
-         f'美國（{md(R_US)} 週{WK[R_US.weekday()]}）S&P 500 {fmt(data[4])}、那斯達克 {fmt(data[5])}',
+         f'美國（{md(R_US)} 週{WK[R_US.weekday()]}）S&P 500 {fmt(data[4])}、那斯達克 {fmt(data[5])}、費半 {fmt(data[6])}',
+         '、'.join(f"{x['name']} {x['close']:.2f}%（{'+' if x['bp'] >= 0 else '−'}{abs(x['bp']):.0f}bp）" if x.get('bp') is not None
+                   else f"{x['name']} {pc(x['chg'])}" for x in macro_items if not x['missing']),
          f'比特幣 {pc(b["chg"])}',
          '',
-         '台北時間（UTC+8）16:00 結算：亞股為今天收盤，美股為前一交易日收盤，比特幣為截至 16:00 的 24 小時漲跌。',
+         '台北時間（UTC+8）16:00 結算：亞股為今天收盤，美股、美元、黃金、美債為前一交易日收盤，比特幣為截至 16:00 的 24 小時漲跌。',
          '統計觀察，非投資建議。']
 j = {'slot': 'world', 'report_date': P.isoformat(), 'us_date': R_US.isoformat(), 'cards': [card], 'topic_tag': '股市', 'text': '\n'.join(lines),
      'image_urls': [f'https://happydog.tw/fear-index/world/{P}-1.png']}
