@@ -44,7 +44,8 @@ jobs:
         run: |
           git config user.name "chip-bot"
           git config user.email "chip-bot@users.noreply.github.com"
-          git add chip-screener/data chip-screener/daily chip-screener/stock chip-screener/weekly chip-screener/sitemap.xml
+          python tools/roll_year.py  # 跨年時更新標題年份
+          git add chip-screener/index.html etf-top10/index.html wave/index.html chip-screener/data chip-screener/daily chip-screener/stock chip-screener/weekly chip-screener/sitemap.xml
           git diff --cached --quiet && exit 0
           git commit -m "籌碼資料 $(TZ=Asia/Taipei date +%F)"
           git pull --rebase origin main
