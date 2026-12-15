@@ -12,12 +12,16 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1120px;margin:0 auto;padding:26px 18px 60px}
-header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:22px;margin:0;letter-spacing:.04em}
 h2{font-size:16px;margin:0 0 12px}
 .meta{color:var(--mute);font-size:13px}
+.live{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--mute)}
+.live.on{color:#ff8a8a;border-color:#6b2c2c}.live.on::before{content:"● "}
+button.btn{background:var(--chip);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 12px;font-size:13px;cursor:pointer}
+button.btn:hover{border-color:#3a3f47}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:18px}
-.top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .px{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
 .chg{font-size:15px;font-variant-numeric:tabular-nums}
 .pill{padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid}
@@ -40,8 +44,10 @@ td:first-child,th:first-child{text-align:left}
 tr.row{cursor:pointer}tr.row:hover td{background:#171a1f}
 tr.detail td{background:#0f1114;text-align:left;white-space:normal}
 .up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}
-.fan dt{color:var(--mute);font-size:12px;margin-top:8px}.fan dd{margin:2px 0 0}
-.fan table td{font-size:13px}
+.search{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.search input{background:#0e1013;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 10px;font-size:14px;width:150px}
+.mine{font-size:11px;color:var(--blue);margin-left:4px}
+.x{color:var(--dim);cursor:pointer;margin-left:6px}.x:hover{color:var(--text)}
 details.help{margin-top:18px;color:var(--mute)}details.help summary{cursor:pointer}
 details.help li{margin:4px 0}
 .scroll{overflow-x:auto}
@@ -49,122 +55,219 @@ details.help li{margin:4px 0}
 </head>
 <body>
 <div class="wrap">
-<header><h1>波浪點位</h1><span class="meta" id="upd">載入中…</span></header>
-<p class="meta">用擺盪高低點＋斐波那契算出觸發價、買區、失效價。每個交易日收盤後自動更新。只供自己判斷參考。</p>
+<header><h1>波浪點位</h1><span class="live" id="live">載入中…</span><button class="btn" id="refresh">更新報價</button></header>
+<p class="meta">用擺盪高低點＋斐波那契，算出大盤與個股的觸發價、買區、失效價。盤中套用即時成交價重算。只供自己判斷參考。</p>
 
-<section class="card" id="mkt"></section>
-<section class="card fan" id="fan"></section>
+<section class="card" id="mkt"><p class="meta">計算中…</p></section>
+
 <section class="card">
   <h2>個股進場位置</h2>
+  <div class="search"><input id="q" placeholder="輸入代號，如 2330" inputmode="numeric" maxlength="6"><button class="btn" id="go">查詢</button><span class="meta" id="qmsg"></span></div>
   <div class="scroll"><table id="stk"><thead><tr>
-    <th>股票</th><th>收盤</th><th>狀態</th><th>買區</th><th>失效價</th><th>目標 T1</th><th>T2</th><th>風報比</th><th>量能</th>
+    <th>股票</th><th>現價</th><th>狀態</th><th>買區</th><th>失效價</th><th>目標 T1</th><th>T2</th><th>風報比</th><th>量能</th>
   </tr></thead><tbody></tbody></table></div>
-  <p class="meta">點一列看圖與說明。觀察名單在 wave/watchlist.json。</p>
+  <p class="meta">點一列看圖與價位表。查詢過的股票會留在這台裝置上。</p>
 </section>
 
 <details class="help"><summary>判斷規則</summary>
 <ul>
 <li>擺盪分兩級：子級（短波段）門檻＝近 20 日平均振幅 ×2（3%～12%），母級＝子級 ×2.2。</li>
-<li>多方觸發＝子級最近一個高於現價的擺盪高點；空方觸發＝最近一個低於現價的擺盪低點。以收盤價確認。</li>
+<li>多方觸發＝最近一個高於現價的子級高點；空方觸發＝最近一個低於現價的子級低點。以收盤確認，盤中只當參考。</li>
 <li>有效重疊 0.7：反彈超過前一段跌幅 0.7，代表下跌推動被化解（反之亦然）。</li>
 <li>大盤傾向：母級、子級結構各 ±1，越過 0.7 重疊再 ±1；≥2 偏多、≤−2 偏空，其餘震盪。</li>
 <li>個股買區＝上一段漲幅的 0.382～0.618 回檔；失效價＝起漲點；T1＝前高，T2＝等幅（1 倍）。回檔量能低於上一段 0.8 倍＝量縮。</li>
 <li>突破前高的股票不追，等回測前高不破。母級空頭的股票只適合短打，排序往後。</li>
-<li>波浪名稱（第幾浪）不自動判斷；fanny 的價位是台指期，與指數有價差，看相對位置。</li>
+<li>盤中把當天的即時開高低收當成一根日K加進去計算，收盤後以證交所／櫃買中心收盤資料為準。</li>
 </ul></details>
 </div>
 
 <script>
+const FN='https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/wave-quote';
 const $=s=>document.querySelector(s);
 const f=(v,d)=>v==null?'—':Number(v).toLocaleString('zh-TW',{maximumFractionDigits:d??2});
 const pct=v=>v==null?'':(v>0?'+':'')+v.toFixed(2)+'%';
 const cls=v=>v>0?'up':v<0?'down':'mute';
+const r2=v=>Math.round(v*100)/100;
 
+/* ---------------- 計算 ---------------- */
+function atrPct(b,n=20){const t=[];for(let i=1;i<b.length;i++){const[h,l,pc]=[b[i][2],b[i][3],b[i-1][4]];t.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc))/pc)}
+  const s=t.slice(-n);return s.length?s.reduce((a,x)=>a+x,0)/s.length:0.02}
+function zigzag(b,pct){
+  const H=b.map(x=>x[2]),L=b.map(x=>x[3]),piv=[];let up=null,hi=0,lo=0;
+  for(let i=1;i<b.length;i++){
+    if(up===null){if(H[i]>H[hi])hi=i;if(L[i]<L[lo])lo=i;
+      if(H[hi]>=L[lo]*(1+pct)&&lo<hi){piv.push([lo,L[lo],'L']);up=true}
+      else if(L[lo]<=H[hi]*(1-pct)&&hi<lo){piv.push([hi,H[hi],'H']);up=false}}
+    else if(up){if(H[i]>=H[hi])hi=i;else if(L[i]<=H[hi]*(1-pct)){piv.push([hi,H[hi],'H']);up=false;lo=i}}
+    else{if(L[i]<=L[lo])lo=i;else if(H[i]>=L[lo]*(1+pct)){piv.push([lo,L[lo],'L']);up=true;hi=i}}}
+  const cur=up===true?[hi,H[hi],'H']:up===false?[lo,L[lo],'L']:null;return[piv,cur]}
+function trendOf(piv){const hs=piv.filter(p=>p[2]=='H').slice(-2).map(p=>p[1]),ls=piv.filter(p=>p[2]=='L').slice(-2).map(p=>p[1]);
+  if(hs.length<2||ls.length<2)return'不明';if(hs[1]>hs[0]&&ls[1]>ls[0])return'多頭';if(hs[1]<hs[0]&&ls[1]<ls[0])return'空頭';return'震盪'}
+function avgVol(b,a,z){const s=b.slice(a,z+1).map(x=>x[5]).filter(x=>x);return s.length?s.reduce((p,x)=>p+x,0)/s.length:0}
+function degree(b,pct,label){
+  const[piv,cur]=zigzag(b,pct),close=b[b.length-1][4],last=b.length-1;
+  const d={label,pct:+(pct*100).toFixed(1),trend:trendOf(piv),pivots:piv.slice(-8).map(([i,p,t])=>[b[i][0],r2(p),t]),levels:[]};
+  if(cur)d.extreme=[b[cur[0]][0],r2(cur[1]),cur[2]];
+  if(piv.length<3)return d;
+  const p1=piv[piv.length-1],p0=piv[piv.length-2],dir=p1[2]=='H'?'down':'up',prev=Math.abs(p1[1]-p0[1]);
+  d.leg={dir,from:[b[p1[0]][0],r2(p1[1])],bars:last-p1[0]};
+  const vn=avgVol(b,p1[0]+1,last),vp=avgVol(b,p0[0]+1,p1[0]);d.volRatio=vp?+(vn/vp).toFixed(2):null;
+  const L=d.levels;
+  for(const r of[0.382,0.5,0.618,0.786])L.push(dir=='down'?{p:p1[1]-r*prev,k:`${label}回撤 ${r}`}:{p:p1[1]+r*prev,k:`${label}反彈 ${r}`});
+  const a=Math.abs(piv[piv.length-2][1]-piv[piv.length-3][1]);
+  for(const r of[1,1.618]){const p=dir=='down'?p1[1]-r*a:p1[1]+r*a;if(p>0)L.push({p,k:`${label}等幅 ${r}`})}
+  const cand=cur?piv.concat([cur]):piv;
+  const hs=cand.filter(x=>x[2]=='H'&&x[1]>close),ls=cand.filter(x=>x[2]=='L'&&x[1]<close);
+  if(hs.length){const h=hs[hs.length-1];d.bull={p:r2(h[1]),date:b[h[0]][0]};L.push({p:h[1],k:`${label}前高`})}
+  if(ls.length){const l=ls[ls.length-1];d.bear={p:r2(l[1]),date:b[l[0]][0]};L.push({p:l[1],k:`${label}前低`})}
+  if(dir=='up'&&p0[2]=='H')d.ov=r2(p1[1]+0.7*prev);else if(dir=='down'&&p0[2]=='L')d.ov=r2(p1[1]-0.7*prev);
+  L.forEach(x=>x.p=r2(x.p));return d}
+function confluence(levels,close,tol=0.006){
+  const pts=[...levels].sort((a,b)=>a.p-b.p),gs=[];let cur=[];
+  for(const x of pts){if(cur.length&&(x.p-cur[0].p)/close>tol){gs.push(cur);cur=[]}cur.push(x)}if(cur.length)gs.push(cur);
+  return gs.filter(g=>g.length>=2&&new Set(g.map(x=>x.k.slice(0,2))).size>=2).map(g=>({lo:g[0].p,hi:g[g.length-1].p}))}
+function analyze(s){
+  const b=s.bars;if(b.length<60)return null;
+  const a=atrPct(b),child=Math.min(Math.max(2*a,0.03),0.12),mother=Math.min(child*2.2,0.3);
+  const sub=degree(b,child,'子級'),big=degree(b,mother,'母級'),close=b[b.length-1][4];
+  return{code:s.code,name:s.name,date:b[b.length-1][0],close,chg:b.length>1?(close/b[b.length-2][4]-1)*100:0,
+    sub,big,zones:confluence(sub.levels.concat(big.levels),close),chart:b.slice(-160),live:s.live}}
+const fmt=p=>f(p,p>=1000?0:2);
+function marketView(r){
+  const{sub,big,close:c}=r,sc={多頭:1,空頭:-1};let score=(sc[big.trend]||0)+(sc[sub.trend]||0);
+  if(sub.leg?.dir=='up'&&sub.ov&&c>sub.ov)score++;if(sub.leg?.dir=='down'&&sub.ov&&c<sub.ov)score--;
+  const bias=score>=2?'偏多':score<=-2?'偏空':'震盪',lines=[];
+  if(sub.bull)lines.push(`站上 ${fmt(sub.bull.p)}（子級前高 ${sub.bull.date.slice(5)}）→ 短線轉強，距離 ${pct((sub.bull.p/c-1)*100)}`);
+  if(sub.bear)lines.push(`跌破 ${fmt(sub.bear.p)}（子級前低 ${sub.bear.date.slice(5)}）→ 短線轉弱，距離 ${pct((sub.bear.p/c-1)*100)}`);
+  if(sub.ov){const up=sub.leg.dir=='up',done=up?c>sub.ov:c<sub.ov;
+    lines.push(`有效重疊 0.7：${fmt(sub.ov)}，${up?'越過代表化解下跌推動':'跌破代表破壞上漲推動'}（${done?'已'+(up?'越過':'跌破'):'尚未'}）`)}
+  if(sub.volRatio)lines.push(`這段量能是上一段的 ${sub.volRatio.toFixed(2)} 倍${sub.volRatio<0.8?'（量縮）':sub.volRatio>1.2?'（量增）':''}`);
+  r.view={bias,lines};return r}
+function stockView(r){
+  const{sub,big,close:c}=r,piv=sub.pivots,v={state:'資料不足',rank:9};r.view=v;
+  if(piv.length<2||!sub.leg)return r;
+  const p1=piv[piv.length-1],p0=piv[piv.length-2];
+  if(p1[2]=='H'){const L0=p0[1],H1=p1[1],rng=H1-L0,zh=H1-0.382*rng,zl=H1-0.618*rng;
+    Object.assign(v,{zone:[zl,zh],stop:L0,t1:H1,t2:(zl+zh)/2+rng});
+    if(c<L0)Object.assign(v,{state:'結構失效',note:'跌破起漲點',rank:8});
+    else if(c>zh)Object.assign(v,{state:'等回檔',note:`回到 ${fmt(zh)} 以下才進買區`,rank:3});
+    else if(c>=zl){const ok=sub.volRatio!=null&&sub.volRatio<0.8;Object.assign(v,{state:'進入買區'+(ok?'＋量縮':''),note:'0.382～0.618 回檔區',rank:ok?0:1})}
+    else Object.assign(v,{state:'深回檔',note:`低於 0.618；0.786 在 ${fmt(H1-0.786*rng)}，跌破 ${fmt(L0)} 失效`,rank:4})}
+  else{const H0=p0[1],L1=p1[1],rng=H0-L1,prog=rng?(c-L1)/rng:0,hl=piv.length>=3&&L1>piv[piv.length-3][1];v.stop=L1;
+    if(c>H0){const tg=[1.618,2,2.618,3.618].map(x=>L1+rng*x).filter(x=>x>c*1.01);
+      Object.assign(v,{state:'突破前高',note:`等回測 ${fmt(H0)} 不破再進`,zone:[H0*0.985,H0],rank:2,t1:tg[0],t2:tg[1]})}
+    else if(hl&&prog<=0.382)Object.assign(v,{state:'起漲初段',note:'低點墊高，離失效價近',zone:[L1,L1+0.382*rng],t1:H0,t2:L1+rng*1.618,rank:1});
+    else Object.assign(v,{state:'反彈中',note:`上方壓力 ${fmt(L1+0.618*rng)}（0.618）`,t1:H0,rank:5})}
+  if(big.trend=='空頭'&&v.rank<5){v.note=(v.note?v.note+'；':'')+'母級空頭，只適合短打';v.rank+=2}
+  if(['進入買區','進入買區＋量縮','起漲初段','突破前高'].includes(v.state)&&v.t1&&v.t1>c&&c>v.stop)v.rr=(v.t1-c)/(c-v.stop);
+  return r}
+
+/* ---------------- 畫圖 ---------------- */
 function chart(r,marks){
-  const bars=r.chart, W=760, H=280, pl=8, pr=62, pt=10, pb=20;
-  let lo=Math.min(...bars.map(b=>b[3])), hi=Math.max(...bars.map(b=>b[2]));
-  marks=marks.filter(m=>m.p>lo*0.9&&m.p<hi*1.1);
-  marks.forEach(m=>{lo=Math.min(lo,m.p);hi=Math.max(hi,m.p)});
-  const pad=(hi-lo)*0.04; lo-=pad; hi+=pad;
-  const x=i=>pl+(W-pl-pr)*(i+0.5)/bars.length, y=p=>pt+(H-pt-pb)*(hi-p)/(hi-lo);
-  const cw=Math.max(1,(W-pl-pr)/bars.length*0.62);
+  const bars=r.chart,W=760,H=280,pl=8,pr=62,pt=10,pb=20;
+  let lo=Math.min(...bars.map(b=>b[3])),hi=Math.max(...bars.map(b=>b[2]));
+  marks=marks.filter(m=>m.p&&m.p>lo*0.9&&m.p<hi*1.1);marks.forEach(m=>{lo=Math.min(lo,m.p);hi=Math.max(hi,m.p)});
+  const pad=(hi-lo)*0.04;lo-=pad;hi+=pad;
+  const x=i=>pl+(W-pl-pr)*(i+0.5)/bars.length,y=p=>pt+(H-pt-pb)*(hi-p)/(hi-lo),cw=Math.max(1,(W-pl-pr)/bars.length*0.62);
   let s=`<svg viewBox="0 0 ${W} ${H}">`;
   marks.forEach(m=>{const yy=y(m.p).toFixed(1);
-    s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="${m.c}" stroke-width="1" stroke-dasharray="${m.dash||'4 3'}" opacity=".85"/>`+
-       `<text x="${W-pr+4}" y="${+yy+4}" fill="${m.c}" font-size="11">${f(m.p,m.p>1000?0:2)}</text>`});
-  bars.forEach((b,i)=>{const up=b[4]>=b[1],c=up?'#ef4f4f':'#22b573',xx=x(i);
-    s+=`<line x1="${xx}" x2="${xx}" y1="${y(b[2])}" y2="${y(b[3])}" stroke="${c}" stroke-width="1"/>`+
-       `<rect x="${xx-cw/2}" y="${y(Math.max(b[1],b[4]))}" width="${cw}" height="${Math.max(1,Math.abs(y(b[1])-y(b[4])))}" fill="${c}"/>`});
-  const idx=Object.fromEntries(bars.map((b,i)=>[b[0],i]));
-  const pts=r.sub.pivots.concat(r.sub.extreme?[r.sub.extreme]:[]).filter(p=>p[0] in idx);
-  if(pts.length>1) s+=`<polyline points="${pts.map(p=>x(idx[p[0]])+','+y(p[1])).join(' ')}" fill="none" stroke="#e8e9eb" stroke-width="1.2" opacity=".7"/>`;
-  s+=`<text x="${pl}" y="${H-5}" fill="#5b606a" font-size="11">${bars[0][0]}</text><text x="${W-pr}" y="${H-5}" fill="#5b606a" font-size="11" text-anchor="end">${bars[bars.length-1][0]}</text>`;
-  return s+'</svg>';
-}
-
+    s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="${m.c}" stroke-dasharray="${m.dash||'4 3'}" opacity=".85"/><text x="${W-pr+4}" y="${+yy+4}" fill="${m.c}" font-size="11">${fmt(m.p)}</text>`});
+  bars.forEach((b,i)=>{const c=b[4]>=b[1]?'#ef4f4f':'#22b573',xx=x(i),today=r.live&&i==bars.length-1;
+    s+=`<line x1="${xx}" x2="${xx}" y1="${y(b[2])}" y2="${y(b[3])}" stroke="${c}"/><rect x="${xx-cw/2}" y="${y(Math.max(b[1],b[4]))}" width="${cw}" height="${Math.max(1,Math.abs(y(b[1])-y(b[4])))}" fill="${c}"${today?' stroke="#e9b949"':''}/>`});
+  const idx=Object.fromEntries(bars.map((b,i)=>[b[0],i])),pts=r.sub.pivots.concat(r.sub.extreme?[r.sub.extreme]:[]).filter(p=>p[0]in idx);
+  if(pts.length>1)s+=`<polyline points="${pts.map(p=>x(idx[p[0]])+','+y(p[1])).join(' ')}" fill="none" stroke="#e8e9eb" stroke-width="1.2" opacity=".7"/>`;
+  return s+`<text x="${pl}" y="${H-5}" fill="#5b606a" font-size="11">${bars[0][0]}</text><text x="${W-pr}" y="${H-5}" fill="#5b606a" font-size="11" text-anchor="end">${bars[bars.length-1][0]}</text></svg>`}
 function levelRows(r){
-  const all=[...r.sub.levels,...r.big.levels];
-  if(r.sub.overlap07) all.push({p:r.sub.overlap07,k:'子級有效重疊 0.7'});
-  const c=r.close, near=all.filter(l=>Math.abs(l.p/c-1)<0.15);
-  near.push({p:c,k:'現價',now:1});
-  near.sort((a,b)=>b.p-a.p);
-  const zs=r.zones||[];
-  return near.map(l=>{const z=zs.some(z=>l.p>=z.lo&&l.p<=z.hi)&&!l.now;
-    return `<tr class="${l.now?'now':''}"><td>${f(l.p,0)}</td><td>${l.now?'':pct((l.p/c-1)*100)}</td><td class="tag">${l.k}${z?' <span class="zone">共振</span>':''}</td></tr>`}).join('');
-}
+  const all=[...r.sub.levels,...r.big.levels];if(r.sub.ov)all.push({p:r.sub.ov,k:'子級有效重疊 0.7'});
+  const c=r.close,near=all.filter(l=>Math.abs(l.p/c-1)<0.15);near.push({p:c,k:r.live?'即時價':'收盤價',now:1});near.sort((a,b)=>b.p-a.p);
+  return near.map(l=>{const z=!l.now&&r.zones.some(z=>l.p>=z.lo&&l.p<=z.hi);
+    return`<tr class="${l.now?'now':''}"><td>${fmt(l.p)}</td><td>${l.now?'':pct((l.p/c-1)*100)}</td><td class="tag">${l.k}${z?' <span class="zone">共振</span>':''}</td></tr>`}).join('')}
 
-function market(m){
-  const v=m.view, b=v.bias[1];
-  const marks=[];
-  if(m.sub.bull) marks.push({p:m.sub.bull.p,c:'#ef4f4f',dash:'6 3'});
-  if(m.sub.bear) marks.push({p:m.sub.bear.p,c:'#22b573',dash:'6 3'});
-  if(m.sub.overlap07) marks.push({p:m.sub.overlap07,c:'#e9b949'});
-  (m.zones||[]).forEach(z=>marks.push({p:(z.lo+z.hi)/2,c:'#5b9cf0',dash:'2 3'}));
+/* ---------------- 畫面 ---------------- */
+function renderMarket(m){
+  const v=m.view,marks=[];
+  if(m.sub.bull)marks.push({p:m.sub.bull.p,c:'#ef4f4f',dash:'6 3'});if(m.sub.bear)marks.push({p:m.sub.bear.p,c:'#22b573',dash:'6 3'});
+  if(m.sub.ov)marks.push({p:m.sub.ov,c:'#e9b949'});m.zones.forEach(z=>marks.push({p:(z.lo+z.hi)/2,c:'#5b9cf0',dash:'2 3'}));
   $('#mkt').innerHTML=`<h2>大盤（加權指數）</h2>
-  <div class="top"><span class="px">${f(m.close)}</span><span class="chg ${cls(m.chg)}">${pct(m.chg)}</span>
-  <span class="pill b-${b}">${v.bias}</span>
-  <span class="meta">母級 ${m.big.trend}（${m.big.pct}%）・子級 ${m.sub.trend}（${m.sub.pct}%）・${m.date}</span></div>
+  <div class="top"><span class="px">${f(m.close)}</span><span class="chg ${cls(m.chg)}">${pct(m.chg)}</span><span class="pill b-${v.bias[1]}">${v.bias}</span>
+  <span class="meta">母級 ${m.big.trend}（${m.big.pct}%）・子級 ${m.sub.trend}（${m.sub.pct}%）・${m.live?'盤中 '+m.live:m.date+' 收盤'}</span></div>
   <ul class="lines">${v.lines.map(l=>`<li>${l}</li>`).join('')}</ul>
   <div class="grid"><div>${chart(m,marks)}<p class="meta">紅虛線＝多方觸發，綠虛線＝空方觸發，黃＝0.7 重疊，藍＝共振區；白線為子級擺盪。</p></div>
-  <div><table class="lv"><thead><tr><th>價位</th><th>距離</th><th style="text-align:left">來源</th></tr></thead><tbody>${levelRows(m)}</tbody></table></div></div>`;
-}
+  <div><table class="lv"><thead><tr><th>價位</th><th>距離</th><th style="text-align:left">來源</th></tr></thead><tbody>${levelRows(m)}</tbody></table></div></div>`}
+function renderStocks(list){
+  const tb=$('#stk tbody');tb.innerHTML='';
+  list.forEach(s=>{const v=s.view,vr=s.sub.volRatio,tr=document.createElement('tr'),dt=document.createElement('tr');
+    tr.className='row';dt.className='detail';dt.hidden=!open.has(s.code);
+    tr.innerHTML=`<td>${s.code} ${s.name||''}${s.mine?'<span class="mine">自選</span><span class="x" title="移除">✕</span>':''}</td>
+    <td>${f(s.close)} <span class="${cls(s.chg)}" style="font-size:12px">${pct(s.chg)}</span></td>
+    <td><span class="st s${Math.min(v.rank,4)}">${v.state}</span></td><td>${v.zone?f(v.zone[0])+'～'+f(v.zone[1]):'—'}</td>
+    <td>${f(v.stop)}</td><td>${f(v.t1)}</td><td>${f(v.t2)}</td><td>${v.rr!=null?v.rr.toFixed(1):'—'}</td>
+    <td>${vr==null?'—':vr<0.8?'量縮':vr>1.2?'量增':'持平'}</td>`;
+    const fill=()=>{const mk=[];if(v.zone){mk.push({p:v.zone[0],c:'#5b9cf0'});mk.push({p:v.zone[1],c:'#5b9cf0'})}
+      if(v.stop)mk.push({p:v.stop,c:'#22b573',dash:'6 3'});if(v.t1)mk.push({p:v.t1,c:'#ef4f4f',dash:'6 3'});if(v.t2)mk.push({p:v.t2,c:'#ef4f4f',dash:'2 3'});
+      dt.innerHTML=`<td colspan="9"><p>${v.note||''}　<span class="mute">母級 ${s.big.trend}・子級 ${s.sub.trend}（門檻 ${s.sub.pct}%）・${s.live?'盤中 '+s.live:s.date+' 收盤'}</span></p>
+      <div class="grid"><div>${chart(s,mk)}<p class="meta">藍＝買區上下緣，綠＝失效價，紅＝T1／T2。</p></div><div><table class="lv"><tbody>${levelRows(s)}</tbody></table></div></div></td>`};
+    if(!dt.hidden)fill();
+    tr.onclick=e=>{if(e.target.classList.contains('x')){removeMine(s.code);return}
+      if(dt.hidden){fill();open.add(s.code)}else open.delete(s.code);dt.hidden=!dt.hidden};
+    tb.append(tr,dt)})}
 
-function fanny(fa){
-  if(!fa){$('#fan').remove();return}
-  $('#fan').innerHTML=`<h2>fanny55520 最新看法 <span class="meta">${fa.date}・${fa.instrument}</span></h2>
-  <div class="top"><span class="pill b-${fa.bias[1]}">${fa.bias}</span><span class="meta">${fa.structure}</span></div>
-  <table style="margin-top:10px"><tbody>${fa.levels.map(l=>`<tr><td style="width:150px">${l.p}</td><td style="text-align:left;white-space:normal">${l.k}</td></tr>`).join('')}</tbody></table>
-  <p class="meta">${fa.note} <a href="${fa.src}" target="_blank" rel="noopener" style="color:var(--blue)">原帳號</a></p>`;
-}
-
-function stocks(list){
-  const tb=$('#stk tbody'); tb.innerHTML='';
-  list.forEach((s,i)=>{const v=s.view, vr=s.sub.vol_ratio;
-    const tr=document.createElement('tr'); tr.className='row';
-    tr.innerHTML=`<td>${s.code} ${s.name||''}</td><td>${f(s.close)} <span class="${cls(s.chg)}" style="font-size:12px">${pct(s.chg)}</span></td>
-    <td><span class="st s${Math.min(v.rank,4)}">${v.state}</span></td>
-    <td>${v.zone?f(v.zone[0])+'～'+f(v.zone[1]):'—'}</td><td>${f(v.stop)}</td><td>${f(v.t1)}</td><td>${f(v.t2)}</td>
-    <td>${v.rr!=null?v.rr.toFixed(1):'—'}</td><td>${vr==null?'—':vr<0.8?'量縮':vr>1.2?'量增':'持平'}</td>`;
-    const dt=document.createElement('tr'); dt.className='detail'; dt.hidden=true;
-    tr.onclick=()=>{if(dt.hidden&&!dt.dataset.done){
-        const marks=[];
-        if(v.zone){marks.push({p:v.zone[0],c:'#5b9cf0'});marks.push({p:v.zone[1],c:'#5b9cf0'})}
-        if(v.stop) marks.push({p:v.stop,c:'#22b573',dash:'6 3'});
-        if(v.t1) marks.push({p:v.t1,c:'#ef4f4f',dash:'6 3'});
-        if(v.t2) marks.push({p:v.t2,c:'#ef4f4f',dash:'2 3'});
-        dt.innerHTML=`<td colspan="9"><p>${v.note||''}　<span class="mute">母級 ${s.big.trend}・子級 ${s.sub.trend}（門檻 ${s.sub.pct}%）</span></p>
-        <div class="grid"><div>${chart(s,marks)}<p class="meta">藍＝買區上下緣，綠＝失效價，紅＝T1／T2。</p></div>
-        <div><table class="lv"><tbody>${levelRows(s)}</tbody></table></div></div></td>`;
-        dt.dataset.done=1}
-      dt.hidden=!dt.hidden};
-    tb.append(tr,dt)});
-}
-
-fetch('data/wave.json?'+Date.now()).then(r=>r.json()).then(d=>{
-  $('#upd').textContent='更新 '+d.updated;
-  if(d.market) market(d.market); else $('#mkt').innerHTML='<p class="meta">大盤資料尚未產生。</p>';
-  fanny(d.fanny); stocks(d.stocks);
-}).catch(e=>{$('#upd').textContent='資料讀取失敗'});
+/* ---------------- 資料 ---------------- */
+let base=[],quotes={},open=new Set(),extra={};
+const store={get(){try{return JSON.parse(localStorage.getItem('wave-mine')||'[]')}catch(e){return[]}},
+  set(v){try{localStorage.setItem('wave-mine',JSON.stringify(v))}catch(e){}}};
+function withLive(s){
+  const q=quotes[s.code=='TAIEX'?'t00':s.code];if(!q||q.last==null||!q.date)return s;
+  const b=s.bars.slice(),last=b[b.length-1];
+  if(q.date<last[0])return s;
+  const o=q.open??q.last,h=Math.max(q.high??q.last,q.last),l=Math.min(q.low??q.last,q.last);
+  const bar=[q.date,o,h,l,q.last,q.vol??0];
+  if(q.date==last[0])b[b.length-1]=bar;else b.push(bar);
+  return{...s,bars:b,name:s.name||q.name,live:q.time?q.time.slice(0,5):''}}
+function render(){
+  const ser=[...base,...Object.values(extra)].map(withLive);
+  const mk=ser.find(s=>s.code=='TAIEX');if(mk){const r=analyze(mk);if(r){r.name='加權指數';renderMarket(marketView(r))}}
+  const mine=new Set(store.get());
+  const st=ser.filter(s=>s.code!='TAIEX').map(s=>{const r=analyze(s);if(!r)return null;r.mine=mine.has(s.code)&&!s.base;return stockView(r)}).filter(Boolean);
+  st.sort((a,b)=>(a.mine===b.mine?0:a.mine?-1:1)||a.view.rank-b.view.rank||(b.view.rr||0)-(a.view.rr||0));
+  renderStocks(st)}
+async function loadQuotes(){
+  const codes=['t00',...base.filter(s=>s.code!='TAIEX').map(s=>s.code),...Object.keys(extra)];
+  try{const r=await fetch(`${FN}?q=quote&codes=${codes.join(',')}`);if(!r.ok)throw 0;const j=await r.json();quotes=j.quotes||{};
+    const t=quotes.t00;const today=t?.date&&t.date>=(base[0]?.bars.at(-1)[0]||'');
+    $('#live').textContent=today&&inSession()?`即時 ${t.time?.slice(0,5)||''}`:`報價 ${t?.date||''} ${t?.time?.slice(0,5)||''}`;
+    $('#live').classList.toggle('on',!!(today&&inSession()))}
+  catch(e){quotes={};$('#live').textContent=`即時報價未連線，使用 ${base[0]?.bars.at(-1)[0]||''} 收盤`;$('#live').classList.remove('on')}
+  render()}
+function inSession(){const t=new Date(Date.now()+8*3600e3),d=t.getUTCDay(),m=t.getUTCHours()*60+t.getUTCMinutes();return d>0&&d<6&&m>=540&&m<=815}
+async function fetchHist(code){
+  try{const r=await fetch(`${FN}?q=hist&code=${code}&months=14`);if(r.ok){const j=await r.json();if(j.bars?.length)return{code,name:j.name,bars:j.bars}}}catch(e){}
+  // 備援：證交所可直接讀（只有上市）
+  const bars=[];let name=null;const now=new Date(Date.now()+8*3600e3);
+  for(let i=13;i>=0;i--){const m=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i,1)),ds=`${m.getUTCFullYear()}${String(m.getUTCMonth()+1).padStart(2,'0')}01`;
+    try{const j=await(await fetch(`https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=${ds}&stockNo=${code}&response=json`)).json();
+      if(j.stat!='OK')continue;name=name||(j.title||'').match(/\d+\s+(\S+)\s+各日/)?.[1];const F=j.fields,ix=k=>F.findIndex(x=>x.includes(k));
+      const n=s=>parseFloat(String(s).replace(/,/g,''));
+      for(const x of j.data){const c=n(x[ix('收盤')]);if(!isFinite(c))continue;const[y,mo,d]=x[0].split('/').map(Number);
+        bars.push([`${y+1911}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`,n(x[ix('開盤')])||c,n(x[ix('最高')])||c,n(x[ix('最低')])||c,c,Math.round(n(x[ix('成交股數')])/1000)||0])}}catch(e){}
+    await new Promise(r=>setTimeout(r,350))}
+  return bars.length?{code,name,bars}:null}
+async function addCode(code,save=true){
+  code=code.trim().toUpperCase();if(!/^[0-9A-Z]{4,6}$/.test(code)){$('#qmsg').textContent='代號格式不對';return}
+  open.add(code);
+  if(base.some(s=>s.code==code)||extra[code]){render();return}
+  $('#qmsg').textContent=`讀取 ${code} 歷史資料…`;
+  const s=await fetchHist(code);if(!s){$('#qmsg').textContent=`找不到 ${code}`;return}
+  extra[code]=s;if(save){const m=store.get();if(!m.includes(code))store.set([...m,code])}
+  $('#qmsg').textContent='';await loadQuotes()}
+function removeMine(code){store.set(store.get().filter(c=>c!=code));delete extra[code];render()}
+$('#go').onclick=()=>addCode($('#q').value);$('#q').onkeydown=e=>{if(e.key=='Enter')addCode($('#q').value)};
+$('#refresh').onclick=loadQuotes;
+fetch('data/wave.json?'+Date.now()).then(r=>r.json()).then(async d=>{
+  base=d.series.map(s=>({...s,base:true}));render();await loadQuotes();
+  for(const c of store.get())if(!base.some(s=>s.code==c))await addCode(c,false);
+  setInterval(()=>{if(inSession()&&!document.hidden)loadQuotes()},30000)
+}).catch(()=>{$('#live').textContent='資料讀取失敗'});
 </script>
 </body>
 </html>
