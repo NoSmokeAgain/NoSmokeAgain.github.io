@@ -46,7 +46,7 @@ def page(path,title,desc,h1,lead,body,img,ld,crumbs,typ="article",hero=""):
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{u}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#ffc914">
+<meta name="theme-color" content="#12403a">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="{typ}">
 <meta property="og:site_name" content="{HOME}">
@@ -77,8 +77,8 @@ def shot(b,h,W,H,out):
     Image.open(io.BytesIO(g.screenshot())).convert("RGB").quantize(256,method=Image.Quantize.MEDIANCUT,dither=0).save(out,optimize=True);g.close()
 def og(title,sub,lines):
     li="".join(f'<div><b>{i}</b><span>{e(t)}</span><i>{e(n)}</i></div>' for i,t,n in lines)
-    return f'''<meta charset=utf-8><style>*{{box-sizing:border-box;margin:0}}body{{width:1200px;height:630px;background:#16181b;color:#f4f2ea;font-family:"Noto Sans CJK TC",sans-serif}}
-header{{background:#ffc914;color:#16181b;padding:34px 60px 30px}}h1{{font-size:76px;font-weight:900;line-height:1.15}}p{{font-size:29px;font-weight:500}}div{{display:flex;align-items:center;background:#23262a;border-radius:10px;margin:18px 60px 0;padding:16px 30px;font-size:42px;font-weight:800}}div b{{color:#ffc914;width:60px;flex:none}}div i{{margin-left:auto;font-style:normal;color:#ffc914;white-space:nowrap;padding-left:20px}}span{{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}</style><header><h1>{e(title)}</h1><p>{e(sub)}</p></header>{li}'''
+    return f'''<meta charset=utf-8><style>*{{box-sizing:border-box;margin:0}}body{{width:1200px;height:630px;background:#0f332e;color:#f4f0e6;font-family:"Noto Sans CJK TC",sans-serif}}
+header{{background:#f4f0e6;color:#12403a;padding:34px 60px 30px}}h1{{font-size:76px;font-weight:900;line-height:1.15}}p{{font-size:29px;font-weight:500}}div{{display:flex;align-items:center;background:#194840;border-radius:10px;margin:18px 60px 0;padding:16px 30px;font-size:42px;font-weight:800}}div b{{color:#d9bd86;width:60px;flex:none}}div i{{margin-left:auto;font-style:normal;color:#d9bd86;white-space:nowrap;padding-left:20px}}span{{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}</style><header><h1>{e(title)}</h1><p>{e(sub)}</p></header>{li}'''
 def fresh(d,sig):
     f=d/".sig"
     if "--force" not in sys.argv and f.exists() and f.read_text()==sig and (d/"og.png").exists(): return False

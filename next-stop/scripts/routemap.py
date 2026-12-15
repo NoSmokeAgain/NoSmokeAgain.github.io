@@ -50,6 +50,6 @@ def route_map(items, label, zoom=False):
     G = lambda i, a: f'<linearGradient id="{i}" {a}><stop offset="0" stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="{"#000" if i == "fx" else "#fff"}"/></linearGradient>'
     fade = (f'<defs>{G("fx", "x2=\"1\"")}{G("fy", "x2=\"0\" y2=\"1\"")}<mask id="mx" maskUnits="userSpaceOnUse" x="{X:.1f}" y="{Y:.1f}" width="{VW:.1f}" height="{VH:.1f}"><rect class="mk" x="{X:.1f}" y="{Y:.1f}" width="{VW:.1f}" height="{VH:.1f}" fill="url(#fx)"/></mask>'
             f'<mask id="my" maskUnits="userSpaceOnUse" x="{X:.1f}" y="{Y:.1f}" width="{VW:.1f}" height="{VH:.1f}"><rect class="mk" x="{X:.1f}" y="{Y:.1f}" width="{VW:.1f}" height="{VH:.1f}" fill="url(#fy)"/></mask></defs>')
-    svg = (f'<svg class="map" viewBox="{X:.1f} {Y:.1f} {VW:.1f} {VH:.1f}" role="group" aria-label="{e(label)}">{fade}<g mask="url(#mx)"><g mask="url(#my)"><image href="/next-stop/land.svg" width="{W}" height="{H}"/></g></g>{R}{P}'
+    svg = (f'<svg class="map" viewBox="{X:.1f} {Y:.1f} {VW:.1f} {VH:.1f}" role="group" aria-label="{e(label)}">{fade}<g mask="url(#mx)"><g mask="url(#my)"><image href="/next-stop/land.svg?v=2" width="{W}" height="{H}"/></g></g>{R}{P}'
            f'<circle class="tpe" cx="{tx:.1f}" cy="{ty:.1f}" r="4"/><text class="tp" x="{tx:.1f}" y="{ty + 17:.1f}">台北</text></svg>')
     return svg, off
