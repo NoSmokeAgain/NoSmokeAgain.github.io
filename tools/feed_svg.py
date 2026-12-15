@@ -30,3 +30,20 @@ def feed_svg():
 
 if __name__ == "__main__":
     print(feed_svg())
+
+def hero_svg():
+    """首頁主視覺的站長狗：搖尾巴、喘氣吐舌、眨眼、歪頭、跳，點一下會轉圈。"""
+    s = (ROOT / "assets/mascot.svg").read_text(encoding="utf-8")
+    s = s.replace('id="', 'id="h-').replace("url(#", "url(#h-")
+    defs = s[s.index("<defs>"):s.index("</defs>") + 7]
+    body = s[s.index("</defs>") + 7:s.index("<!-- rim lights -->")]
+    body = re.sub(r'(<!-- tail -->\s*)(<path[^>]*/>)', r'\1<g class="h-tail">\2</g>', body, count=1)
+    i = body.index("<!-- head group"); j = body.index('<g transform="translate(0 0)">', i)
+    body = body[:j] + '<g class="h-head">' + body[j + len('<g transform="translate(0 0)">'):]
+    a = body.index("<!-- eyes -->"); b = body.index("<!-- nose / mouth -->")
+    body = body[:a] + '<g class="h-eyes">' + body[a:b] + '</g>\n ' + body[b:]
+    body = body.replace("<!-- nose / mouth -->", '<path class="h-tongue" d="M54 85 C54 93 63 93 63 85 Z" fill="#ff6f91" stroke="#d94f7d" stroke-width=".8"/>\n <!-- nose / mouth -->')
+    body = re.sub(r'<ellipse cx="160" cy="224"[^>]*/>', "", body)
+    return (f'<svg class="herosvg" viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="站長狗">{defs}'
+            f'<ellipse class="h-shadow" cx="160" cy="224" rx="100" ry="8" fill="#000" opacity=".4"/>'
+            f'<g class="h-jump"><g class="h-dog">{body}</g></g></svg>')

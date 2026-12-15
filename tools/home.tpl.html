@@ -37,6 +37,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .nav{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:rgba(10,6,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .in{max-width:1180px;margin:0 auto;height:56px;display:flex;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .nav img{width:34px;height:34px;border-radius:50%;box-shadow:0 0 14px rgba(255,43,214,.6)}
+.nav .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
 .nav .nm{font-weight:900;font-size:17px;letter-spacing:.04em}
 .nav .dom{font:12px var(--mono);color:var(--cyan);letter-spacing:.12em;margin-left:auto;opacity:.8}
 
@@ -52,9 +53,27 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .stats{position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 0}
 .stats a{font:700 13px var(--mono);letter-spacing:.08em;border:1px solid var(--line);background:var(--glass);padding:7px 12px;border-radius:4px;color:var(--ink)}
 .stats a i{font-style:normal;color:var(--pink)}
-.pup{position:absolute;z-index:3;bottom:5%;left:calc(50% + 10px);width:clamp(150px,19vw,250px);animation:bob 3.4s ease-in-out infinite}
+.pup{position:absolute;z-index:3;bottom:5%;left:calc(50% + 10px);width:clamp(150px,19vw,250px);cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (max-width:600px){.pup{left:auto;right:8%;bottom:4%}}
-.pup img{width:100%;height:auto;display:block}
+.pup svg{width:100%;height:auto;display:block;overflow:visible}
+.herosvg .h-tail{transform-box:fill-box;transform-origin:20% 95%;animation:hwag .22s ease-in-out infinite alternate}
+@keyframes hwag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+.herosvg .h-dog{transform-box:fill-box;transform-origin:50% 100%;animation:pant .45s ease-in-out infinite}
+@keyframes pant{50%{transform:scaleY(.985) translateY(1px)}}
+.herosvg .h-tongue{transform-box:fill-box;transform-origin:50% 0;animation:tongue .45s ease-in-out infinite}
+@keyframes tongue{50%{transform:scaleY(1.35)}}
+.herosvg .h-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}}
+.herosvg .h-head{transform-box:fill-box;transform-origin:62% 92%;animation:htilt 6s ease-in-out infinite}
+@keyframes htilt{0%,22%,100%{transform:rotate(0)}28%,40%{transform:rotate(-12deg)}48%,58%{transform:rotate(9deg)}66%{transform:rotate(0)}}
+.herosvg .h-jump{transform-box:fill-box;transform-origin:50% 100%;animation:hhop 7s ease-in-out infinite}
+@keyframes hhop{0%,74%,100%{transform:none}77%{transform:translateY(0) scale(1.04,.93)}81%{transform:translateY(-26px) scale(.97,1.04)}85%{transform:translateY(0) scale(1.05,.92)}88%{transform:translateY(-16px)}91%{transform:translateY(0) scale(1.03,.96)}94%{transform:none}}
+.herosvg .h-shadow{transform-box:fill-box;transform-origin:50% 50%;animation:hsh 7s ease-in-out infinite}
+@keyframes hsh{0%,77%,85%,91%,100%{transform:none;opacity:.4}81%{transform:scale(.7);opacity:.22}88%{transform:scale(.8);opacity:.28}}
+.pup.spin .h-jump{animation:spinj .9s cubic-bezier(.3,.7,.4,1)}
+@keyframes spinj{0%{transform:none}20%{transform:scale(1.06,.9)}55%{transform:translateY(-40px) rotate(-360deg)}85%{transform:translateY(0) rotate(-360deg) scale(1.06,.92)}100%{transform:rotate(-360deg)}}
+.pup.spin .h-tail{animation-duration:.1s}
+.say{transition:transform .2s}.pup.spin .say{transform:scale(1.12)}
 .say{position:absolute;right:62%;top:-14px;white-space:nowrap;font:700 13px var(--cjk);color:#0a0614;background:var(--yel);padding:5px 10px;border-radius:10px 10px 0 10px;box-shadow:0 0 14px rgba(255,225,77,.6)}
 @keyframes bob{50%{transform:translateY(-6px)}}
 
@@ -165,11 +184,11 @@ footer a{color:var(--cyan)}
 .nav .feedlink{margin-left:auto;font:700 13px var(--cjk);color:#0a0614;background:var(--yel);padding:5px 12px;border-radius:999px;box-shadow:0 0 12px rgba(255,225,77,.4)}
 .nav .feedlink+.dom{margin-left:12px}
 @media (max-width:420px){.nav .dom{display:none}}
-@media (prefers-reduced-motion:reduce){.pup,.feedsvg *{animation:none!important}.card{transition:none}}
+@media (prefers-reduced-motion:reduce){.pup,.pup *,.feedsvg *{animation:none!important}.card{transition:none}}
 </style>
 </head>
 <body>
-<header class="nav"><div class="in"><img src="/assets/icon-96.png" alt="站長狗" width="34" height="34"><span class="nm">{{BRAND}}</span><a class="feedlink" href="#feed">🦴 餵站長狗</a></div></header>
+<header class="nav"><div class="in"><a class="brand" href="/" aria-label="{{BRAND}} 回到最上面"><img src="/assets/icon-96.png" alt="站長狗" width="34" height="34"><span class="nm">{{BRAND}}</span></a><a class="feedlink" href="#feed">🦴 餵站長狗</a></div></header>
 <section class="hero">
  <img class="bg" src="/assets/park.svg" alt="" aria-hidden="true">
  <div class="shade"></div>
@@ -177,7 +196,7 @@ footer a{color:var(--cyan)}
  <h1>快樂小狗<span>HAPPYDOG.TW</span></h1>
  <p class="sub">台灣小遊戲、台股工具、生活指南。點開就能用，不用下載、不用註冊。</p>
  <div class="stats"><a href="#game"><i>{{N_GAME}}</i> 個小遊戲</a><a href="#invest"><i>{{N_INVEST}}</i> 個台股工具</a><a href="#life"><i>{{N_LIFE}}</i> 份生活指南</a></div>
- <div class="pup"><span class="say">汪！今天想看什麼？</span><img src="/assets/mascot.svg" alt="站長狗" width="300" height="240"></div>
+ <div class="pup" id="pup" role="button" tabindex="0" aria-label="摸摸站長狗"><span class="say" id="say">汪！今天想看什麼？</span>{{HERO_SVG}}</div>
 </section>
 <nav class="ctl" aria-label="區塊"><div class="in">{{SECNAV}}<input class="q" id="q" type="search" placeholder="搜尋遊戲、工具…" aria-label="搜尋"></div></nav>
 <main>
@@ -221,6 +240,10 @@ if(fed>0)showPay();
 fb.addEventListener("click",()=>{if(fb.disabled)return;fb.disabled=true;fs.classList.remove("eat");void fs.getBoundingClientRect();fs.classList.add("throw");
  setTimeout(()=>{fs.classList.remove("throw");fs.classList.add("eat");fed++;fn.textContent=fed;try{localStorage.setItem("dog_fed",fed)}catch(e){}
   setTimeout(()=>{fs.classList.remove("eat");fb.disabled=false;showPay();if(window.gtag)gtag("event","feed_dog",{count:fed})},1500)},800)});
+{const p=document.getElementById("pup"),say=document.getElementById("say"),L=["汪！今天想看什麼？","汪汪！再摸一下","今天台股紅了嗎？","肉乾在最下面 👇","陪我玩一個遊戲嘛","汪！我轉圈圈很厲害"];let i=0,t;
+const go=()=>{p.classList.remove("spin");void p.offsetWidth;p.classList.add("spin");i=(i+1)%L.length;say.textContent=L[i];clearTimeout(t);t=setTimeout(()=>p.classList.remove("spin"),950)};
+p.addEventListener("click",go);p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})}
+document.querySelector(".nav .brand").addEventListener("click",e=>{e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(location.hash)history.replaceState(null,"",location.pathname)});
 </script>
 </body>
 </html>
