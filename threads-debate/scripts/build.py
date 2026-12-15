@@ -77,7 +77,7 @@ def main():
         toc='<ol class="toc">'+"".join(f'<li><a href="#t{i+1}">{e(r["t"])}</a><b>{r["n"]:,}</b></li>' for i,r in enumerate(d["rows"]))+"</ol>"
         art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydoogielife"},"publisher":{"@type":"Organization","name":"三分鐘遊樂場","url":"https://happydog.tw/"}}
         body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › <a href="/threads-debate/">{NAME}</a> › {label(d)}</p>
-<h1>本週 Threads 吵什麼（{e(d["range"])}）</h1><p class="lead">{e(d["summary"])}</p><p class="meta">近 7 天 {d["posts"]} 篇貼文，<time datetime="{d["date"]}">更新於 {d["date"].replace("-","/")}</time></p>
+<h1>本週 Threads 吵什麼 <span class="dt">{e(d["range"])}</span></h1><p class="lead">{e(d["summary"])}</p><p class="meta">近 7 天 {d["posts"]} 篇貼文，<time datetime="{d["date"]}">更新於 {d["date"].replace("-","/")}</time></p>
 {toc}{topics(d)}<section><h2>圖卡版</h2><img src="card.png" width="1080" height="1350" loading="lazy" alt="{e(desc)}"></section>
 {nav}'''
         (out/"index.html").write_text(page(title,desc,u,u+"og.png",[art,itemlist(d,u),CRUMB(d)],body),encoding="utf-8")

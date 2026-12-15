@@ -12,3 +12,4 @@ section{border-top:1px solid #30333d;padding:26px 0 10px;scroll-margin-top:10px}
 img{max-width:100%;height:auto;border-radius:10px;margin-top:10px}.pn{display:flex;justify-content:space-between;gap:12px;padding:16px 0}
 footer{margin-top:30px;border-top:1px solid #30333d;padding-top:16px;color:#9a9da7;font-size:13px}
 @media(max-width:560px){.two{grid-template-columns:1fr}h1{font-size:26px}}
+.dt{display:block;font-size:.72em;color:#a9abb3;font-weight:600}
