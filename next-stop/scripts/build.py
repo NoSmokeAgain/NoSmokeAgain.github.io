@@ -169,7 +169,8 @@ def main():
         li="".join(f"<h3>{e(k)}</h3><ul>"+"".join(x for _,x in sorted(v))+"</ul>" for k,v in sorted(by.items(),key=lambda z:-len(z[1])))
         blk=f'<!--seo:list--><section class="info"><h2>隨機抽一個國外旅遊城市，順便估費用</h2><p>不知道出國去哪玩，就抽一個。{len(COST)} 座城市，可以限制預算和天數，也可以只抽<a href="/next-stop/">本週脆友 Top 10</a>。抽到後會估出未來半年每個月的機票加住宿費用，標出最便宜的月份。</p><h2>去這些城市大概要花多少</h2><p>一個人的來回機票，加上住 4 晚、雙人房平分。台北出發的粗估，實際以訂票網站為準。</p>{li}</section><!--/seo:list-->'
         g2=re.sub(r"<!--seo:list-->.*?<!--/seo:list-->",lambda m:blk,g,flags=re.S)
-        if g2!=g: game.write_text(g2,encoding="utf-8")
+        if g2!=g:
+            game.write_text(g2,encoding="utf-8");gj=ROOT.parent/"trip-draw/game.json";x=json.loads(gj.read_text(encoding="utf-8"));x["updated"]=d["date"];gj.write_text(json.dumps(x,ensure_ascii=False,indent=1),encoding="utf-8")
     Image.open(ROOT/d["week"]/"card.png").convert("RGB").crop((0,0,878,1350)).resize((390,600)).save(ROOT.parent/"assets/thumbs/next-stop.jpg",quality=82)
     print(len(ds),"weeks",len(hist),"places",len(sm),"urls, years",years)
 main()
