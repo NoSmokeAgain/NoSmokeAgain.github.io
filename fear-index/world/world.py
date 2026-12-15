@@ -32,8 +32,8 @@ MARKETS = [  # (地區, 指數名, Yahoo 代號, 代碼, 交易日)
     ('美國', '那斯達克', '^IXIC', 'US', R_US),
     ('美國', '費城半導體', '^SOX', 'US', R_US),
 ]
-# 美元兌台幣：台北今天 16:00；黃金、美債：美東前一交易日收盤（抓不到只顯示 —，不擋發文）
-MACRO = [('美元/台幣', 'TWD=X', 'USDTWD'), ('黃金', 'GC=F', 'GOLD'), ('美債 10 年', '^TNX', 'UST10')]
+# 美元兌台幣：台北今天 16:00；黃金、美債、原油（WTI）：美東前一交易日收盤（抓不到只顯示 —，不擋發文）
+MACRO = [('美元/台幣', 'TWD=X', 'USDTWD'), ('黃金', 'GC=F', 'GOLD'), ('美債 10 年', '^TNX', 'UST10'), ('原油', 'CL=F', 'WTI')]
 RED, GREEN, GREY = '#ff5a4e', '#3ecf8e', '#6b7078'
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
 WK = '一二三四五六日'
@@ -222,7 +222,8 @@ if MOCK:  # 12/11 真實收盤，走勢線為示意
             mk(7066.17, 7046.57, [7190, 7230, 7257.08, 7258.07]), mk(23587.96, 23334.34, [23800, 23950, 24026.11, 24063.38])]
     data.append(mk(7012.4, 7150.2, [7300, 7250, 7200, 7180]))
     macros = [dict(mk(32.415, 32.376, [32.2, 32.3, 32.35]), bp=None), dict(mk(4210.5, 4180.2, [4150, 4170, 4190]), bp=None),
-              dict(mk(4.252, 4.221, [4.18, 4.2, 4.21]), bp=3.1)]
+              dict(mk(4.252, 4.221, [4.18, 4.2, 4.21]), bp=3.1),
+              dict(mk(58.42, 59.31, [60.1, 59.8, 59.5]), bp=None)]
     if '--closed' in sys.argv:
         data[3] = {'closed': True, 'last': '2026-12-10'}
     b = mk(46934.52, 46882.9, [45200, 46100, 47300, 46500])
@@ -321,7 +322,7 @@ lines = [f'全球市場收盤（{md(P)} 週{WK[P.weekday()]}）', *hl, '',
                    else f"{x['name']} {pc(x['chg'])}" for x in macro_items if not x['missing']),
          f'比特幣 {pc(b["chg"])}',
          '',
-         '台北時間（UTC+8）16:00 結算：亞股、美元/台幣為今天收盤，美股、黃金、美債為前一交易日收盤，比特幣為截至 16:00 的 24 小時漲跌。',
+         '台北時間（UTC+8）16:00 結算：亞股、美元/台幣為今天收盤，美股、黃金、美債、原油為前一交易日收盤，比特幣為截至 16:00 的 24 小時漲跌。',
          '統計觀察，非投資建議。']
 j = {'slot': 'world', 'report_date': P.isoformat(), 'us_date': R_US.isoformat(), 'cards': [card], 'topic_tag': '股市', 'text': '\n'.join(lines),
      'image_urls': [f'https://happydog.tw/fear-index/world/{P}-1.png']}
