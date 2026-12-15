@@ -32,6 +32,6 @@ h1{font-size:66px;font-weight:900;line-height:1.1}
 </section><script>
 const D=/*DATA*/null;const w=n=>n>=1e4?(n/1e4).toFixed(1).replace('.0','')+' 萬':n.toLocaleString();
 rg.textContent=D.range;
-ft.innerHTML=(D.out?`<b>沒列入：</b>${D.out}<br>`:'')+`統計 Threads 近 7 天 ${D.posts} 篇旅遊貼文，每地至少 5 篇、單篇 15 則留言以上`;
+ft.innerHTML=(D.out?`<b>沒列入：</b>${D.out}<br>`:'')+(D.cap?`Threads 近 7 天 ${D.posts} 篇，每地至少 5 篇，單篇 15 則留言起算、最多計 ${D.cap}`:`統計 Threads 近 7 天 ${D.posts} 篇旅遊貼文，每地至少 5 篇、單篇 15 則留言以上`);
 r.innerHTML=D.rows.map((d,i)=>`<div class="row"><div class="rk">${i+1}</div><div class="pl"><div class="ct">${d.place[0]}</div><div class="cy">${d.place[1]}</div></div><div class="q">${d.q.join('<br>')}</div><div class="st"><div class="cm">${d.n.toLocaleString()}</div><div class="lk">❤ ${w(d.k)}</div></div></div>`).join('')
 </script></body></html>
