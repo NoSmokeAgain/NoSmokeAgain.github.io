@@ -1,0 +1,8 @@
+# 脆友下一站（國外旅遊目的地週榜）
+每週一個 `data/<年>-w<ISO週>.json`，跑 `python3 next-stop/scripts/build.py`，再跑 `python3 tools/build_site.py --home`。同一週重跑覆蓋同一頁，網址固定 https://happydog.tw/next-stop/<week>/ 。
+產生：總覽頁、每週頁（card.png、og.png）、目的地頁 /next-stop/<id>/（內容用最近上榜那週，往下保留前四週）、年度頁 /next-stop/<年>/（滿兩週才有）、sitemap、game.json、首頁縮圖。
+- `data/places.json`：id → [國家, 地名]，新地點先加在這裡。id 不要改，改了網址就變。
+- 週檔欄位：week、date、published（首次發布日）、month、range、posts（採計篇數）、found（抓到篇數）、summary、rows（10 筆，依 n 由大到小）、more（第 11–20 名 [id, 留言數]）、out（沒列入的單篇爆文）。
+- rows：id、n 留言數、k 愛心數、p 貼文數、q 圖卡兩行（每行約 13 字）、note 一句話、seo 目的地頁標題用的搜尋字（當週真的有人在問的）、points（4–5 則：t 標題、k 愛心、n 留言、x 改寫後的內容）。
+- 排名規則：近 7 天、單篇 15 則留言以上、講的是去那裡旅遊；業配、離題、重複轉貼、外文貼文不算；每地至少 5 篇。依留言數加總。札幌、小樽併入北海道。
+- 內容只寫貼文或留言真的有的，改寫，不放帳號和貼文連結。
