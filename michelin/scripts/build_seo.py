@@ -7,6 +7,7 @@
   python michelin/scripts/build_seo.py tc   （台中）
   python michelin/scripts/build_seo.py kh   （高雄）
   python michelin/scripts/build_seo.py tn   （台南）
+  python michelin/scripts/build_seo.py hc   （新竹）
 """
 import html, json, re, subprocess, datetime, sys
 from pathlib import Path
@@ -27,6 +28,10 @@ CITIES = {
                     "仁德區": "rende", "新化區": "xinhua", "龍崎區": "longqi", "七股區": "qigu", "將軍區": "jiangjun",
                     "北門區": "beimen", "學甲區": "xuejia", "後壁區": "houbi", "楠西區": "nanxi"},
            "bibnote": "台南的必比登推介多半是牛肉湯、鹹粥、米糕、虱目魚、碗粿這類早餐和小吃，很多一早開賣、賣完就收。"},
+    "hc": {"dir": "michelin-hc", "city": "新竹", "app": "新竹米其林寶典", "other": ("tc", "台中米其林寶典"),
+           "slug": {"新竹市東區": "hsinchu-east", "新竹市北區": "hsinchu-north", "香山區": "xiangshan", "竹北市": "zhubei", "竹東鎮": "zhudong",
+                    "新豐鄉": "xinfeng", "芎林鄉": "qionglin", "關西鎮": "guanxi", "橫山鄉": "hengshan", "北埔鄉": "beipu", "峨眉鄉": "emei"},
+           "bibnote": "新竹市的必比登推介多是米粉、牛肉麵、鴨肉麵這類麵食小吃，新竹縣則以客家菜、粄條、菜包為主。"},
 }
 C = CITIES[sys.argv[1] if len(sys.argv) > 1 else "tc"]
 CITY, APPN, DIRN = C["city"], C["app"], C["dir"]
