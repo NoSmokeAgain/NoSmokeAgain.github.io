@@ -7,7 +7,7 @@ the home feed, sitemap, robots.txt and 404 page.
 """
 import os, re, json, html, hashlib, datetime, sys, base64, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from feed_svg import feed_svg
+from feed_svg import feed_svg, hero_svg
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONF = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
@@ -176,7 +176,7 @@ def write_home(games):
     t = (ROOT / "tools/home.tpl.html").read_text(encoding="utf-8")
     t = (t.replace("{{BASE}}", BASE).replace("{{ICONS}}", ICON).replace("{{BRAND}}", BRAND).replace("{{COUNT}}", str(len(shown)))
           .replace("{{N_GAME}}", str(counts.get("game", 0))).replace("{{N_INVEST}}", str(counts.get("invest", 0))).replace("{{N_LIFE}}", str(counts.get("life", 0)))
-          .replace("{{SECNAV}}", secnav).replace("{{ZONES}}", zones).replace("{{FEED_SVG}}", feed_svg()).replace("{{DONATE}}", html.escape(CONF.get("donate", ""), quote=True))
+          .replace("{{SECNAV}}", secnav).replace("{{ZONES}}", zones).replace("{{FEED_SVG}}", feed_svg()).replace("{{HERO_SVG}}", hero_svg()).replace("{{DONATE}}", html.escape(CONF.get("donate", ""), quote=True))
           .replace("{{JSONLD}}", json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))
           .replace("{{GAMES}}", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     (ROOT / "index.html").write_text(t, encoding="utf-8")

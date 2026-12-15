@@ -41,6 +41,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .nav{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:rgba(10,6,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .in{max-width:1180px;margin:0 auto;height:56px;display:flex;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .nav img{width:34px;height:34px;border-radius:50%;box-shadow:0 0 14px rgba(255,43,214,.6)}
+.nav .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
 .nav .nm{font-weight:900;font-size:17px;letter-spacing:.04em}
 .nav .dom{font:12px var(--mono);color:var(--cyan);letter-spacing:.12em;margin-left:auto;opacity:.8}
 
@@ -56,9 +57,27 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;ba
 .stats{position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 0}
 .stats a{font:700 13px var(--mono);letter-spacing:.08em;border:1px solid var(--line);background:var(--glass);padding:7px 12px;border-radius:4px;color:var(--ink)}
 .stats a i{font-style:normal;color:var(--pink)}
-.pup{position:absolute;z-index:3;bottom:5%;left:calc(50% + 10px);width:clamp(150px,19vw,250px);animation:bob 3.4s ease-in-out infinite}
+.pup{position:absolute;z-index:3;bottom:5%;left:calc(50% + 10px);width:clamp(150px,19vw,250px);cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (max-width:600px){.pup{left:auto;right:8%;bottom:4%}}
-.pup img{width:100%;height:auto;display:block}
+.pup svg{width:100%;height:auto;display:block;overflow:visible}
+.herosvg .h-tail{transform-box:fill-box;transform-origin:20% 95%;animation:hwag .22s ease-in-out infinite alternate}
+@keyframes hwag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+.herosvg .h-dog{transform-box:fill-box;transform-origin:50% 100%;animation:pant .45s ease-in-out infinite}
+@keyframes pant{50%{transform:scaleY(.985) translateY(1px)}}
+.herosvg .h-tongue{transform-box:fill-box;transform-origin:50% 0;animation:tongue .45s ease-in-out infinite}
+@keyframes tongue{50%{transform:scaleY(1.35)}}
+.herosvg .h-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}}
+.herosvg .h-head{transform-box:fill-box;transform-origin:62% 92%;animation:htilt 6s ease-in-out infinite}
+@keyframes htilt{0%,22%,100%{transform:rotate(0)}28%,40%{transform:rotate(-12deg)}48%,58%{transform:rotate(9deg)}66%{transform:rotate(0)}}
+.herosvg .h-jump{transform-box:fill-box;transform-origin:50% 100%;animation:hhop 7s ease-in-out infinite}
+@keyframes hhop{0%,74%,100%{transform:none}77%{transform:translateY(0) scale(1.04,.93)}81%{transform:translateY(-26px) scale(.97,1.04)}85%{transform:translateY(0) scale(1.05,.92)}88%{transform:translateY(-16px)}91%{transform:translateY(0) scale(1.03,.96)}94%{transform:none}}
+.herosvg .h-shadow{transform-box:fill-box;transform-origin:50% 50%;animation:hsh 7s ease-in-out infinite}
+@keyframes hsh{0%,77%,85%,91%,100%{transform:none;opacity:.4}81%{transform:scale(.7);opacity:.22}88%{transform:scale(.8);opacity:.28}}
+.pup.spin .h-jump{animation:spinj .9s cubic-bezier(.3,.7,.4,1)}
+@keyframes spinj{0%{transform:none}20%{transform:scale(1.06,.9)}55%{transform:translateY(-40px) rotate(-360deg)}85%{transform:translateY(0) rotate(-360deg) scale(1.06,.92)}100%{transform:rotate(-360deg)}}
+.pup.spin .h-tail{animation-duration:.1s}
+.say{transition:transform .2s}.pup.spin .say{transform:scale(1.12)}
 .say{position:absolute;right:62%;top:-14px;white-space:nowrap;font:700 13px var(--cjk);color:#0a0614;background:var(--yel);padding:5px 10px;border-radius:10px 10px 0 10px;box-shadow:0 0 14px rgba(255,225,77,.6)}
 @keyframes bob{50%{transform:translateY(-6px)}}
 
@@ -169,11 +188,11 @@ footer a{color:var(--cyan)}
 .nav .feedlink{margin-left:auto;font:700 13px var(--cjk);color:#0a0614;background:var(--yel);padding:5px 12px;border-radius:999px;box-shadow:0 0 12px rgba(255,225,77,.4)}
 .nav .feedlink+.dom{margin-left:12px}
 @media (max-width:420px){.nav .dom{display:none}}
-@media (prefers-reduced-motion:reduce){.pup,.feedsvg *{animation:none!important}.card{transition:none}}
+@media (prefers-reduced-motion:reduce){.pup,.pup *,.feedsvg *{animation:none!important}.card{transition:none}}
 </style>
 </head>
 <body>
-<header class="nav"><div class="in"><img src="/assets/icon-96.png" alt="站長狗" width="34" height="34"><span class="nm">快樂小狗 HappyDog</span><a class="feedlink" href="#feed">🦴 餵站長狗</a></div></header>
+<header class="nav"><div class="in"><a class="brand" href="/" aria-label="快樂小狗 HappyDog 回到最上面"><img src="/assets/icon-96.png" alt="站長狗" width="34" height="34"><span class="nm">快樂小狗 HappyDog</span></a><a class="feedlink" href="#feed">🦴 餵站長狗</a></div></header>
 <section class="hero">
  <img class="bg" src="/assets/park.svg" alt="" aria-hidden="true">
  <div class="shade"></div>
@@ -181,7 +200,68 @@ footer a{color:var(--cyan)}
  <h1>快樂小狗<span>HAPPYDOG.TW</span></h1>
  <p class="sub">台灣小遊戲、台股工具、生活指南。點開就能用，不用下載、不用註冊。</p>
  <div class="stats"><a href="#game"><i>21</i> 個小遊戲</a><a href="#invest"><i>3</i> 個台股工具</a><a href="#life"><i>10</i> 份生活指南</a></div>
- <div class="pup"><span class="say">汪！今天想看什麼？</span><img src="/assets/mascot.svg" alt="站長狗" width="300" height="240"></div>
+ <div class="pup" id="pup" role="button" tabindex="0" aria-label="摸摸站長狗"><span class="say" id="say">汪！今天想看什麼？</span><svg class="herosvg" viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="站長狗"><defs>
+ <linearGradient id="h-w" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="226"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eee8"/><stop offset="1" stop-color="#c9c0b7"/></linearGradient>
+ <linearGradient id="h-wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6cdc4"/><stop offset="1" stop-color="#9a8f86"/></linearGradient>
+ <linearGradient id="h-tan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9a25a"/><stop offset=".55" stop-color="#c47430"/><stop offset="1" stop-color="#8a4a1c"/></linearGradient>
+ <linearGradient id="h-ear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8662a"/><stop offset="1" stop-color="#7a3d16"/></linearGradient>
+ <linearGradient id="h-vis" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00f0ff"/><stop offset=".55" stop-color="#8a5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient>
+ <linearGradient id="h-har" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc2"/><stop offset="1" stop-color="#e2558f"/></linearGradient>
+ <radialGradient id="h-sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <filter id="h-g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="h-g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
+</defs><ellipse class="h-shadow" cx="160" cy="224" rx="100" ry="8" fill="#000" opacity=".4"/><g class="h-jump"><g class="h-dog">
+
+<!-- far legs -->
+<path d="M106 150 C109 172 112 195 113 208 C112 213 110 217 110 220 C111 225 127 225 126 219 C124 205 123 180 122 152 Z" fill="url(#h-wf)"/>
+<path d="M200 140 C214 160 214 182 208 194 C206 204 208 211 209 216 C209 223 225 223 224 217 C222 208 222 200 224 192 C228 176 224 152 214 138 Z" fill="url(#h-wf)"/>
+<!-- tail -->
+<g class="h-tail"><path d="M214 112 C226 96 236 74 240 50 C241 42 249 40 250 47 C250 74 240 100 226 122 Z" fill="url(#h-w)"/></g>
+<!-- body -->
+<path d="M70 118 C74 102 88 96 104 98 C128 101 160 101 186 99 C206 98 222 104 228 118 C234 134 230 152 220 162 C210 170 198 168 190 160 C176 152 158 150 140 154 C124 158 106 166 92 164 C78 162 68 140 70 118 Z" fill="url(#h-w)"/>
+<!-- rear thigh -->
+<path d="M196 112 C222 110 234 128 230 152 C228 170 220 182 214 196 C212 198 213 208 214 214 C215 222 199 223 199 217 C200 210 199 202 200 192 C188 180 180 162 182 146 C184 128 188 116 196 112 Z" fill="url(#h-w)"/>
+<g stroke="#cfc6bd" stroke-width=".8" stroke-linecap="round" opacity=".7" fill="none">
+<path d="M120 150 l4 -6 M130 151 l4 -6 M150 149 l4 -6 M166 150 l4 -6 M210 150 l3 -7 M216 172 l3 -6 M88 150 l3 -6"/></g>
+<!-- black saddle patch near tail -->
+<path d="M180 99 C196 97 214 99 224 110 C230 120 230 132 224 138 C212 142 198 136 188 128 C180 120 176 108 180 99 Z" fill="#17101f"/>
+
+<!-- near front leg -->
+<path d="M82 140 C80 165 83 190 85 207 C85 212 81 215 79 218 C78 224 97 225 99 219 C98 212 97 209 98 204 C99 182 100 162 102 146 Z" fill="url(#h-w)"/>
+<path d="M80 219 C84 223 94 223 99 219" stroke="#c8bfb6" stroke-width="1" fill="none"/><path d="M88 216 L88 221 M93 216 L93 221" stroke="#c8bfb6" stroke-width=".9"/>
+<!-- neck -->
+<path d="M58 78 C56 98 62 116 74 128 C84 120 98 106 104 98 C92 86 76 76 58 78 Z" fill="url(#h-w)"/>
+
+<path d="M58 78 C56 98 62 116 74 128 C84 120 98 106 104 98 C92 86 76 76 58 78 Z" fill="url(#h-w)"/>
+<!-- head group (3/4 facing viewer) -->
+<g class="h-head">
+ <!-- far ear -->
+ <path d="M72 33 C80 24 92 22 101 27 C103 34 101 44 96 52 C92 45 87 40 80 38 Z" fill="url(#h-ear)"/><path d="M74 33 C82 27 92 25 100 28" stroke="#e9a25a" stroke-width="1.2" fill="none"/>
+ <!-- skull -->
+ <path d="M30 56 C30 38 46 28 62 28 C80 28 92 40 92 58 C92 70 86 80 78 88 C72 96 64 102 54 102 C42 102 30 92 28 78 C27 70 30 62 30 56 Z" fill="url(#h-tan)"/>
+ <!-- cheek darker marks -->
+ <path d="M37 49 C42 45 50 45 55 48" stroke="#5a2a0e" stroke-width="5" stroke-linecap="round" opacity=".22" fill="none"/>
+ <path d="M66 47 C71 45 78 46 82 49" stroke="#5a2a0e" stroke-width="5" stroke-linecap="round" opacity=".22" fill="none"/>
+ <!-- blaze -->
+ <path d="M58 29 C60 40 59 54 56 66 L62 66 C64 54 63 40 62 29 Z" fill="#fffaf4"/>
+ <!-- muzzle -->
+ <path d="M44 70 C46 62 54 60 60 62 C68 60 76 64 76 72 C76 84 68 96 58 98 C48 98 42 88 44 70 Z" fill="#fffaf4"/>
+ <path d="M44 84 C48 96 54 100 60 99 C52 96 46 90 44 84 Z" fill="#e2d8cf"/>
+ <!-- near ear (rose fold) -->
+ <path d="M50 32 C42 24 30 21 21 26 C18 32 19 42 24 52 C28 45 33 40 40 38 Z" fill="url(#h-ear)"/><path d="M48 31 C40 25 30 23 22 27" stroke="#e9a25a" stroke-width="1.2" fill="none"/>
+ <path d="M25 30 C23 36 23 42 25 47 C29 42 33 39 38 37 C34 33 30 31 25 30 Z" fill="#5e2c10" opacity=".45"/>
+ <g class="h-eyes"><!-- eyes -->
+ <ellipse cx="46" cy="55" rx="5" ry="4.4" fill="#1c0e06"/><ellipse cx="46" cy="55.4" rx="3.6" ry="3.3" fill="#3b1f0d"/><circle cx="46" cy="55.5" r="2.2" fill="#0d0603"/><circle cx="47.6" cy="53.6" r="1.3" fill="#fff"/><circle cx="44.6" cy="57" r=".5" fill="#fff" opacity=".7"/>
+ <ellipse cx="74" cy="53.5" rx="4.4" ry="4" fill="#1c0e06"/><ellipse cx="74" cy="53.9" rx="3.2" ry="3" fill="#3b1f0d"/><circle cx="74" cy="54" r="2" fill="#0d0603"/><circle cx="75.4" cy="52.2" r="1.2" fill="#fff"/>
+ </g>
+ <path class="h-tongue" d="M54 85 C54 93 63 93 63 85 Z" fill="#ff6f91" stroke="#d94f7d" stroke-width=".8"/>
+ <!-- nose / mouth -->
+ <path d="M53 74 C53 70 64 70 64 74 C64 78 60 80 58.5 80 C57 80 53 78 53 74 Z" fill="#160d1c"/>
+ <ellipse cx="56.5" cy="72.5" rx="2" ry="1" fill="#fff" opacity=".55"/>
+ <path d="M58.5 80 L58.5 84 C56 87 52 87 50 85 M58.5 84 C61 87 65 87 67 85" stroke="#160d1c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+ 
+</g>
+</g></g></svg></div>
 </section>
 <nav class="ctl" aria-label="區塊"><div class="in"><a class="jump" href="#game">小遊戲<i>21</i></a><a class="jump" href="#invest">台股工具<i>3</i></a><a class="jump" href="#life">生活指南<i>10</i></a><input class="q" id="q" type="search" placeholder="搜尋遊戲、工具…" aria-label="搜尋"></div></nav>
 <main>
@@ -324,6 +404,10 @@ if(fed>0)showPay();
 fb.addEventListener("click",()=>{if(fb.disabled)return;fb.disabled=true;fs.classList.remove("eat");void fs.getBoundingClientRect();fs.classList.add("throw");
  setTimeout(()=>{fs.classList.remove("throw");fs.classList.add("eat");fed++;fn.textContent=fed;try{localStorage.setItem("dog_fed",fed)}catch(e){}
   setTimeout(()=>{fs.classList.remove("eat");fb.disabled=false;showPay();if(window.gtag)gtag("event","feed_dog",{count:fed})},1500)},800)});
+{const p=document.getElementById("pup"),say=document.getElementById("say"),L=["汪！今天想看什麼？","汪汪！再摸一下","今天台股紅了嗎？","肉乾在最下面 👇","陪我玩一個遊戲嘛","汪！我轉圈圈很厲害"];let i=0,t;
+const go=()=>{p.classList.remove("spin");void p.offsetWidth;p.classList.add("spin");i=(i+1)%L.length;say.textContent=L[i];clearTimeout(t);t=setTimeout(()=>p.classList.remove("spin"),950)};
+p.addEventListener("click",go);p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})}
+document.querySelector(".nav .brand").addEventListener("click",e=>{e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(location.hash)history.replaceState(null,"",location.pathname)});
 </script>
 </body>
 </html>
