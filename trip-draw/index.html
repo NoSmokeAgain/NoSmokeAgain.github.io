@@ -76,6 +76,8 @@ body.him{background:var(--m-bg);color:var(--m-ink);color-scheme:dark}
 .flab{font:700 12px var(--f-sans);letter-spacing:.12em;opacity:.7}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:transparent;color:inherit;font:700 13px var(--f-sans);padding:10px 2px;cursor:pointer}
+.seg.n2{grid-template-columns:repeat(2,1fr)}
+.hot{font-size:13px;line-height:1.6;margin:0}.hot a{color:inherit;font-weight:700}
 .seg.n3{grid-template-columns:repeat(3,1fr)}
 .draw{border:0;border-radius:16px;padding:18px;cursor:pointer;font:900 22px var(--f-sans);letter-spacing:.06em;touch-action:manipulation}
 .draw:disabled{opacity:.6;cursor:default}
@@ -267,9 +269,48 @@ const CITIES=[
   him:[['沙漠衝沙','越野車衝沙丘，胃先投降'],['高空跳傘','棕櫚島上空往下跳，心跳破表'],['帆船飯店酒吧','帳單也是七星級'],['Beach club','海濱派對從下午開始'],['哈里發塔','全世界最高的觀景台，腿會軟']]},
  {id:'lax',city:'洛杉磯',ctry:'美國',code:'LAX',f:30000,h:7500,s:'us',
   her:[['Outlet','Desert Hills 名牌折扣，逛到天黑'],['Trader Joe\\\'s','環保袋買回去，比包包還受歡迎'],['保健品','保健品一次補半年'],['Lululemon','Lululemon 美國價，買到後悔沒多買'],['Erewhon','網紅超市一杯果汁，打卡比喝重要']],
-  him:[['看 NBA','湖人主場，買不到前排也值得'],['環球影城','好萊塢園區，電影迷的天堂'],['拉斯維加斯','開四小時到賭城，只是剛好順路'],['好萊塢夜店','週末派對，排隊很長'],['聖塔莫尼卡衝浪','加州陽光配浪']]}
+  him:[['看 NBA','湖人主場，買不到前排也值得'],['環球影城','好萊塢園區，電影迷的天堂'],['拉斯維加斯','開四小時到賭城，只是剛好順路'],['好萊塢夜店','週末派對，排隊很長'],['聖塔莫尼卡衝浪','加州陽光配浪']]},
+ {id:'kyo',city:'京都',ctry:'日本',code:'UKY',f:11000,h:4500,s:'jp',
+  her:[['宇治抹茶','抹茶粉、抹茶餅乾、抹茶捲，行李箱會變綠色'],['一保堂茶','三百年老茶舖，包裝紙都捨不得丟'],['よーじや 吸油面紙','放包包裡，用到想再飛一次'],['清水燒','杯子很薄，價格不薄'],['錦市場','從頭吃到尾，正餐可以省了']],
+  him:[['先斗町','窄巷裡一間接一間，找到位子就贏了'],['保津川遊船','船夫撐竿過急流，記得帶雨衣'],['伏見清酒','酒藏一條街，試喝喝到忘記看鳥居'],['木屋町','高瀨川旁的小酒吧，京都人的夜晚在這'],['鴨川','買罐啤酒坐河邊，不用花錢的景點']]},
+ {id:'ukb',city:'神戶',ctry:'日本',code:'UKB',f:12000,h:3800,s:'jp',
+  her:[['神戶布丁','機場和車站都有，但妳會想一次買完'],['風月堂法蘭酥','鐵盒比餅乾更想要'],['元町雜貨、咖啡廳','逛一下午，只走了兩條街'],['西村咖啡','老店的杯子會讓妳坐很久'],['三田 Outlet','離市區一小時，離理智更遠']],
+  him:[['神戶牛鐵板燒','在本地吃一次，回台灣會挑嘴'],['灘五鄉酒藏','日本最大的清酒產地，一間一間喝'],['摩耶山夜景','日本三大夜景之一，風很大'],['有馬溫泉','金泉泡完，毛巾會變色'],['三宮立飲','站著喝，喝到想坐下']]},
+ {id:'ngo',city:'名古屋',ctry:'日本',code:'NGO',f:11000,h:3200,s:'jp',
+  her:[['坂角蝦餅','一打開，整間辦公室都知道妳去過'],['吉卜力公園','周邊比遊樂設施更花時間，票要先搶'],['大須商店街','古著、小吃、雜貨混在一起，很好迷路'],['外郎糕','名古屋老派伴手禮，長輩會喜歡'],['榮町百貨','一棟接一棟，地下道都連在一起']],
+  him:[['手羽先配生啤','骨頭堆越高，酒喝越多'],['鰻魚飯三吃','第三種吃法加茶湯，剛好解酒'],['巨蛋看中日龍','球場啤酒，永遠比超商貴也比較好喝'],['味噌豬排','醬很濃，白飯會不夠'],['豐田博物館','看一下午的車，另一半會先去喝咖啡']]},
+ {id:'cju',city:'濟州島',ctry:'韓國',code:'CJU',f:8000,h:3000,s:'kr',
+  her:[['橘子巧克力','機場堆成一座牆，每個人都買'],['O\'sulloc 綠茶','茶園旁邊就是賣場，設計得很剛好'],['山茶花保養品','冬天去還看得到花'],['橘子帽小物','戴著拍照很可愛，回台灣不會再戴'],['韓國保養品','島上也有 Olive Young，妳逃不掉']],
+  him:[['黑豬肉烤肉','厚切下去烤，燒酒自己會出現'],['漢拏山','南韓最高峰，爬完兩天不想走路'],['城山日出峰','要早起，或是乾脆不睡'],['中文海灘衝浪','浪不小，水很冷'],['漢拏山燒酒','島上自己的燒酒，瓶子是透明的']]},
+ {id:'sha',city:'上海',ctry:'中國',code:'PVG',f:9500,h:3000,s:'cn',
+  her:[['安福路小店','每間都很會拍，每間都想進去'],['國際飯店蝴蝶酥','排隊的都是當地阿姨，不會錯'],['國貨彩妝','盒子做得像古董，捨不得用'],['大白兔奶糖','分給同事，大家都說小時候吃過'],['豫園小物','人很多，但扇子和香囊真的可愛']],
+  him:[['外灘夜景','對岸一亮燈，啤酒可以喝很慢'],['迪士尼創極速光輪','趴著騎的雲霄飛車，排隊也值得'],['精釀酒吧','老洋房裡喝酒，比台北多很多間'],['上海中心大廈','118 樓往下看，東方明珠變很小'],['生煎配啤酒','第一口會噴汁，不要穿白衣服']]},
+ {id:'pek',city:'北京',ctry:'中國',code:'PEK',f:11000,h:2800,s:'cn',
+  her:[['故宮文創','膠帶、書籤、口紅，皇帝也沒這麼會買'],['稻香村糕點','一盒十幾種，每種都想試'],['景泰藍','小首飾盒剛剛好，大花瓶算了'],['老字號布鞋','穿去走胡同，腳不會痛'],['古裝妝造','下雪那天進宮拍，運氣好才碰得到']],
+  him:[['爬長城','好漢坡爬完，會懷疑人生'],['銅鍋涮肉','零下的天氣，就是要這一鍋'],['三里屯','北京夜生活的起點'],['烤鴨','片皮的時候先別急著拍照'],['什剎海滑冰','冬天整座湖都是溜冰場']]},
+ {id:'ckg',city:'重慶',ctry:'中國',code:'CKG',f:11000,h:1800,s:'cn',
+  her:[['火鍋底料','真空包裝也擋不住那個味道'],['磁器口麻花','試吃試到飽，最後還是會買'],['合川桃片','很薄很香，配茶剛好'],['山城夜景旅拍','洪崖洞亮燈之後，怎麼拍都好看'],['榮昌陶','茶杯很樸素，價格也是']],
+  him:[['九宮格火鍋','說微辣，當地人會笑'],['洪崖洞夜景','站在對岸拍，不要擠進去'],['長江索道','四分多鐘過江，手會抓緊'],['李子壩輕軌','看捷運穿過大樓，站著看半小時'],['江湖菜配啤酒','辣子雞要在辣椒裡找雞']]},
+ {id:'hrb',city:'哈爾濱',ctry:'中國',code:'HRB',f:14000,h:2200,s:'cn-ice',
+  her:[['俄羅斯娃娃','一個套一個，行李也是'],['馬迭爾冰棍','零下二十度還是有人在路邊吃'],['大列巴','比枕頭還大的麵包'],['秋林巧克力','老俄式包裝，送人很有話題'],['毛帽、手套','不是穿搭，是保命']],
+  him:[['冰雪大世界','整座城用冰蓋的，手機會凍到關機'],['亞布力滑雪','中國老牌滑雪場，雪道夠長'],['哈爾濱啤酒','中國最早的啤酒廠，冬天也喝冰的'],['鐵鍋燉','一鍋大鵝加玉米餅，窗戶都是霧'],['東北洗浴','泡完吃、吃完睡，一張票待整天']]},
+ {id:'xmn',city:'廈門',ctry:'中國',code:'XMN',f:8000,h:2000,s:'cn',
+  her:[['鼓浪嶼餡餅','綠豆口味，剛出爐最好吃'],['配眼鏡','脆友最近都在問，行程記得留取件時間'],['沙坡尾小店','老漁港改的文創街，貓比人多'],['鐵觀音','閩南人的茶，店家會泡到妳不好意思走'],['八市海味乾貨','跟攤販講台語也通']],
+  him:[['沙茶麵','料自己加，加到碗滿出來'],['環島路騎車','一邊是海，對面就是金門'],['海鮮大排檔','現秤現煮，價錢先問好'],['土筍凍','先吃，再問是什麼做的'],['曾厝垵夜市','一路吃到巷尾，再吃回來']]},
+ {id:'xiy',city:'西安',ctry:'中國',code:'XIY',f:12000,h:1800,s:'cn',
+  her:[['大唐不夜城漢服','滿街都是公主，妳也是'],['皮影','裱起來掛牆上，很有氣氛'],['兵馬俑文創','縮小版一隻一隻，擺桌上開會'],['回民街點心','柿子餅要趁熱'],['碑林拓片','捲起來不佔位子，掛起來很有學問']],
+  him:[['兵馬俑','看到一號坑那一刻，會安靜下來'],['城牆騎車','騎一圈將近 14 公里，屁股會記得'],['華山長空棧道','腳下只有木板，手不要放'],['肉夾饃配冰峰','西安人的標準早餐'],['biángbiáng 麵','麵像皮帶，碗像臉盆']]},
+ {id:'prg',city:'布拉格',ctry:'捷克',code:'PRG',f:32000,h:4500,s:'eu',
+  her:[['波希米亞水晶','很美、很重、很難帶，還是會買'],['Manufaktura 保養品','用啤酒做的洗髮精，味道意外好聞'],['菠丹妮香草皂','老城裡的本店，一進去就很香'],['捷克木偶','手工的，每個表情都不一樣'],['石榴石飾品','捷克的紅寶石，買之前看證書']],
+  him:[['捷克啤酒','常常比水便宜，這不是誇飾'],['U Fleků 老酒館','1499 年開到現在，黑啤酒會自己上桌'],['啤酒浴','泡在木桶裡，旁邊就是酒龍頭'],['查理大橋清晨','六點去才沒有旅行團'],['地窖爵士酒吧','石牆很厚，外面聽不到']]},
+ {id:'vce',city:'威尼斯',ctry:'義大利',code:'VCE',f:34000,h:7000,s:'eu',
+  her:[['穆拉諾玻璃','看師傅吹一個，就會想買三個'],['威尼斯面具','手繪的才值得帶回來'],['布拉諾蕾絲','彩色島上的手工蕾絲，越小越貴'],['大理石紋紙','筆記本買了，捨不得寫'],['義大利皮件','小店的皮夾，比名牌耐用']],
+  him:[['Bacaro 小酒館','站著喝、站著吃，一晚換五間'],['Spritz','橘色的那杯，下午四點就可以開始'],['貢多拉','很貴，但你不敢說不要'],['里亞托魚市場','早上去，中午就吃得到'],['聖馬可廣場夜晚','旅行團走了，樂隊還在']]}
 ];
-const TEASE={tyo:['錢包會比腳先累','首班電車才是你的回家時間'],osa:['吃的比買的多，買的比計畫多','大阪人很吵，你會更吵'],fuk:['近到週末就能來回，所以會一直來','屋台的燈一亮，今晚就不睡了'],
+const TEASE={kyo:['抹茶是伴手禮，也是藉口','白天看寺，晚上看酒單'],ukb:['一座很適合一個人走的城市','牛排吃完，山上看夜景'],ngo:['同事沒去過，所以伴手禮特別好送','雞翅和啤酒，沒有第三者'],cju:['橘子吃到手變黃','黑豬肉在烤，燒酒在等'],
+ sha:['拍照的時間比走路多','外灘的燈，比酒還醉人'],pek:['下雪那天的故宮，看運氣','長城爬完，涮肉補回來'],ckg:['導航會叫妳往上走，再往上走','微辣是一種謊言'],hrb:['睫毛會結冰，照片會很美','零下二十度，啤酒還是冰的'],
+ xmn:['眼鏡配好了，順便看海','沙茶麵先來一碗'],xiy:['換上漢服，路人都叫妳姐姐','城牆一圈，腿會記得'],prg:['童話很美，水晶很重','啤酒比水便宜，所以不喝水'],vce:['這輩子一定要去一次的那種','迷路是行程的一部分'],
+ tyo:['錢包會比腳先累','首班電車才是你的回家時間'],osa:['吃的比買的多，買的比計畫多','大阪人很吵，你會更吵'],fuk:['近到週末就能來回，所以會一直來','屋台的燈一亮，今晚就不睡了'],
  spk:['零下的天氣，買巧克力的手不會停','雪很深，酒更深'],oka:['海很藍，行李超重','白天潛水，晚上潛酒吧'],sel:['Olive Young 會記住妳的臉','燒酒是第一攤，不是最後一攤'],
  pus:['比首爾便宜，所以買得比首爾多','海風很大，燒酒很順'],bkk:['東西太便宜，是一種危險','曼谷的夜很長，你的假很短'],cnx:['慢活之城，刷卡很快','白天練泰拳，晚上被啤酒打敗'],
  dps:['拍照是正事，購物是順便……才怪','浪很大，Beach Club 的音樂更大'],sin:['城市很小，購物清單很長','賭場免費進，出來就不一定了'],kul:['白咖啡會讓妳想再來一次','雲頂山上，冷的只有天氣'],
@@ -279,25 +320,33 @@ const TEASE={tyo:['錢包會比腳先累','首班電車才是你的回家時間'
  lax:['Outlet 開車一小時，逛要一整天','開四小時到賭城，只是剛好順路']};
 /* seasonal multipliers by calendar month (1-12) + events */
 const SEASON={
- 'jp':{11:1.1,12:1.15,1:1.05,2:1.25,3:1.2,4:1.25},
- 'jp-snow':{11:.95,12:1.2,1:1.2,2:1.4,3:1.05,4:.95},
- 'jp-south':{11:.95,12:1.1,1:1,2:1.2,3:1.1,4:1.15},
- 'kr':{11:1,12:1.1,1:1,2:1.2,3:1,4:1.15},
- 'th':{11:1.05,12:1.2,1:1.1,2:1.25,3:.95,4:1.2},
- 'sea':{11:1,12:1.2,1:1.1,2:1.25,3:.95,4:1.1},
- 'hk':{11:1.05,12:1.15,1:1,2:1.25,3:1,4:1.05},
- 'au':{11:1,12:1.3,1:1.2,2:1.15,3:1,4:1.05},
- 'eu':{11:.9,12:1.25,1:.9,2:1.15,3:.95,4:1.05},
- 'me':{11:1.1,12:1.25,1:1.1,2:1.15,3:1.05,4:.95},
- 'us':{11:1.05,12:1.25,1:.95,2:1.15,3:1,4:1}
+ 'jp':{1:1.05,2:1.25,3:1.2,4:1.25,5:1.1,6:.95,7:1.15,8:1.15,9:.95,10:1.1,11:1.1,12:1.15},
+ 'jp-snow':{1:1.2,2:1.4,3:1.05,4:.95,5:1,6:1,7:1.2,8:1.2,9:1,10:1.05,11:.95,12:1.2},
+ 'jp-south':{1:1,2:1.2,3:1.1,4:1.15,5:1.05,6:1.05,7:1.3,8:1.3,9:1.05,10:1,11:.95,12:1.1},
+ 'kr':{1:1,2:1.2,3:1,4:1.15,5:1.05,6:1,7:1.15,8:1.15,9:1.05,10:1.15,11:1,12:1.1},
+ 'th':{1:1.1,2:1.25,3:.95,4:1.2,5:.95,6:.95,7:1.1,8:1.1,9:.9,10:1,11:1.05,12:1.2},
+ 'sea':{1:1.1,2:1.25,3:.95,4:1.1,5:1,6:1.05,7:1.2,8:1.2,9:.95,10:.95,11:1,12:1.2},
+ 'hk':{1:1,2:1.25,3:1,4:1.05,5:1,6:1,7:1.1,8:1.1,9:.95,10:1.1,11:1.05,12:1.15},
+ 'cn':{1:1,2:1.3,3:1,4:1.1,5:1.15,6:1,7:1.15,8:1.15,9:1,10:1.25,11:.95,12:1},
+ 'cn-ice':{1:1.3,2:1.3,3:.95,4:.9,5:1,6:1,7:1.1,8:1.1,9:.95,10:1.1,11:.9,12:1.2},
+ 'au':{1:1.2,2:1.15,3:1,4:1.05,5:.95,6:1,7:1.1,8:1,9:1,10:1,11:1,12:1.3},
+ 'eu':{1:.9,2:1.15,3:.95,4:1.05,5:1.1,6:1.2,7:1.3,8:1.25,9:1.1,10:1,11:.9,12:1.25},
+ 'me':{1:1.1,2:1.15,3:1.05,4:.95,5:.9,6:.85,7:.9,8:.9,9:.9,10:1,11:1.1,12:1.25},
+ 'us':{1:.95,2:1.15,3:1,4:1,5:1.05,6:1.2,7:1.3,8:1.2,9:1,10:1,11:1.05,12:1.25}
 };
-const EVENTS={tyo:{3:'櫻花季',4:'櫻花季',11:'紅葉'},osa:{3:'櫻花季',4:'櫻花季',11:'紅葉'},fuk:{3:'櫻花季',1:'草莓季',2:'草莓季'},spk:{2:'札幌雪祭',12:'滑雪季',1:'滑雪季'},
+const EVENTS={kyo:{3:'櫻花季',4:'櫻花季',11:'紅葉'},ukb:{4:'櫻花季'},ngo:{4:'櫻花季'},cju:{3:'油菜花季',4:'油菜花季'},hrb:{1:'冰雪節',2:'冰雪節'},prg:{12:'聖誕市集'},vce:{2:'面具嘉年華'},tyo:{3:'櫻花季',4:'櫻花季',11:'紅葉'},osa:{3:'櫻花季',4:'櫻花季',11:'紅葉'},fuk:{3:'櫻花季',1:'草莓季',2:'草莓季'},spk:{2:'札幌雪祭',12:'滑雪季',1:'滑雪季'},
  oka:{1:'櫻花最早開'},bkk:{4:'宋干潑水節'},cnx:{4:'宋干潑水節',11:'天燈節'},mfm:{11:'澳門大賽車'},syd:{12:'跨年煙火'},sel:{4:'櫻花季'},pus:{4:'櫻花季'},hkg:{12:'聖誕燈飾'},lon:{12:'聖誕市集'},par:{12:'聖誕櫥窗'},dxb:{12:'跨年煙火'}};
 const MN=['','1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
 function months(){const d=new Date(),out=[];for(let k=1;k<=6;k++){const m=(d.getMonth()+k)%12+1;out.push(m)}return out}
 function cost(c,m,nights){const k=(SEASON[c.s]||{})[m]||1;return Math.round((c.f*k+c.h*k*nights/2)/100)*100}
 const fmt=n=>'NT$'+n.toLocaleString('en-US');
-const AP={tyo:'nrt',osa:'kix',fuk:'fuk',spk:'cts',oka:'oka',sel:'icn',pus:'pus',bkk:'bkk',cnx:'cnx',dps:'dps',sin:'sin',kul:'kul',sgn:'sgn',dad:'dad',hkg:'hkg',mfm:'mfm',ceb:'ceb',syd:'syd',par:'cdg',lon:'lhr',dxb:'dxb',lax:'lax'};
+const AP={kyo:'kix',ukb:'ukb',ngo:'ngo',cju:'cju',sha:'pvg',pek:'pek',ckg:'ckg',hrb:'hrb',xmn:'xmn',xiy:'xiy',prg:'prg',vce:'vce',tyo:'nrt',osa:'kix',fuk:'fuk',spk:'cts',oka:'oka',sel:'icn',pus:'pus',bkk:'bkk',cnx:'cnx',dps:'dps',sin:'sin',kul:'kul',sgn:'sgn',dad:'dad',hkg:'hkg',mfm:'mfm',ceb:'ceb',syd:'syd',par:'cdg',lon:'lhr',dxb:'dxb',lax:'lax'};
+/* 本週脆友下一站：讀 /next-stop/latest.json（每週自動更新）。NS＝遊戲城市 id → 週榜地點 id */
+const NS={tyo:'tokyo',osa:'osaka',fuk:'fukuoka',spk:'hokkaido',oka:'okinawa',sel:'seoul',pus:'busan',bkk:'bangkok',dad:'danang',sgn:'hochiminh',hkg:'hongkong',kyo:'kyoto',ukb:'kobe',ngo:'nagoya',cju:'jeju',sha:'shanghai',pek:'beijing',ckg:'chongqing',hrb:'harbin',xmn:'xiamen',prg:'prague',vce:'venice',xiy:'xian',cnx:'chiangmai',dps:'bali',sin:'singapore',kul:'kualalumpur',mfm:'macau',ceb:'cebu',syd:'sydney',par:'paris',lon:'london',dxb:'dubai',lax:'losangeles'};
+let hot=null;
+const rankOf=c=>hot&&hot.rank[NS[c.id]];
+const inTop=c=>{const r=rankOf(c);return r&&r[0]<=10};
+fetch('/next-stop/latest.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.rank)return;hot=j;if(side&&!last&&!document.querySelector('.roller.spin'))room(side)}).catch(()=>{});
 /* trip dates: the 15th of the cheapest month, back after the chosen nights */
 function tripDates(m){const now=new Date();let y=now.getFullYear();if(m<=now.getMonth()+1)y++;const a=new Date(y,m-1,15),b=new Date(y,m-1,15+nights);return[a,b]}
 const ymd=(d,sep)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join(sep);
@@ -330,7 +379,7 @@ function confetti(cols,n=70){if(reduce)return;for(let k=0;k<n;k++){const e=docum
   e.style.setProperty('--x',(Math.random()*160-80)+'px');e.style.setProperty('--r',(Math.random()*900-450)+'deg');e.style.setProperty('--d',(1.4+Math.random()*1.3)+'s');e.style.animationDelay=Math.random()*.25+'s';fxl.appendChild(e);setTimeout(()=>e.remove(),3000)}}
 
 /* ---------- state ---------- */
-let side=null,budget=0,nights=4,last=null,mineMem=null;
+let side=null,budget=0,nights=4,last=null,mineMem=null,list=/[?&]top=1/.test(location.search)?1:0;
 try{budget=+(localStorage.getItem('td_budget')||0);nights=+(localStorage.getItem('td_nights')||4)}catch(e){}
 const BUDGETS=[[0,'不限'],[20000,'2萬內'],[35000,'3.5萬內'],[60000,'6萬內']];
 const NIGHTS=[[3,'3晚'],[4,'4晚'],[6,'6晚']];
@@ -358,7 +407,7 @@ function gate(){
   document.getElementById('dHim').onclick=()=>open('him');
   if(mine)document.getElementById(mine==='her'?'dHim':'dHer').classList.add('locked');
 }
-function segHTML(id,list,cur,n3){return`<div class="seg${n3?' n3':''}" id="${id}">${list.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div>`}
+function segHTML(id,list,cur,n3){return`<div class="seg${n3===2?' n2':n3?' n3':''}" id="${id}">${list.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div>`}
 function room(s){
   side=s;document.body.className=s;last=null;
   const H=s==='her';
@@ -367,8 +416,9 @@ function room(s){
   <div class="filters">
     <span class="flab">${H?'預算（妳說了算）':'預算（別讓她知道）'}</span>${segHTML('fb',BUDGETS,budget)}
     <span class="flab">${H?'要待幾晚':'要消失幾晚'}</span>${segHTML('fn',NIGHTS,nights,1)}
+    ${hot?`<span class="flab">名單</span>${segHTML('fl',[[0,`全部 ${CITIES.length} 座`],[1,'本週脆友 Top 10']],list,2)}`:''}
   </div>
-  <div class="roller" id="roller"><div class="city">${H?'？':'???'}</div><div class="ctry">${H?`${CITIES.length} 座城市在等妳翻牌`:`${CITIES.length} CITIES・一張單程好運`}</div></div>
+  <div class="roller" id="roller"><div class="city">${H?'？':'???'}</div><div class="ctry">${cap()}</div></div>
   <button class="draw" id="go">${H?'讓命運決定':'DRAW'}</button>
   <div id="out"></div>`;
   document.getElementById('bk').onclick=gate;
@@ -377,16 +427,19 @@ function room(s){
     document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));if(last)ticket(last,false)});
   bind('fb',v=>{budget=v;try{localStorage.setItem('td_budget',v)}catch(e){}});
   bind('fn',v=>{nights=v;try{localStorage.setItem('td_nights',v)}catch(e){}});
+  if(hot)bind('fl',v=>{list=v;if(!last)document.querySelector('#roller .ctry').textContent=cap()});
   document.getElementById('go').onclick=spin;
 }
-function pool(){const ms=months();const ok=CITIES.filter(c=>!budget||Math.min(...ms.map(m=>cost(c,m,nights)))<=budget);return ok.length?ok:CITIES}
+const cap=()=>{const n=hot&&list?base().length:CITIES.length;return side==='her'?`${n} 座城市在等妳翻牌`:`${n} CITIES・一張單程好運`};
+const base=()=>{const t=hot&&list?CITIES.filter(inTop):[];return t.length?t:CITIES};
+function pool(){const ms=months(),B=base();const ok=B.filter(c=>!budget||Math.min(...ms.map(m=>cost(c,m,nights)))<=budget);return ok.length?ok:B}
 function spin(){
   const go=document.getElementById('go'),r=document.getElementById('roller'),cityEl=r.querySelector('.city'),ctryEl=r.querySelector('.ctry');
   const P=pool();let pick=P[Math.random()*P.length|0];if(last&&P.length>1)while(pick.id===last.id)pick=P[Math.random()*P.length|0];
   go.disabled=true;document.getElementById('out').innerHTML='';r.className='roller spin';
   const S=SFX[side],steps=reduce?1:22;let k=0;
   const H=side==='her';
-  const t=()=>{const c=k<steps-1?CITIES[Math.random()*CITIES.length|0]:pick;cityEl.textContent=H?c.city:c.code;ctryEl.textContent=H?c.ctry:c.city+'・'+c.ctry;S.tick();k++;
+  const t=()=>{const B=base(),c=k<steps-1?B[Math.random()*B.length|0]:pick;cityEl.textContent=H?c.city:c.code;ctryEl.textContent=H?c.ctry:c.city+'・'+c.ctry;S.tick();k++;
     if(k<steps)setTimeout(t,40+k*k*.55);else{r.className='roller land';S.land();go.disabled=false;go.textContent=H?'不滿意？再抽':'NOT THIS ONE';last=pick;ticket(pick,true)}};
   t();
 }
@@ -403,10 +456,13 @@ function ticket(c,fresh){
       <div class="price-now"><b>${fmt(min)}</b><span>${H?`${MN[ms[bi]]}飛最省，省下的錢剛好多買一個包`:`${MN[ms[bi]]}最便宜，剩下的預算都是酒錢`}・住 ${nights} 晚、雙人房平分</span></div>
       <div class="bars">${cs.map((v,k)=>`<div class="bc${k===bi?' best':''}"><span class="v">${Math.round(v/1000*10)/10}k</span><span class="col" style="height:${fresh&&!reduce?0:28+72*(v-min)/((max-min)||1)}%" data-h="${28+72*(v-min)/((max-min)||1)}"></span><span class="m">${MN[ms[k]]}</span></div>`).join('')}</div>
       ${evs.length?`<p class="evt">${H?`剛好碰上${evs.join('、')}，人會多、價錢會高，但很值得`:`EVENT：${evs.join('、')}，那幾天最熱鬧`}</p>`:''}
+      ${c.ctry==='中國'?`<p class="evt">出發前先確認台胞證還在效期內</p>`:''}
+      ${rankOf(c)?`<p class="hot">本週脆友討論第 ${rankOf(c)[0]} 名，${rankOf(c)[1].toLocaleString('en-US')} 則留言${hot.pages.includes(NS[c.id])?`・<a href="/next-stop/${NS[c.id]}/">看大家在問什麼</a>`:`・<a href="/next-stop/">看完整排名</a>`}</p>`:''}
       <div class="tk-cut" style="margin:0 -4px"></div>
       <p class="sec">${H?'這 5 樣沒帶回來會後悔':'這 5 件沒做，等於沒去'}</p>
       ${H?'':`<div class="cbar"><span>🔒 行程已打碼，點一下解碼</span><button id="uncensor">全部解碼</button></div>`}
       <ol class="picks${H?'':' censor'}">${picks.map(([t,d])=>`<li${H?'':' tabindex="0" role="button" aria-label="點一下解碼"'}><div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ol>
+      ${H?'<p class="evt">肉類製品和新鮮水果不能帶回台灣，在當地吃完就好</p>':''}
       <div class="links">
         <a href="${skyUrl(c,ms[bi])}" target="_blank" rel="noopener">${H?'Skyscanner 看今天票價':'Skyscanner 看票價'}</a>
         <a href="${agodaUrl(c,ms[bi])}" target="_blank" rel="noopener">${H?'Agoda 先搶房':'Agoda 訂房'}</a>
@@ -422,7 +478,7 @@ function ticket(c,fresh){
     document.getElementById('uncensor').onclick=e=>{lis.forEach((li,k)=>setTimeout(()=>reveal(li),k*120));e.target.closest('.cbar').classList.add('done')}}
   document.getElementById('again').onclick=()=>{window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});spin()};
   document.getElementById('cp').onclick=()=>{
-    const site=/github\.io$/.test(location.hostname)?'\n'+location.origin+location.pathname:'';
+    const site=/(github\.io|happydog\.tw)$/.test(location.hostname)?'\n'+location.origin+location.pathname:'';
     const t=H?`命運說我下一站是${c.city}🌸\n${MN[ms[bi]]}飛最划算，機＋酒才 ${fmt(min)}\n必買清單已經列好了：${picks.slice(0,3).map(p=>p[0]).join('、')}\n誰要跟？妳抽到哪👇${site}`
              :`我抽到 ${c.city} ✈️\n${MN[ms[bi]]}去，機＋酒 ${fmt(min)}\n行程內容不方便公開😏\n你抽到哪👇${site}`;
     const ok=()=>{say(H?'複製好了，去 Threads 炫耀':'複製好了，去 Threads 嗆朋友');SFX[side].pick()};

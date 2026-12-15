@@ -96,7 +96,7 @@ def main():
         body=f'''<p class="meta">採計 {d["posts"]} 篇旅遊貼文，依留言數加總排名・<time datetime="{d["date"]}">{d["date"].replace("-","/")} 更新</time></p>
 {board(d["rows"])}{more}{out}
 <h2>圖卡版</h2><img src="card.png" width="1080" height="1350" loading="lazy" alt="{e(desc)}">
-{nav}<p><a class="cta" href="/trip-draw/">還沒決定？抽一個下一站</a></p>'''
+{nav}<p><a class="cta" href="/trip-draw/?top=1">還沒決定？從這 10 個裡抽一個</a></p>'''
         page(d["week"]+"/",title,desc,f'{d["month"]} 月出國，大家最想去哪（{d["range"]}）',d["summary"],body,img,[art(title,desc,u,d["published"],d["date"],[img,u+"card.png"]),ilist(f'{NAME} {d["range"]}',[r["id"] for r in d["rows"]])],[(d["range"],u)])
         sm.append((u,d["date"],u+"card.png"))
     for i,h in hist.items():
@@ -129,13 +129,18 @@ def main():
     yl="<h2>年度排行</h2><ul>"+"".join(f'<li><a href="/next-stop/{y}/">{y} 熱門目的地</a></li>' for y in years)+"</ul>" if years else ""
     body=f'''<h2 style="margin-top:8px">最新一週（{d["range"]}）</h2><p>{e(d["summary"])}</p>{board(d["rows"])}
 <p><a href="/next-stop/{d["week"]}/">看 11 名以後和圖卡</a></p>
-<p><a class="cta" href="/trip-draw/">還沒決定？抽一個下一站</a></p>{yl}
+<p><a class="cta" href="/trip-draw/?top=1">還沒決定？從這 10 個裡抽一個</a></p>{yl}
 <h2>歷史週榜</h2><ul class="arch">{arch}</ul>
 <h2>怎麼排的</h2><p>先用「旅遊推薦」「自由行」「獨旅」這類通用詞，看大家在聊哪些地方，再把候選城市用同一種搜法各搜一次，看近 7 天的 Threads 貼文。逐篇判斷是不是在講去那裡旅遊，離題、業配、重複轉貼和外文貼文都剔除。</p><p>排名看留言數加總，不看愛心，因為愛心容易被一篇漂亮照片帶走。單篇要有 15 則以上留言才採計，一個地方至少 5 篇才排名。北海道和沖繩各算一個目的地，札幌、小樽算在北海道。</p>'''
     page("",title,desc,NAME+"：國外旅遊熱門目的地","每週整理 Threads 上最多人討論的 10 個國外旅遊目的地，細到城市。",body,f'{BASE}{d["week"]}/og.png',[{"@type":"CollectionPage","name":NAME,"url":BASE,"description":desc,"inLanguage":"zh-Hant","dateModified":d["date"]},ilist(f'{NAME} {d["range"]}',[r["id"] for r in d["rows"]])],[],"website")
     sm.insert(0,(BASE,d["date"],None))
     (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+"".join(f"  <url><loc>{u}</loc><lastmod>{m}</lastmod>"+(f"<image:image><image:loc>{i}</image:loc></image:image>" if i else "")+"</url>\n" for u,m,i in sm)+"</urlset>\n",encoding="utf-8")
     (ROOT/"game.json").write_text(json.dumps(dict(title=NAME,desc="每週 Threads 上最多人討論的 10 個國外旅遊目的地，附大家在問的問題。",cat="實用",date=d["date"]+"T16:00:00+08:00"),ensure_ascii=False)+"\n",encoding="utf-8")
+    rank={r["id"]:[i+1,r["n"]] for i,r in enumerate(d["rows"])}|{i:[11+j,n] for j,(i,n) in enumerate(d.get("more",[]))}
+    (ROOT/"latest.json").write_text(json.dumps(dict(week=d["week"],range=d["range"],rank=rank,pages=sorted(hist)),ensure_ascii=False)+"\n",encoding="utf-8")  # 下一站抽籤讀這個檔
+    game=(ROOT.parent/"trip-draw/index.html");g=game.read_text(encoding="utf-8") if game.exists() else ""
+    miss=[nm(i) for i in rank if f":'{i}'" not in g]
+    if g and miss: print("下一站抽籤還沒有這些城市：","、".join(miss))
     Image.open(ROOT/d["week"]/"card.png").convert("RGB").crop((0,0,878,1350)).resize((390,600)).save(ROOT.parent/"assets/thumbs/next-stop.jpg",quality=82)
     print(len(ds),"weeks",len(hist),"places",len(sm),"urls, years",years)
 main()
