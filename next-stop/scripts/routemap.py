@@ -50,6 +50,17 @@ def route_map(items, label, zoom=False):
     G = lambda i, a: f'<linearGradient id="{i}" {a}><stop offset="0" stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="{"#000" if i == "fx" else "#fff"}"/></linearGradient>'
     fade = (f'<defs>{G("fx", "x2=\"1\"")}{G("fy", "x2=\"0\" y2=\"1\"")}<mask id="mx" maskUnits="userSpaceOnUse" x="{X:.1f}" y="{Y:.1f}" width="{VW:.1f}" height="{VH:.1f}"><rect class="mk" x="{X:.1f}" y="{Y:.1f}" width="{VW:.1f}" height="{VH:.1f}" fill="url(#fx)"/></mask>'
             f'<mask id="my" maskUnits="userSpaceOnUse" x="{X:.1f}" y="{Y:.1f}" width="{VW:.1f}" height="{VH:.1f}"><rect class="mk" x="{X:.1f}" y="{Y:.1f}" width="{VW:.1f}" height="{VH:.1f}" fill="url(#fy)"/></mask></defs>')
-    svg = (f'<svg class="map" viewBox="{X:.1f} {Y:.1f} {VW:.1f} {VH:.1f}" role="group" aria-label="{e(label)}">{fade}<g mask="url(#mx)"><g mask="url(#my)"><image href="/next-stop/land.svg?v=2" width="{W}" height="{H}"/></g></g>{R}{P}'
+    svg = (f'<svg class="map" viewBox="{X:.1f} {Y:.1f} {VW:.1f} {VH:.1f}" role="group" aria-label="{e(label)}">{fade}<g mask="url(#mx)"><g mask="url(#my)"><image href="/next-stop/land.svg?v=3" width="{W}" height="{H}"/></g></g>{R}{P}'
            f'<circle class="tpe" cx="{tx:.1f}" cy="{ty:.1f}" r="4"/><text class="tp" x="{tx:.1f}" y="{ty + 17:.1f}">台北</text></svg>')
     return svg, off
+
+
+def card_map(points, land):
+    """圖卡右上角的航線圖：只畫線和點，前三名的點大一點。points: 依名次的 (lon,lat) 或 None"""
+    tx, ty = xy(*TPE); o = ''
+    for i, g in enumerate(points):
+        if not (g and inside(*g)): continue
+        x, y = xy(*g); dx, dy = x - tx, y - ty; c = .16 if dx > 0 else -.16
+        o += f'<path class="r" d="M{tx:.1f},{ty:.1f}Q{(tx + x) / 2 + dy * c:.1f},{(ty + y) / 2 - dx * c:.1f} {x:.1f},{y:.1f}"/><circle class="p" cx="{x:.1f}" cy="{y:.1f}" r="{2.6 if i < 3 else 1.7}"/>'
+    d = land.split(' d="')[1].split('"')[0]
+    return f'<svg class="m" viewBox="60 14 340 226" preserveAspectRatio="xMaxYMid meet"><path class="l" d="{d}"/>{o}<circle class="t" cx="{tx:.1f}" cy="{ty:.1f}" r="3"/></svg>'

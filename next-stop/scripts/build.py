@@ -6,7 +6,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT.parent/"tools"));from dates import with_year
-sys.path.insert(0,str(ROOT/"scripts"));from routemap import route_map
+sys.path.insert(0,str(ROOT/"scripts"));from routemap import route_map,card_map
 import re
 BASE="https://happydog.tw/next-stop/";NAME="脆友下一站";HOME="開心狗 HappyDog"
 P=json.loads((ROOT/"data/places.json").read_text(encoding="utf-8"))
@@ -46,7 +46,7 @@ def page(path,title,desc,h1,lead,body,img,ld,crumbs,typ="article",hero=""):
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{u}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#12403a">
+<meta name="theme-color" content="#191b1f">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="{typ}">
 <meta property="og:site_name" content="{HOME}">
@@ -56,7 +56,7 @@ def page(path,title,desc,h1,lead,body,img,ld,crumbs,typ="article",hero=""):
 <meta property="og:image" content="{img}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap">
 <link rel="stylesheet" href="/next-stop/style.css?v={CSSV}">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":ld},ensure_ascii=False).replace("</","<\\/")}</script>
 </head>
@@ -77,8 +77,8 @@ def shot(b,h,W,H,out):
     Image.open(io.BytesIO(g.screenshot())).convert("RGB").quantize(256,method=Image.Quantize.MEDIANCUT,dither=0).save(out,optimize=True);g.close()
 def og(title,sub,lines):
     li="".join(f'<div><b>{i}</b><span>{e(t)}</span><i>{e(n)}</i></div>' for i,t,n in lines)
-    return f'''<meta charset=utf-8><style>*{{box-sizing:border-box;margin:0}}body{{width:1200px;height:630px;background:#0f332e;color:#f4f0e6;font-family:"Noto Sans CJK TC",sans-serif}}
-header{{background:#f4f0e6;color:#12403a;padding:34px 60px 30px}}h1{{font-size:76px;font-weight:900;line-height:1.15}}p{{font-size:29px;font-weight:500}}div{{display:flex;align-items:center;background:#194840;border-radius:10px;margin:18px 60px 0;padding:16px 30px;font-size:42px;font-weight:800}}div b{{color:#d9bd86;width:60px;flex:none}}div i{{margin-left:auto;font-style:normal;color:#d9bd86;white-space:nowrap;padding-left:20px}}span{{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}</style><header><h1>{e(title)}</h1><p>{e(sub)}</p></header>{li}'''
+    return f'''<meta charset=utf-8><style>*{{box-sizing:border-box;margin:0}}body{{width:1200px;height:630px;background:#191b1f;color:#f1efea;font-family:"Noto Sans CJK TC",sans-serif}}
+header{{padding:52px 64px 26px}}h1{{font:900 80px/1.2 "Noto Serif CJK TC","Noto Serif TC",serif}}p{{font-size:28px;color:#969aa1;margin-top:8px}}div{{display:flex;align-items:center;border-top:1px solid #3a3d44;margin:0 64px;padding:22px 0;font-size:40px;font-weight:700}}div b{{color:#c9ad78;width:60px;flex:none}}div i{{margin-left:auto;font-style:normal;color:#c9ad78;white-space:nowrap;padding-left:20px}}span{{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}</style><header><h1>{e(title)}</h1><p>{e(sub)}</p></header>{li}'''
 def fresh(d,sig):
     f=d/".sig"
     if "--force" not in sys.argv and f.exists() and f.read_text()==sig and (d/"og.png").exists(): return False
@@ -96,7 +96,7 @@ def main():
         for d in ds:
             o=ROOT/d["week"]
             if fresh(o,hashlib.sha1((json.dumps(d,sort_keys=True)+tpl).encode()).hexdigest()[:12]) or not (o/"card.png").exists():
-                c=dict(cap=d.get("cap"),range=d["range"],posts=d["posts"],out=d.get("out",""),rows=[dict(r,place=P[r["id"]]) for r in d["rows"]])
+                c=dict(map=card_map([GEO.get(r["id"]) for r in d["rows"]],(ROOT/"land.svg").read_text()),cap=d.get("cap"),range=d["range"],posts=d["posts"],out=d.get("out",""),rows=[dict(r,place=P[r["id"]]) for r in d["rows"]])
                 shot(b,tpl.replace("/*DATA*/null",json.dumps(c,ensure_ascii=False)),1080,1350,o/"card.png")
                 shot(b,og("這週大家想去哪",f'{NAME}　{d["range"]}　happydog.tw',[(i+1,full(r["id"]),f'{r["n"]:,} 則留言') for i,r in enumerate(d["rows"][:3])]),1200,630,o/"og.png")
         for i,h in hist.items():
