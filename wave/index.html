@@ -56,7 +56,7 @@ details.help li{margin:4px 0}
 <body>
 <div class="wrap">
 <header><h1>波浪點位</h1><span class="live" id="live">載入中…</span><button class="btn" id="refresh">更新報價</button></header>
-<p class="meta">用擺盪高低點＋斐波那契，算出大盤與個股的觸發價、買區、失效價。盤中套用即時成交價重算。只供自己判斷參考。</p>
+<p class="meta">用股價的高低點和回檔比例，算出大盤與個股的轉強轉弱價、買區、失效價。盤中用即時價重算。只供自己判斷參考。</p>
 
 <section class="card" id="mkt"><p class="meta">計算中…</p></section>
 
@@ -69,15 +69,17 @@ details.help li{margin:4px 0}
   <p class="meta">點一列看圖與價位表。查詢過的股票會留在這台裝置上。</p>
 </section>
 
-<details class="help"><summary>判斷規則</summary>
+<details class="help"><summary>怎麼看</summary>
 <ul>
-<li>擺盪分兩級：子級（短波段）門檻＝近 20 日平均振幅 ×2（3%～12%），母級＝子級 ×2.2。</li>
-<li>多方觸發＝最近一個高於現價的子級高點；空方觸發＝最近一個低於現價的子級低點。以收盤確認，盤中只當參考。</li>
-<li>有效重疊 0.7：反彈超過前一段跌幅 0.7，代表下跌推動被化解（反之亦然）。</li>
-<li>大盤傾向：母級、子級結構各 ±1，越過 0.7 重疊再 ±1；≥2 偏多、≤−2 偏空，其餘震盪。</li>
-<li>個股買區＝上一段漲幅的 0.382～0.618 回檔；失效價＝起漲點；T1＝前高，T2＝等幅（1 倍）。回檔量能低於上一段 0.8 倍＝量縮。</li>
-<li>突破前高的股票不追，等回測前高不破。母級空頭的股票只適合短打，排序往後。</li>
-<li>盤中把當天的即時開高低收當成一根日K加進去計算，收盤後以證交所／櫃買中心收盤資料為準。</li>
+<li><b>短波段、大波段</b>：把股價的明顯高點、低點連起來。短波段看幾週的漲跌，大波段看幾個月。</li>
+<li><b>回檔幾成</b>：上一波漲了 10 元，跌回 4 元就是回檔 4 成。回檔 4～6 成是正常整理，也是買區；超過 6 成代表轉弱；跌回起漲點就是這波上漲被吃光，判定失效。</li>
+<li><b>轉強／轉弱</b>：收盤站上最近一個高點算轉強，跌破最近一個低點算轉弱。盤中只當參考，以收盤為準。</li>
+<li><b>7 成位置</b>：下跌後反彈回補超過 7 成，代表這波下跌已被化解；上漲後被吃回超過 7 成，代表這波上漲已被破壞。</li>
+<li><b>大盤判斷</b>：大波段、短波段方向各算一分，再看有沒有越過 7 成位置，加總後分成偏多、震盪、偏空。</li>
+<li><b>目標價</b>：T1 是前高；T2 是照上一段漲幅再漲一次的位置。風報比＝可賺空間 ÷ 到失效價的距離，越大越划算。</li>
+<li><b>量縮</b>：回檔時的成交量低於上一段的 8 成，代表賣壓不重，是健康回檔。</li>
+<li>已突破前高的股票不追，等回測前高不破再進。大波段向下的股票只適合短進短出。</li>
+<li>盤中把今天的即時開高低收當成一根日 K 一起計算，收盤後以證交所、櫃買中心資料為準。</li>
 </ul></details>
 </div>
 
@@ -113,23 +115,23 @@ function degree(b,pct,label){
   d.leg={dir,from:[b[p1[0]][0],r2(p1[1])],bars:last-p1[0]};
   const vn=avgVol(b,p1[0]+1,last),vp=avgVol(b,p0[0]+1,p1[0]);d.volRatio=vp?+(vn/vp).toFixed(2):null;
   const L=d.levels;
-  for(const r of[0.382,0.5,0.618,0.786])L.push(dir=='down'?{p:p1[1]-r*prev,k:`${label}回撤 ${r}`}:{p:p1[1]+r*prev,k:`${label}反彈 ${r}`});
+  for(const r of[0.382,0.5,0.618,0.786])L.push(dir=='down'?{p:p1[1]-r*prev,k:`${label}回檔 ${Math.round(r*100)}%`,d:label}:{p:p1[1]+r*prev,k:`${label}反彈 ${Math.round(r*100)}%`,d:label});
   const a=Math.abs(piv[piv.length-2][1]-piv[piv.length-3][1]);
-  for(const r of[1,1.618]){const p=dir=='down'?p1[1]-r*a:p1[1]+r*a;if(p>0)L.push({p,k:`${label}等幅 ${r}`})}
+  for(const r of[1,1.618]){const p=dir=='down'?p1[1]-r*a:p1[1]+r*a;if(p>0)L.push({p,k:`${label}${dir=='down'?'下跌':'上漲'}目標（前一段的 ${r==1?'1':'1.6'} 倍）`,d:label})}
   const cand=cur?piv.concat([cur]):piv;
   const hs=cand.filter(x=>x[2]=='H'&&x[1]>close),ls=cand.filter(x=>x[2]=='L'&&x[1]<close);
-  if(hs.length){const h=hs[hs.length-1];d.bull={p:r2(h[1]),date:b[h[0]][0]};L.push({p:h[1],k:`${label}前高`})}
-  if(ls.length){const l=ls[ls.length-1];d.bear={p:r2(l[1]),date:b[l[0]][0]};L.push({p:l[1],k:`${label}前低`})}
+  if(hs.length){const h=hs[hs.length-1];d.bull={p:r2(h[1]),date:b[h[0]][0]};L.push({p:h[1],k:`${label}前高`,d:label})}
+  if(ls.length){const l=ls[ls.length-1];d.bear={p:r2(l[1]),date:b[l[0]][0]};L.push({p:l[1],k:`${label}前低`,d:label})}
   if(dir=='up'&&p0[2]=='H')d.ov=r2(p1[1]+0.7*prev);else if(dir=='down'&&p0[2]=='L')d.ov=r2(p1[1]-0.7*prev);
   L.forEach(x=>x.p=r2(x.p));return d}
 function confluence(levels,close,tol=0.006){
   const pts=[...levels].sort((a,b)=>a.p-b.p),gs=[];let cur=[];
   for(const x of pts){if(cur.length&&(x.p-cur[0].p)/close>tol){gs.push(cur);cur=[]}cur.push(x)}if(cur.length)gs.push(cur);
-  return gs.filter(g=>g.length>=2&&new Set(g.map(x=>x.k.slice(0,2))).size>=2).map(g=>({lo:g[0].p,hi:g[g.length-1].p}))}
+  return gs.filter(g=>g.length>=2&&new Set(g.map(x=>x.d)).size>=2).map(g=>({lo:g[0].p,hi:g[g.length-1].p}))}
 function analyze(s){
   const b=s.bars;if(b.length<60)return null;
   const a=atrPct(b),child=Math.min(Math.max(2*a,0.03),0.12),mother=Math.min(child*2.2,0.3);
-  const sub=degree(b,child,'子級'),big=degree(b,mother,'母級'),close=b[b.length-1][4];
+  const sub=degree(b,child,'短波段'),big=degree(b,mother,'大波段'),close=b[b.length-1][4];
   return{code:s.code,name:s.name,date:b[b.length-1][0],close,chg:b.length>1?(close/b[b.length-2][4]-1)*100:0,
     sub,big,zones:confluence(sub.levels.concat(big.levels),close),chart:b.slice(-160),live:s.live}}
 const fmt=p=>f(p,p>=1000?0:2);
@@ -137,10 +139,10 @@ function marketView(r){
   const{sub,big,close:c}=r,sc={多頭:1,空頭:-1};let score=(sc[big.trend]||0)+(sc[sub.trend]||0);
   if(sub.leg?.dir=='up'&&sub.ov&&c>sub.ov)score++;if(sub.leg?.dir=='down'&&sub.ov&&c<sub.ov)score--;
   const bias=score>=2?'偏多':score<=-2?'偏空':'震盪',lines=[];
-  if(sub.bull)lines.push(`站上 ${fmt(sub.bull.p)}（子級前高 ${sub.bull.date.slice(5)}）→ 短線轉強，距離 ${pct((sub.bull.p/c-1)*100)}`);
-  if(sub.bear)lines.push(`跌破 ${fmt(sub.bear.p)}（子級前低 ${sub.bear.date.slice(5)}）→ 短線轉弱，距離 ${pct((sub.bear.p/c-1)*100)}`);
+  if(sub.bull)lines.push(`站上 ${fmt(sub.bull.p)}（短波段前高 ${sub.bull.date.slice(5)}）→ 轉強，距離 ${pct((sub.bull.p/c-1)*100)}`);
+  if(sub.bear)lines.push(`跌破 ${fmt(sub.bear.p)}（短波段前低 ${sub.bear.date.slice(5)}）→ 轉弱，距離 ${pct((sub.bear.p/c-1)*100)}`);
   if(sub.ov){const up=sub.leg.dir=='up',done=up?c>sub.ov:c<sub.ov;
-    lines.push(`有效重疊 0.7：${fmt(sub.ov)}，${up?'越過代表化解下跌推動':'跌破代表破壞上漲推動'}（${done?'已'+(up?'越過':'跌破'):'尚未'}）`)}
+    lines.push(`${up?'跌幅回補 7 成':'漲幅吃回 7 成'}的位置 ${fmt(sub.ov)}：${up?'站上代表這波下跌已被化解':'跌破代表這波上漲已被破壞'}（${done?'已'+(up?'站上':'跌破'):'尚未'}）`)}
   if(sub.volRatio)lines.push(`這段量能是上一段的 ${sub.volRatio.toFixed(2)} 倍${sub.volRatio<0.8?'（量縮）':sub.volRatio>1.2?'（量增）':''}`);
   r.view={bias,lines};return r}
 function stockView(r){
@@ -149,16 +151,16 @@ function stockView(r){
   const p1=piv[piv.length-1],p0=piv[piv.length-2];
   if(p1[2]=='H'){const L0=p0[1],H1=p1[1],rng=H1-L0,zh=H1-0.382*rng,zl=H1-0.618*rng;
     Object.assign(v,{zone:[zl,zh],stop:L0,t1:H1,t2:(zl+zh)/2+rng});
-    if(c<L0)Object.assign(v,{state:'結構失效',note:'跌破起漲點',rank:8});
-    else if(c>zh)Object.assign(v,{state:'等回檔',note:`回到 ${fmt(zh)} 以下才進買區`,rank:3});
-    else if(c>=zl){const ok=sub.volRatio!=null&&sub.volRatio<0.8;Object.assign(v,{state:'進入買區'+(ok?'＋量縮':''),note:'0.382～0.618 回檔區',rank:ok?0:1})}
-    else Object.assign(v,{state:'深回檔',note:`低於 0.618；0.786 在 ${fmt(H1-0.786*rng)}，跌破 ${fmt(L0)} 失效`,rank:4})}
+    if(c<L0)Object.assign(v,{state:'結構失效',note:'跌破起漲點，這波上漲已被吃光',rank:8});
+    else if(c>zh)Object.assign(v,{state:'等回檔',note:`還沒回檔到位，回到 ${fmt(zh)}（回檔約 4 成）以下才進買區`,rank:3});
+    else if(c>=zl){const ok=sub.volRatio!=null&&sub.volRatio<0.8;Object.assign(v,{state:'進入買區'+(ok?'＋量縮':''),note:'已回檔 4～6 成，在買區內',rank:ok?0:1})}
+    else Object.assign(v,{state:'深回檔',note:`已回檔超過 6 成；回檔 8 成在 ${fmt(H1-0.786*rng)}，跌破起漲點 ${fmt(L0)} 就失效`,rank:4})}
   else{const H0=p0[1],L1=p1[1],rng=H0-L1,prog=rng?(c-L1)/rng:0,hl=piv.length>=3&&L1>piv[piv.length-3][1];v.stop=L1;
     if(c>H0){const tg=[1.618,2,2.618,3.618].map(x=>L1+rng*x).filter(x=>x>c*1.01);
-      Object.assign(v,{state:'突破前高',note:`等回測 ${fmt(H0)} 不破再進`,zone:[H0*0.985,H0],rank:2,t1:tg[0],t2:tg[1]})}
-    else if(hl&&prog<=0.382)Object.assign(v,{state:'起漲初段',note:'低點墊高，離失效價近',zone:[L1,L1+0.382*rng],t1:H0,t2:L1+rng*1.618,rank:1});
-    else Object.assign(v,{state:'反彈中',note:`上方壓力 ${fmt(L1+0.618*rng)}（0.618）`,t1:H0,rank:5})}
-  if(big.trend=='空頭'&&v.rank<5){v.note=(v.note?v.note+'；':'')+'母級空頭，只適合短打';v.rank+=2}
+      Object.assign(v,{state:'突破前高',note:`已突破前高，等回測 ${fmt(H0)} 不破再進`,zone:[H0*0.985,H0],rank:2,t1:tg[0],t2:tg[1]})}
+    else if(hl&&prog<=0.382)Object.assign(v,{state:'起漲初段',note:'低點比前一次高，剛起漲，離失效價近',zone:[L1,L1+0.382*rng],t1:H0,t2:L1+rng*1.618,rank:1});
+    else Object.assign(v,{state:'反彈中',note:`還在跌勢中的反彈，上方壓力 ${fmt(L1+0.618*rng)}（跌幅回補 6 成）`,t1:H0,rank:5})}
+  if(big.trend=='空頭'&&v.rank<5){v.note=(v.note?v.note+'；':'')+'大波段向下，只適合短進短出';v.rank+=2}
   if(['進入買區','進入買區＋量縮','起漲初段','突破前高'].includes(v.state)&&v.t1&&v.t1>c&&c>v.stop)v.rr=(v.t1-c)/(c-v.stop);
   return r}
 
@@ -178,10 +180,10 @@ function chart(r,marks){
   if(pts.length>1)s+=`<polyline points="${pts.map(p=>x(idx[p[0]])+','+y(p[1])).join(' ')}" fill="none" stroke="#e8e9eb" stroke-width="1.2" opacity=".7"/>`;
   return s+`<text x="${pl}" y="${H-5}" fill="#5b606a" font-size="11">${bars[0][0]}</text><text x="${W-pr}" y="${H-5}" fill="#5b606a" font-size="11" text-anchor="end">${bars[bars.length-1][0]}</text></svg>`}
 function levelRows(r){
-  const all=[...r.sub.levels,...r.big.levels];if(r.sub.ov)all.push({p:r.sub.ov,k:'子級有效重疊 0.7'});
+  const all=[...r.sub.levels,...r.big.levels];if(r.sub.ov)all.push({p:r.sub.ov,k:r.sub.leg.dir=='up'?'跌幅回補 7 成（站上＝下跌被化解）':'漲幅吃回 7 成（跌破＝上漲被破壞）'});
   const c=r.close,near=all.filter(l=>Math.abs(l.p/c-1)<0.15);near.push({p:c,k:r.live?'即時價':'收盤價',now:1});near.sort((a,b)=>b.p-a.p);
   return near.map(l=>{const z=!l.now&&r.zones.some(z=>l.p>=z.lo&&l.p<=z.hi);
-    return`<tr class="${l.now?'now':''}"><td>${fmt(l.p)}</td><td>${l.now?'':pct((l.p/c-1)*100)}</td><td class="tag">${l.k}${z?' <span class="zone">共振</span>':''}</td></tr>`}).join('')}
+    return`<tr class="${l.now?'now':''}"><td>${fmt(l.p)}</td><td>${l.now?'':pct((l.p/c-1)*100)}</td><td class="tag">${l.k}${z?' <span class="zone">多價位重疊</span>':''}</td></tr>`}).join('')}
 
 /* ---------------- 畫面 ---------------- */
 function renderMarket(m){
@@ -190,9 +192,9 @@ function renderMarket(m){
   if(m.sub.ov)marks.push({p:m.sub.ov,c:'#e9b949'});m.zones.forEach(z=>marks.push({p:(z.lo+z.hi)/2,c:'#5b9cf0',dash:'2 3'}));
   $('#mkt').innerHTML=`<h2>大盤（加權指數）</h2>
   <div class="top"><span class="px">${f(m.close)}</span><span class="chg ${cls(m.chg)}">${pct(m.chg)}</span><span class="pill b-${v.bias[1]}">${v.bias}</span>
-  <span class="meta">母級 ${m.big.trend}（${m.big.pct}%）・子級 ${m.sub.trend}（${m.sub.pct}%）・${m.live?'盤中 '+m.live:m.date+' 收盤'}</span></div>
+  <span class="meta">大波段 ${m.big.trend}・短波段 ${m.sub.trend}・${m.live?'盤中 '+m.live:m.date+' 收盤'}</span></div>
   <ul class="lines">${v.lines.map(l=>`<li>${l}</li>`).join('')}</ul>
-  <div class="grid"><div>${chart(m,marks)}<p class="meta">紅虛線＝多方觸發，綠虛線＝空方觸發，黃＝0.7 重疊，藍＝共振區；白線為子級擺盪。</p></div>
+  <div class="grid"><div>${chart(m,marks)}<p class="meta">紅虛線＝轉強價，綠虛線＝轉弱價，黃＝7 成位置，藍＝多個價位重疊的區域；白線為短波段的高低點。</p></div>
   <div><table class="lv"><thead><tr><th>價位</th><th>距離</th><th style="text-align:left">來源</th></tr></thead><tbody>${levelRows(m)}</tbody></table></div></div>`}
 function renderStocks(list){
   const tb=$('#stk tbody');tb.innerHTML='';
@@ -205,7 +207,7 @@ function renderStocks(list){
     <td>${vr==null?'—':vr<0.8?'量縮':vr>1.2?'量增':'持平'}</td>`;
     const fill=()=>{const mk=[];if(v.zone){mk.push({p:v.zone[0],c:'#5b9cf0'});mk.push({p:v.zone[1],c:'#5b9cf0'})}
       if(v.stop)mk.push({p:v.stop,c:'#22b573',dash:'6 3'});if(v.t1)mk.push({p:v.t1,c:'#ef4f4f',dash:'6 3'});if(v.t2)mk.push({p:v.t2,c:'#ef4f4f',dash:'2 3'});
-      dt.innerHTML=`<td colspan="9"><p>${v.note||''}　<span class="mute">母級 ${s.big.trend}・子級 ${s.sub.trend}（門檻 ${s.sub.pct}%）・${s.live?'盤中 '+s.live:s.date+' 收盤'}</span></p>
+      dt.innerHTML=`<td colspan="9"><p>${v.note||''}　<span class="mute">大波段 ${s.big.trend}・短波段 ${s.sub.trend}・${s.live?'盤中 '+s.live:s.date+' 收盤'}</span></p>
       <div class="grid"><div>${chart(s,mk)}<p class="meta">藍＝買區上下緣，綠＝失效價，紅＝T1／T2。</p></div><div><table class="lv"><tbody>${levelRows(s)}</tbody></table></div></div></td>`};
     if(!dt.hidden)fill();
     tr.onclick=e=>{if(e.target.classList.contains('x')){removeMine(s.code);return}
