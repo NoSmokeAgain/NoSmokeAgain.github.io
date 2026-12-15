@@ -7,7 +7,6 @@ Y = str(datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).ye
 RULES = {
     "etf-top10/index.html": [(r"(<title>今日 ETF Top 10｜)(?:20\d\d )?", r"\g<1>%s "), (r'(og:title" content="今日 ETF Top 10)(?: 20\d\d)?', r"\g<1> %s")],
     "chip-screener/index.html": [(r"(<title>籌碼選股)(?: 20\d\d)?", r"\g<1> %s"), (r'(og:title" content="籌碼選股)(?: 20\d\d)?', r"\g<1> %s")],
-    "wave/index.html": [(r"(<title>波浪點位)(?: 20\d\d)?", r"\g<1> %s"), (r'(og:title" content="波浪點位)(?: 20\d\d)?', r"\g<1> %s")],
 }
 for f, rules in RULES.items():
     p = ROOT / f; s = t = p.read_text(encoding="utf-8")
