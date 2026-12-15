@@ -8,7 +8,7 @@ ROOT=pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT.parent/"tools"));from dates import with_year
 sys.path.insert(0,str(ROOT/"scripts"));from routemap import route_map,card_map
 import re
-BASE="https://happydog.tw/next-stop/";NAME="脆友下一站";HOME="開心狗 HappyDog"
+BASE="https://happydog.tw/next-stop/";NAME="脆友下一站";HOME="快樂小狗 HappyDog"
 P=json.loads((ROOT/"data/places.json").read_text(encoding="utf-8"))
 GEO=json.loads((ROOT/"data/geo.json").read_text(encoding="utf-8"))
 def costs():
