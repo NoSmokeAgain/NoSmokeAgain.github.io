@@ -9,6 +9,7 @@
   python michelin/scripts/build_seo.py tn   （台南）
   python michelin/scripts/build_seo.py hc   （新竹）
   python michelin/scripts/build_seo.py ntp  （新北）
+  python michelin/scripts/build_seo.py tp   （台北）
 """
 import html, json, re, subprocess, datetime, sys
 from pathlib import Path
@@ -38,6 +39,10 @@ CITIES = {
                     "三峽區": "sanxia", "林口區": "linkou", "汐止區": "xizhi", "淡水區": "tamsui", "八里區": "bali", "萬里區": "wanli",
                     "金山區": "jinshan", "瑞芳區": "ruifang", "貢寮區": "gongliao", "坪林區": "pinglin"},
            "bibnote": "新北的必比登推介從永和豆漿、三重腿庫到新店鵝肉、板橋當歸羊肉，多是在地小吃和台菜。"},
+    "tp": {"dir": "michelin-tp", "city": "台北", "app": "台北米其林寶典", "other": ("tc", "台中米其林寶典"),
+           "slug": {"中正區": "zhongzheng", "大同區": "datong", "中山區": "zhongshan", "松山區": "songshan", "大安區": "daan",
+                    "萬華區": "wanhua", "信義區": "xinyi", "士林區": "shilin", "北投區": "beitou", "南港區": "nangang"},
+           "bibnote": "台北的必比登推介從鼎泰豐小籠包、牛肉麵、魯肉飯到蔬食、墨西哥菜都有，是全台最多的城市。"},
 }
 C = CITIES[sys.argv[1] if len(sys.argv) > 1 else "tc"]
 CITY, APPN, DIRN = C["city"], C["app"], C["dir"]

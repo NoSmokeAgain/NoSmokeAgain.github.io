@@ -8,6 +8,7 @@ Sitemap: https://happydog.tw/michelin-kh/sitemap.xml
 Sitemap: https://happydog.tw/michelin-tn/sitemap.xml
 Sitemap: https://happydog.tw/michelin-hc/sitemap.xml
 Sitemap: https://happydog.tw/michelin-ntp/sitemap.xml
+Sitemap: https://happydog.tw/michelin-tp/sitemap.xml
 Sitemap: https://happydog.tw/run-taichung/sitemap.xml
 Sitemap: https://happydog.tw/etf-top10/sitemap.xml
 Sitemap: https://happydog.tw/cvs/sitemap.xml
