@@ -8,20 +8,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--site:meta-->
-<meta name="description" content="抽你的下一個旅行城市">
+<meta name="description" content="隨機抽一個國外旅遊城市，估出機票加住宿要多少、哪個月去最便宜。">
 <link rel="canonical" href="https://happydog.tw/trip-draw/">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="開心狗 HappyDog">
 <meta property="og:title" content="下一站抽籤｜開心狗 HappyDog">
-<meta property="og:description" content="抽你的下一個旅行城市">
+<meta property="og:description" content="隨機抽一個國外旅遊城市，估出機票加住宿要多少、哪個月去最便宜。">
 <meta property="og:url" content="https://happydog.tw/trip-draw/">
 <meta property="og:image" content="https://happydog.tw/trip-draw/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!--/site:meta-->
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>下一站抽籤</title>
+<title>下一站抽籤｜隨機抽國外旅遊城市，估機票加住宿費用</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"下一站抽籤","url":"https://happydog.tw/trip-draw/","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":"zh-Hant","description":"隨機抽一個國外旅遊城市，估出未來半年每個月的機票加住宿費用。","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Bebas+Neue&display=swap">
 <style>
@@ -44,6 +45,11 @@ body.her{background:var(--h-bg);color:var(--h-ink)}
 body.him{background:var(--m-bg);color:var(--m-ink);color-scheme:dark}
 .wrap{max-width:480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:grid;gap:16px}
 
+/* 抽籤頁下方的說明與費用表（給人看也給搜尋引擎讀），進房間後收起來 */
+.info{max-width:480px;margin:24px auto 0;padding:24px 16px 56px;border-top:1px solid #34323a;color:#cfc9c0;font-size:15px;line-height:1.75}
+.info h2{font:900 20px/1.4 var(--f-sans);color:var(--g-ink);margin:0 0 8px}.info p+h2{margin-top:28px}.info p{margin:0}.info a{color:#ffc914}
+.info h3{font:700 15px/1.5 var(--f-sans);color:var(--g-ink);margin:18px 0 4px}.info ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-variant-numeric:tabular-nums}
+body.her .info,body.him .info{display:none}
 /* ---------- gate ---------- */
 .gate h1{font:900 40px/1.15 var(--f-sans);margin:6px 0 0;text-wrap:balance}
 .gate p{margin:0;color:#b8b2aa;font-size:15px;line-height:1.7}
@@ -195,6 +201,7 @@ body.him .toast{color:var(--m-acc)}
 
 
 <div class="wrap" id="app"></div>
+<!--seo:list--><section class="info"><h2>隨機抽一個國外旅遊城市，順便估費用</h2><p>不知道出國去哪玩，就抽一個。34 座城市，可以限制預算和天數，也可以只抽<a href="/next-stop/">本週脆友 Top 10</a>。抽到後會估出未來半年每個月的機票加住宿費用，標出最便宜的月份。</p><h2>去這些城市大概要花多少</h2><p>一個人的來回機票，加上住 4 晚、雙人房平分。台北出發的粗估，實際以訂票網站為準。</p><h3>日本</h3><ul><li><a href="/next-stop/okinawa/">沖繩</a> 約 NT$15,100</li><li>福岡 約 NT$15,900</li><li><a href="/next-stop/kyoto/">京都</a> 約 NT$20,000</li><li><a href="/next-stop/osaka/">大阪</a> 約 NT$18,600</li><li>名古屋 約 NT$17,400</li><li><a href="/next-stop/kobe/">神戶</a> 約 NT$19,600</li><li><a href="/next-stop/tokyo/">東京</a> 約 NT$20,400</li><li><a href="/next-stop/hokkaido/">札幌</a> 約 NT$21,200</li></ul><h3>中國</h3><ul><li>廈門 約 NT$12,000</li><li><a href="/next-stop/shanghai/">上海</a> 約 NT$15,500</li><li><a href="/next-stop/beijing/">北京</a> 約 NT$16,600</li><li>重慶 約 NT$14,600</li><li>西安 約 NT$15,600</li><li>哈爾濱 約 NT$18,400</li></ul><h3>韓國</h3><ul><li>濟州島 約 NT$14,000</li><li><a href="/next-stop/busan/">釜山</a> 約 NT$14,500</li><li><a href="/next-stop/seoul/">首爾</a> 約 NT$16,200</li></ul><h3>泰國</h3><ul><li>曼谷 約 NT$14,200</li><li>清邁 約 NT$13,500</li></ul><h3>越南</h3><ul><li>胡志明市 約 NT$12,400</li><li>峴港 約 NT$14,200</li></ul><h3>印尼</h3><ul><li>峇里島 約 NT$20,000</li></ul><h3>新加坡</h3><ul><li>新加坡 約 NT$23,000</li></ul><h3>馬來西亞</h3><ul><li>吉隆坡 約 NT$13,800</li></ul><h3>香港</h3><ul><li>香港 約 NT$18,000</li></ul><h3>澳門</h3><ul><li>澳門 約 NT$16,500</li></ul><h3>菲律賓</h3><ul><li>宿霧 約 NT$13,700</li></ul><h3>澳洲</h3><ul><li>雪梨 約 NT$42,000</li></ul><h3>法國</h3><ul><li>巴黎 約 NT$47,000</li></ul><h3>英國</h3><ul><li>倫敦 約 NT$49,000</li></ul><h3>阿聯</h3><ul><li>杜拜 約 NT$38,000</li></ul><h3>美國</h3><ul><li>洛杉磯 約 NT$45,000</li></ul><h3>捷克</h3><ul><li>布拉格 約 NT$41,000</li></ul><h3>義大利</h3><ul><li>威尼斯 約 NT$48,000</li></ul></section><!--/seo:list-->
 <textarea id="shareTxt" aria-hidden="true" tabindex="-1"></textarea>
 
 <script>
