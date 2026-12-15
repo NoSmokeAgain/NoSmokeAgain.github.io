@@ -67,20 +67,24 @@ def main():
         ns=[r["n"] for r in d["rows"]];assert ns==sorted(ns,reverse=True),d["week"]+" 沒有依留言數排序"
         out=ROOT/d["week"];out.mkdir(exist_ok=True);u=f'{BASE}{d["week"]}/'
         src=ROOT/"data"/f'{d["week"]}.json';sig=hashlib.sha1(src.read_bytes()).hexdigest()[:12];sf=out/".sig"
-        if "--force" in sys.argv or not sf.exists() or sf.read_text()!=sig or not (out/"card.png").exists():
-            subprocess.run([sys.executable,str(ROOT/"scripts/card.py"),str(src),str(out/"card.png")],check=True)
-            og(d,out/"og.png");sf.write_text(sig)
+        if "--force" in sys.argv or not sf.exists() or sf.read_text()!=sig or not (out/"card.jpg").exists():
+            for n in ("card","og"):
+                t=out/f".{n}.png"
+                if n=="card": subprocess.run([sys.executable,str(ROOT/"scripts/card.py"),str(src),str(t)],check=True)
+                else: og(d,t)
+                Image.open(t).convert("RGB").save(out/f"{n}.jpg",quality=86,subsampling=0,optimize=True,progressive=True);t.unlink()
+            sf.write_text(sig)
         tt=[r["t"] for r in d["rows"]]
         title=f'{tt[0]}？本週 Threads 吵什麼（{d["range"]}）'
         desc=f'{d["range"]} Threads 留言最多的五個爭議話題：'+"、".join(tt)+"。兩邊說法和留言數一次看。"
         nav='<nav class="pn">'+(f'<a href="/threads-debate/{ds[k+1]["week"]}/">← 上一週 {e(ds[k+1]["range"])}</a>' if k+1<len(ds) else "<span></span>")+(f'<a href="/threads-debate/{ds[k-1]["week"]}/">下一週 {e(ds[k-1]["range"])} →</a>' if k else "")+"</nav>"
         toc='<ol class="toc">'+"".join(f'<li><a href="#t{i+1}">{e(r["t"])}</a><b>{r["n"]:,}</b></li>' for i,r in enumerate(d["rows"]))+"</ol>"
-        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydoogielife"},"publisher":{"@type":"Organization","name":"三分鐘遊樂場","url":"https://happydog.tw/"}}
+        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.jpg",u+"card.jpg"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydoogielife"},"publisher":{"@type":"Organization","name":"三分鐘遊樂場","url":"https://happydog.tw/"}}
         body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › <a href="/threads-debate/">{NAME}</a> › {label(d)}</p>
 <h1>本週 Threads 吵什麼 <span class="dt">{e(d["range"])}</span></h1><p class="lead">{e(d["summary"])}</p><p class="meta">近 7 天 {d["posts"]} 篇貼文，<time datetime="{d["date"]}">更新於 {d["date"].replace("-","/")}</time></p>
-{toc}{topics(d)}<section><h2>圖卡版</h2><img src="card.png" width="1080" height="1350" loading="lazy" alt="{e(desc)}"></section>
+{toc}{topics(d)}<section><h2>圖卡版</h2><img src="card.jpg" width="1080" height="1350" loading="lazy" alt="{e(desc)}"></section>
 {nav}'''
-        (out/"index.html").write_text(page(title,desc,u,u+"og.png",[art,itemlist(d,u),CRUMB(d)],body),encoding="utf-8")
+        (out/"index.html").write_text(page(title,desc,u,u+"og.jpg",[art,itemlist(d,u),CRUMB(d)],body),encoding="utf-8")
     d=ds[0];u=f'{BASE}{d["week"]}/'
     title=f"{NAME}｜每週 Threads 網友在吵什麼";desc="每週整理 Threads 留言最多的五個爭議話題，附兩邊說法、留言數和讚數，歷史週榜都留著。"
     arch="".join(f'<li><a href="/threads-debate/{x["week"]}/">{e(x["range"])}</a><span>{e("、".join(r["t"] for r in x["rows"][:3]))}</span></li>' for x in ds)
@@ -90,8 +94,8 @@ def main():
 <a class="cta" href="/threads-debate/{d["week"]}/">看兩邊怎麼說</a>
 <h2>歷史週榜</h2><ul class="arch">{arch}</ul>
 <h2>怎麼排的</h2><p>每週用一組固定關鍵字，加上當週的爭議話題，搜尋近 7 天的 Threads 貼文，依單篇留言數排序，再逐篇看留言，確認真的有兩種說法才上榜。留言一面倒的會另外列。</p>'''
-    (ROOT/"index.html").write_text(page(title,desc,BASE,u+"og.png",[{"@type":"CollectionPage","name":NAME,"url":BASE,"description":desc,"inLanguage":"zh-Hant","dateModified":d["date"]},itemlist(d,u),CRUMB()],body,"website"),encoding="utf-8")
-    (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+f'  <url><loc>{BASE}</loc><lastmod>{d["date"]}</lastmod></url>\n'+"".join(f'  <url><loc>{BASE}{x["week"]}/</loc><lastmod>{x["date"]}</lastmod><image:image><image:loc>{BASE}{x["week"]}/card.png</image:loc></image:image></url>\n' for x in ds)+"</urlset>\n",encoding="utf-8")
-    Image.open(ROOT/d["week"]/"card.png").convert("RGB").crop((0,0,878,1350)).resize((390,600)).save(ROOT.parent/"assets/thumbs/threads-debate.jpg",quality=82)
+    (ROOT/"index.html").write_text(page(title,desc,BASE,u+"og.jpg",[{"@type":"CollectionPage","name":NAME,"url":BASE,"description":desc,"inLanguage":"zh-Hant","dateModified":d["date"]},itemlist(d,u),CRUMB()],body,"website"),encoding="utf-8")
+    (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+f'  <url><loc>{BASE}</loc><lastmod>{d["date"]}</lastmod></url>\n'+"".join(f'  <url><loc>{BASE}{x["week"]}/</loc><lastmod>{x["date"]}</lastmod><image:image><image:loc>{BASE}{x["week"]}/card.jpg</image:loc></image:image></url>\n' for x in ds)+"</urlset>\n",encoding="utf-8")
+    Image.open(ROOT/d["week"]/"card.jpg").convert("RGB").crop((0,0,878,1350)).resize((390,600)).save(ROOT.parent/"assets/thumbs/threads-debate.jpg",quality=82)
     print(len(ds),"weeks, latest",u)
 main()
