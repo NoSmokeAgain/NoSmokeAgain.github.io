@@ -1,0 +1,14 @@
+*{box-sizing:border-box}body{margin:0;background:#17191f;color:#f4f1ea;font:17px/1.75 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:24px 18px 60px}a{color:#ffc93c}
+h1{font-size:30px;line-height:1.3;margin:6px 0 10px;text-wrap:balance}h2{font-size:22px;line-height:1.4;margin:0 0 6px}.wrap>h2{margin-top:36px}
+.meta{color:#a9abb3;font-size:14px;margin:0 0 8px}.lead{font-size:18px;margin:0 0 10px}
+section{border-top:1px solid #30333d;padding:26px 0 10px;scroll-margin-top:10px}.rk{color:#ffc93c;margin-right:12px}
+.num{margin:0;color:#c9cbd2}.num b{color:#ffc93c;font-size:22px}.bar{height:5px;background:#272a33;border-radius:3px;margin:6px 0 12px}.bar i{display:block;height:5px;border-radius:3px;background:#ffc93c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}blockquote{margin:0;background:#22252e;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}blockquote p{margin:0 0 8px}
+.a{border-left:4px solid #d9818a}.b{border-left:4px solid #6fa5d8}cite{font-style:normal;font-size:14px;color:#a9abb3;display:flex;justify-content:space-between}cite span{color:#ff8fa0;font-weight:700}
+.note{color:#d6d4cd}.toc{list-style:none;counter-reset:n;padding:0;margin:18px 0}.toc li{counter-increment:n;display:flex;gap:10px;padding:9px 0;border-top:1px solid #30333d}.toc li:before{content:counter(n);color:#ffc93c;font-weight:800;width:18px}.toc a{color:#f4f1ea;text-decoration:none;flex:1}.toc a:hover{text-decoration:underline}.toc b{color:#ffc93c;font-variant-numeric:tabular-nums}
+.arch{list-style:none;padding:0}.arch li{border-top:1px solid #30333d;padding:12px 0}.arch span{display:block;color:#a9abb3;font-size:15px}
+.cta{display:inline-block;padding:10px 20px;border-radius:8px;background:#ffc93c;color:#17191f;text-decoration:none;font-weight:700}
+img{max-width:100%;height:auto;border-radius:10px;margin-top:10px}.pn{display:flex;justify-content:space-between;gap:12px;padding:16px 0}
+footer{margin-top:30px;border-top:1px solid #30333d;padding-top:16px;color:#9a9da7;font-size:13px}
+@media(max-width:560px){.two{grid-template-columns:1fr}h1{font-size:26px}}

@@ -7,3 +7,5 @@ Sitemap: https://happydog.tw/michelin/sitemap.xml
 Sitemap: https://happydog.tw/michelin-kh/sitemap.xml
 Sitemap: https://happydog.tw/run-taichung/sitemap.xml
 Sitemap: https://happydog.tw/etf-top10/sitemap.xml
+Sitemap: https://happydog.tw/cvs/sitemap.xml
+Sitemap: https://happydog.tw/threads-debate/sitemap.xml
