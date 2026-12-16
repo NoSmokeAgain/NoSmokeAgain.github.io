@@ -13,8 +13,10 @@ import json,re,sys,math,pathlib,collections,datetime
 L=pathlib.Path(__file__).resolve().parent.parent/"learn"
 WEEK=sys.argv[1]
 LEX=json.loads((L/"lexicon.json").read_text(encoding="utf-8"))
-RAW=L/"raw"/WEEK
-REV=json.loads((L/"reviews"/f"{WEEK}.json").read_text(encoding="utf-8")) if (L/"reviews"/f"{WEEK}.json").exists() else {}
+# 原始貼文有完整帳號，放私人 repo：learn.py <週> <私人資料夾，如 threads-daily/movie>（內含 raw/<週>/、reviews/、stats/）
+P=pathlib.Path(sys.argv[2]) if len(sys.argv)>2 else L
+RAW=P/"raw"/WEEK
+REV=json.loads((P/"reviews"/f"{WEEK}.json").read_text(encoding="utf-8")) if (P/"reviews"/f"{WEEK}.json").exists() else {}
 PROMOTE=3  # 候選累積幾次才升級
 log=[]
 key=lambda p:f'{p["u"]}|{p["d"]}'
@@ -100,8 +102,8 @@ for k in order:
         else: break
     prev=H[weeks[-2]].get(k,{}).get("rank") if len(weeks)>1 else None
     stats[k]["streak"]=streak;stats[k]["prev_rank"]=prev
-(L/"stats").mkdir(exist_ok=True)
-(L/"stats"/f"{WEEK}.json").write_text(json.dumps({"week":WEEK,"order":order,"films":stats},ensure_ascii=False,indent=1),encoding="utf-8")
+(P/"stats").mkdir(exist_ok=True)
+(P/"stats"/f"{WEEK}.json").write_text(json.dumps({"week":WEEK,"order":order,"films":stats},ensure_ascii=False,indent=1),encoding="utf-8")
 (L/"history.json").write_text(json.dumps(H,ensure_ascii=False,indent=1),encoding="utf-8")
 (L/"lexicon.json").write_text(json.dumps(LEX,ensure_ascii=False,indent=1),encoding="utf-8")
 with open(L/"log.md","a",encoding="utf-8") as fo:

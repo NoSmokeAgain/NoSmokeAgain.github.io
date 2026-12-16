@@ -6,7 +6,7 @@
 ## 自我學習（learn/）
 每週流程：
 1. 讀 `learn/lexicon.json`：每部片的搜尋詞、別名、必含詞、排除詞，加上上週發現的新片候選（`film_candidates`）、探索搜尋詞。
-2. 用 `learn/crawler.js` 在 Threads 爬每部片和每個探索搜尋詞，存到 `learn/raw/<週>/<片>.json`（不相關的貼文也存，拿來學雜訊）。
-3. 逐篇複核候選評論，改判的寫進 `learn/reviews/<週>.json`（pos／neg／noise／pre＝上映前）。
-4. 跑 `python3 movie-rank/scripts/learn.py <週>`：算討論數、星等、連續上榜、名次變化，輸出 `learn/stats/<週>.json`；同時把新片、別名、排除詞、情緒詞累積成候選，出現夠多次才升級進 lexicon。過程記在 `learn/log.md`。
+2. 用 `learn/crawler.js` 在 Threads 爬每部片和每個探索搜尋詞，存到私人 repo threads-daily 的 `movie/raw/<週>/<片>.json`（有完整帳號，不放公開網站）（不相關的貼文也存，拿來學雜訊）。
+3. 逐篇複核候選評論，改判的寫進 threads-daily 的 `movie/reviews/<週>.json`（pos／neg／noise／pre＝上映前）。
+4. 跑 `python3 movie-rank/scripts/learn.py <週> <threads-daily>/movie`：算討論數、星等、連續上榜、名次變化，輸出 threads-daily 的 `movie/stats/<週>.json`；同時把新片、別名、排除詞、情緒詞累積成候選，出現夠多次才升級進 lexicon。過程記在 `learn/log.md`。
 5. 依 stats 寫 `data/<週>.json`，跑 build.py 出頁面和圖卡。
