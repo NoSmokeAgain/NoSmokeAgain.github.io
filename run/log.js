@@ -95,7 +95,7 @@
     toast(msg, old);
   }
   /* 排行榜：跑者自填公里和配速（supabase/migrations/20261217120000_run_board.sql）。
-     打卡按鈕後面自動長出來；縣市頁先收合，點開才讀。<div data-board="all"></div> 是全台總公里。
+     打卡按鈕後面自動長出來；縣市頁先收合，點開才讀。
      資料庫讀不到時整塊不顯示，打卡照常能用。 */
   var ERR = { name: "暱稱 1～10 個字，不能放網址", km: "公里數填 0.4～100", pace: "配速填 2:30～15:00", day: "今天加起來超過 100 公里了", busy: "現在太多人在送，等一分鐘再試" };
   function call(fn, body) {
@@ -112,11 +112,10 @@
       var w = E("div", "bd"); w.dataset.board = id; el.after(w);
       if (el.closest("#detail")) mount(w); else w.append(B("bdo", "排行榜", function () { mount(w); }));
     });
-    document.querySelectorAll('[data-board="all"]').forEach(function (w) { if (!w._s) mount(w); });
   }
   function mount(w, form) {
     if (w._s) { if (form) { w._s.form = true; draw(w); } return; }
-    var spot = w.dataset.board === "all" ? null : w.dataset.board, st = w._s = { spot: spot, tab: "km", form: !!form, data: null };
+    var spot = w.dataset.board, st = w._s = { spot: spot, tab: "km", form: !!form, data: null };
     // 快速切換跑點時，只有停留的那個才讀
     setTimeout(function () {
       if (!w.isConnected) { w._s = null; return; }
@@ -128,22 +127,21 @@
   function draw(w) {
     var st = w._s, d = st.data; if (!d) return;
     w.textContent = ""; w.classList.add("on");
-    var h = E("div", "bdh"); h.append(E("h3", "", st.spot ? "排行榜" : "全台總公里榜"), E("small", "", "跑者自填")); w.append(h);
+    var h = E("div", "bdh"); h.append(E("h3", "", "排行榜"), E("small", "", "跑者自填")); w.append(h);
     var top = E("div"); w.append(top);
-    if (st.spot) {
+    {
       var t = E("div", "bdt"); t.setAttribute("role", "group"); t.setAttribute("aria-label", "排行方式");
       [["km", "總公里"], ["pace", "最快配速"]].forEach(function (x) { var b = B("", x[1], function () { st.tab = x[0]; draw(w); w.querySelector("[aria-pressed=true]").focus(); }); b.setAttribute("aria-pressed", st.tab === x[0]); t.append(b); });
       w.append(t);
     }
     var pace = st.tab === "pace", rows = pace ? d.pace : d.km, me = d.me;
-    if (!rows.length) w.append(E("p", "bdn", pace && d.n ? "單次 3 公里以上才列入配速榜，還沒有人。" : st.spot ? "還沒有人，第一名等你。" : "還沒有人填。挑一個跑點，跑完來填第一筆。"));
+    if (!rows.length) w.append(E("p", "bdn", pace && d.n ? "單次 3 公里以上才列入配速榜，還沒有人。" : "還沒有人，第一名等你。"));
     else {
       var ol = E("ol", "bdl"), li = function (r, n, v, mine) { var l = E("li", mine ? "me" : ""); var b = E("b", "", r), a = E("span", "", n), c = E("em", "", pace ? pc(v) : kmf(v)); c.append(E("small", "", pace ? "/km" : "km")); if (mine) a.append(E("i", "", "你")); l.append(b, a, c); ol.append(l); };
       rows.forEach(function (x) { li(x.r, x.n, x.v, x.me); });
       if (me && !rows.some(function (x) { return x.me; }) && (pace ? me.p : me.km)) li(pace ? me.rp : me.rk, d.name, pace ? me.p : me.km, true);
       w.append(ol);
     }
-    if (!st.spot) return;
     if (!st.form) {
       var f = E("div", "bda"); f.append(B("bdb", d.today ? "修改今天的成績" : "填今天的成績", function () { st.form = true; draw(w); w.querySelector("input").focus({ preventScroll: true }); }));
       if (d.today) f.append(B("bdx", "刪除今天的", function () { send("run_drop", { p_runner: runner(), p_spot: st.spot }, "今天的成績刪掉了"); }));
@@ -172,7 +170,6 @@
         if (r && r.error) { (fail || toast)(ERR[r.error] || "沒有送出，再試一次"); return; }
         st.data = r; st.form = false; if (fn === "run_post") { var s = load(); if (!(s[st.spot] && s[st.spot].d)) { s[st.spot] = { d: today() }; save(s); } track("run_score"); }
         draw(w); toast(ok || "記下來了，你在這裡總公里第 " + r.me.rk + " 名");
-        document.querySelectorAll('[data-board="all"]').forEach(function (a) { a._s = null; mount(a); });
       }).catch(function () { (fail || toast)("沒有送出，檢查網路再試一次"); });
     }
   }
