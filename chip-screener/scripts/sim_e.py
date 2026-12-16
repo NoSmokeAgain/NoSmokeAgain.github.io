@@ -427,6 +427,9 @@ def run_one(chips, cfg):
             amt = (p.get("close") or p["entry_px"]) * p["qty"]
             cash += amt - fee(amt) - round(amt * TAX) - p.get("loan", 0) - interest(p.get("loan", 0), p["entry_date"], D)
         selling = {o["c"] for o in sells}
+        # 本週已經停損／停利賣掉的，同一份週名單內不再買回
+        wk0 = (datetime.strptime(D, "%Y%m%d") - timedelta(days=datetime.strptime(D, "%Y%m%d").weekday())).strftime("%Y%m%d")
+        selling |= {t["c"] for t in st.get("trades", []) if t.get("side") == "賣" and t.get("date", "") >= wk0}
         buys = []
         cands, _ = candidates(chips)
         if cfg["mode"] in ("single", "margin"):
