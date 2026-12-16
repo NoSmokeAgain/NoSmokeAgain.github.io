@@ -39,24 +39,26 @@ UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, 
 WK = '一二三四五六日'
 
 
-def get(url):
+def get(url, tries=4):
     err = None
-    for i in range(4):
+    for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
                 return json.loads(r.read())
         except Exception as e:
-            err = e; time.sleep(5 * (i + 1))
+            err = e
+            if i + 1 < tries:
+                time.sleep(5 * (i + 1))
     raise RuntimeError(f'{url}: {err}')
 
 
-def yahoo_bars(sym):
+def yahoo_bars(sym, tries=4):
     """回傳 [(當地日期, 收盤)]，已排除還在交易中的當天 K 棒。"""
     q = urllib.parse.quote(sym)
     try:
-        j = get(f'https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=1mo&interval=1d')
+        j = get(f'https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=1mo&interval=1d', tries)
     except RuntimeError:
-        j = get(f'https://query2.finance.yahoo.com/v8/finance/chart/{q}?range=1mo&interval=1d')
+        j = get(f'https://query2.finance.yahoo.com/v8/finance/chart/{q}?range=1mo&interval=1d', tries)
     res = j['chart']['result'][0]
     off = res['meta']['gmtoffset']
     tz = datetime.timezone(datetime.timedelta(seconds=off))
@@ -89,15 +91,15 @@ def yf_bars(sym):
     raise RuntimeError(f'yfinance {sym}: {err}')
 
 
-def eastmoney_bars(secid):
+def eastmoney_bars(secid, tries=4):
     """東方財富日 K（滬深 300：1.000300），Yahoo 的 000300.SS 常缺資料。"""
     j = get(f'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid={secid}&klt=101&fqt=0&lmt=30'
-            '&fields1=f1,f2,f3&fields2=f51,f53')
+            '&fields1=f1,f2,f3&fields2=f51,f53', tries)
     return sorted((datetime.date.fromisoformat(k.split(',')[0]), float(k.split(',')[1])) for k in (j.get('data') or {}).get('klines') or [])
 
 
-def tencent_bars(code):
-    j = get(f'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={code},day,,,30,')
+def tencent_bars(code, tries=4):
+    j = get(f'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={code},day,,,30,', tries)
     d = j['data'][code]
     return sorted((datetime.date.fromisoformat(k[0]), float(k[2])) for k in (d.get('day') or d.get('qfqday') or []))
 
@@ -161,11 +163,11 @@ def stock(sym, R):
     srcs = list(ALT.get(sym, []))
     if sym == '^TWII':
         srcs.append(twse_bars)
-    srcs += [lambda: yf_bars(sym), lambda: yahoo_bars(sym)]
+    srcs += [lambda: yf_bars(sym), lambda: yahoo_bars(sym, 1)]  # 備援來源只試一次，避免 429 重試拖慢整體
     if sym in EM:
-        srcs.append(lambda: eastmoney_bars(EM[sym]))
+        srcs.append(lambda: eastmoney_bars(EM[sym], 1))
     if sym in TC:
-        srcs.append(lambda: tencent_bars(TC[sym]))
+        srcs.append(lambda: tencent_bars(TC[sym], 1))
     if sym in STOOQ:
         srcs.append(lambda: stooq_bars(STOOQ[sym]))
     merged = {}
