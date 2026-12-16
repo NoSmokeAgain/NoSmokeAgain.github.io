@@ -296,12 +296,26 @@ def track_chips(p, s, chips, D):
     p["track"] = tr[-60:]
 
 
+def latest_day(chips):
+    """最新交易日：每日法人檔的日期；收盤後（14:00 起）法人還沒公布時，只要今天的收盤價已經出來就用今天。"""
+    dd = daily_dates()
+    D = max(dd[-1] if dd else "", chips["dates"][-1])
+    now = datetime.now(TPE)
+    today = now.strftime("%Y%m%d")
+    if today > D and now.weekday() < 5 and now.hour >= 14:
+        try:
+            if price_on("2330", "上市", today):
+                D = today
+        except Exception:
+            pass
+    return D
+
+
 def run_one(chips, cfg):
     path = os.path.join(SIM_DIR, cfg["file"])
     st = jload(path) or new_state(cfg["name"])
     st["name"], st["mode"] = cfg["name"], cfg["mode"]
-    dd = daily_dates()
-    D = max(dd[-1] if dd else "", chips["dates"][-1])   # 交易日依每日法人檔；選股依週資料 chips.json
+    D = latest_day(chips)
     allrows = {s["c"]: s for s in chips["stocks"]}
 
     # 1) 新的交易日：用當天開盤價成交前一次產生的委託，再用收盤價結算
@@ -393,9 +407,12 @@ def run_one(chips, cfg):
                 sells.append({"c": p["c"], "reason": f"停損（投入資金 {ret * 100:.1f}%）"})
             elif ret >= tp:
                 hi = high_1y(p["c"], p["m"], D)
-                f_today = inst_on(p["c"], D).get("f") or 0
+                ii = inst_on(p["c"], D)
+                f_today = ii.get("f") or 0
                 if hi is not None and close >= hi:
                     p["hold_reason"] = f"獲利 ≥{tp * 100:.0f}% 但創一年新高，續抱"
+                elif not ii:
+                    p["hold_reason"] = f"獲利 ≥{tp * 100:.0f}%，等今晚法人資料再決定賣或續抱"
                 elif f_today > 0:
                     p["hold_reason"] = f"獲利 ≥{tp * 100:.0f}% 但外資今日買超，續抱"
                 else:

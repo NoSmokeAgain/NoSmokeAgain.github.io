@@ -2,7 +2,10 @@ name: 籌碼選股資料更新
 
 on:
   schedule:
-    # 台灣時間週一到週五 18:10（三大法人約 16:30 後公布）
+    # 台灣時間週一到週五 14:40：收盤價一出來就先更新模擬（停損停利、成交、損益）
+    - cron: "40 6 * * 1-5"
+    - cron: "40 7 * * 1-5"    # 台灣 15:40 備援
+    # 台灣時間週一到週五 18:10：補上三大法人（約 16:30 後公布）
     - cron: "10 10 * * 1-5"
     # 台灣時間週六 10:10（集保股權分散表週五晚上公布，每週記錄一次）
     - cron: "10 2 * * 6"
@@ -31,6 +34,7 @@ jobs:
           python-version: "3.12"
       - run: pip install requests pandas lxml
       - run: python chip-screener/scripts/fetch_chips.py
+        continue-on-error: true     # 收盤後法人還沒公布時，仍讓模擬照收盤價更新
       - run: python chip-screener/scripts/sim_e.py
       - run: python chip-screener/scripts/build_seo.py
       - id: weekly
