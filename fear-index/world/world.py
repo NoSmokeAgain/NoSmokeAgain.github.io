@@ -116,6 +116,8 @@ US_HOLIDAYS = {datetime.date.fromisoformat(x) for x in (
     '2026-01-01 2026-01-19 2026-02-16 2026-04-03 2026-05-25 2026-06-19 2026-07-03 2026-09-07 2026-11-26 2026-12-25 '
     '2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24').split()}
 STOOQ = {'^GSPC': '^spx', '^IXIC': '^ndq', '^SOX': '^sox', '^N225': '^nkx', '^KS11': '^kospi'}
+EM = {'^GSPC': '100.SPX', '^IXIC': '100.IXIC', '^SOX': '100.SOX', '^N225': '100.N225', '^KS11': '100.KS11'}
+TC = {'^GSPC': 'usINX', '^IXIC': 'usIXIC', '^SOX': 'usSOX'}
 
 
 def stooq_bars(code):
@@ -140,6 +142,10 @@ def stock(sym, R):
     if sym == '^TWII':
         srcs.append(twse_bars)
     srcs += [lambda: yf_bars(sym), lambda: yahoo_bars(sym)]
+    if sym in EM:
+        srcs.append(lambda: eastmoney_bars(EM[sym]))
+    if sym in TC:
+        srcs.append(lambda: tencent_bars(TC[sym]))
     if sym in STOOQ:
         srcs.append(lambda: stooq_bars(STOOQ[sym]))
     merged = {}
@@ -148,6 +154,10 @@ def stock(sym, R):
             b = f()
         except Exception as e:
             print(sym, 'source', i, 'failed:', e); continue
+        print(sym, 'source', i, [(d.isoformat(), round(c, 2)) for d, c in b[-3:]])
+        common = [d for d, _ in b if d in merged]
+        if common and any(abs(dict(b)[d] / merged[d] - 1) > 0.01 for d in common):
+            print(sym, 'source', i, 'disagrees with earlier sources, ignored'); continue
         for d, c in b:
             merged.setdefault(d, c)
         if R in merged and any(d < R for d in merged):
