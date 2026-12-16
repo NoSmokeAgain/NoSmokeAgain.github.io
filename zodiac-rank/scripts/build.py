@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""脆友星座週榜：讀 data/<年>-w<週>.json，產生每週頁、總覽頁、圖卡、分享圖、sitemap、首頁縮圖。
+"""脆友星座週榜：讀 data/<年>-w<週>.json，產生每週頁、總覽頁、12 個星座頁（signs.py）、圖卡、分享圖、sitemap、首頁縮圖。
 用法：python3 zodiac-rank/scripts/build.py   （資料沒變就不重畫圖；--force 全部重畫）欄位見 README.md。"""
 import json,html,sys,hashlib,pathlib
 from PIL import Image
@@ -7,7 +7,7 @@ HERE=pathlib.Path(__file__).resolve().parent;ROOT=HERE.parent
 sys.path[:0]=[str(HERE),str(ROOT.parent/"tools")]
 from dates import with_year
 from sky import S,figure,stars
-import card
+import card,signs
 BASE="https://happydog.tw/zodiac-rank/";NAME="脆友星座週榜"
 e=lambda s:html.escape(str(s),quote=True);f=lambda n:f"{n:,}"
 GA='''<!--site:analytics-->
@@ -51,7 +51,7 @@ def ranks(d,prev,link=""):
     for i,r in enumerate(d["rows"]):
         ch=""
         if prev: c=old[r["k"]]-i;ch=f"・上升 {c} 名" if c>0 else f"・下降 {-c} 名" if c<0 else "・持平"
-        t=f'{r["k"]}座'; t=f'<a href="{link}#{S[r["k"]][0]}">{t}</a>' if link else t
+        t=f'{r["k"]}座'; t=f'<a href="/zodiac-rank/{S[r["k"]][0]}/">{t}</a>'
         o+=f'''<section class="s{" top" if i<3 else ""}" id="{S[r["k"]][0]}">{figure(r["k"],64,3.2,1.4)}<div><h3><b>{i+1}</b>{t}<small>{S[r["k"]][2]}{ch}</small></h3><div class="bar"><i style="width:{r["n"]/M*100:.1f}%"></i></div><div class="num"><span>討論度 <b>{f(r["n"])}</b></span><span>好評 {f(r["pos"])} 讚</span><span>壞評 {f(r["neg"])} 讚</span></div>{"" if link else f'<p>{e(r["note"])}</p>'}</div></section>
 '''
     return o+"</div>"
@@ -68,7 +68,7 @@ def main():
     ds=sorted((json.loads(p.read_text(encoding="utf-8")) for p in (ROOT/"data").glob("*-w*.json")),key=lambda d:d["week"],reverse=True)
     raw={d["week"]:d["range"] for d in ds}
     for k,d in enumerate(ds):
-        check(d);d["range"]=with_year(raw[d["week"]],d["date"]);prev=ds[k+1] if k+1<len(ds) else None
+        check(d);signs.check(d);d["range"]=with_year(raw[d["week"]],d["date"]);prev=ds[k+1] if k+1<len(ds) else None
         out=ROOT/d["week"];out.mkdir(exist_ok=True);u=f'{BASE}{d["week"]}/';src=ROOT/"data"/f'{d["week"]}.json'
         sig=hashlib.sha1(src.read_bytes()).hexdigest()[:12];sf=out/".sig"
         if "--force" in sys.argv or not sf.exists() or sf.read_text()!=sig:
@@ -88,7 +88,7 @@ def main():
 <h2>圖卡版</h2><div class="cards"><img src="card.png" width="1080" height="1350" loading="lazy" alt="{e(desc)}"><img src="card2.png" width="1080" height="1350" loading="lazy" alt="{d["range"]} 12 星座好評與壞評"></div>
 {nav}'''
         (out/"index.html").write_text(page(title,desc,u,u+"og.png",[art,ilist(d,u),CRUMB(d)],body),encoding="utf-8")
-    d=ds[0];u=f'{BASE}{d["week"]}/'
+    ok=signs.build(ds,page,BASE,NAME);d=ds[0];u=f'{BASE}{d["week"]}/'
     title=f"{NAME} {d['date'][:4]}｜12 星座每週 Threads 討論度排名";desc="每週統計 Threads 上 12 星座的討論度，附好評和壞評各拿多少讚，歷史週榜都留著。"
     arch="".join(f'<li><a href="/zodiac-rank/{x["week"]}/">{x["range"]}</a><span>{"、".join(r["k"] for r in x["rows"][:3])}</span></li>' for x in ds)
     body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › {NAME}</p>
@@ -97,7 +97,7 @@ def main():
 <a class="cta" href="/zodiac-rank/{d["week"]}/">看每個星座在聊什麼</a>
 <h2>歷史週榜</h2><div class="box"><ul class="arch">{arch}</ul></div>'''
     (ROOT/"index.html").write_text(page(title,desc,BASE,u+"og.png",[{"@type":"CollectionPage","name":NAME,"url":BASE,"description":desc,"inLanguage":"zh-Hant","dateModified":d["date"]},ilist(d,u),CRUMB()],body,"website"),encoding="utf-8")
-    (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+f'  <url><loc>{BASE}</loc><lastmod>{d["date"]}</lastmod></url>\n'+"".join(f'  <url><loc>{BASE}{x["week"]}/</loc><lastmod>{x["date"]}</lastmod><image:image><image:loc>{BASE}{x["week"]}/card.png</image:loc></image:image></url>\n' for x in ds)+"</urlset>\n",encoding="utf-8")
+    (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+f'  <url><loc>{BASE}</loc><lastmod>{d["date"]}</lastmod></url>\n'+"".join(f'  <url><loc>{BASE}{x["week"]}/</loc><lastmod>{x["date"]}</lastmod><image:image><image:loc>{BASE}{x["week"]}/card.png</image:loc></image:image></url>\n' for x in ds)+"".join(f'  <url><loc>{BASE}{x}/</loc><lastmod>{d["date"]}</lastmod></url>\n' for x in ok)+"</urlset>\n",encoding="utf-8")
     Image.open(ROOT/d["week"]/"card.png").convert("RGB").crop((0,0,878,1350)).resize((390,600)).save(ROOT.parent/"assets/thumbs/zodiac-rank.jpg",quality=82)
-    print(len(ds),"weeks, latest",u)
+    print(len(ds),"weeks, latest",u,"| 星座頁可收錄",len(ok),"/ 12")
 main()
