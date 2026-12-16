@@ -189,6 +189,50 @@ def stock(sym, R):
     last = [b for b in bars if b[0] < R]
     return {'closed': True, 'last': last[-1][0].isoformat() if last else None}
 
+def macro(sym):
+    ref = P if sym == 'TWD=X' else R_US
+    try:
+        bars = yf_bars(sym)
+    except Exception as e:
+        print('macro failed', sym, e); return None
+    bars = [(d, c) for d, c in bars if d <= ref]
+    if len(bars) < 2 or bars[-1][0] < ref - datetime.timedelta(days=4):
+        print('macro stale', sym, bars[-2:]); return None
+    (d0, pv), (d1, c) = bars[-2], bars[-1]
+    if sym == '^TNX' and c > 20:  # 舊格式是殖利率 ×10
+        c, pv = c / 10, pv / 10
+    print(sym, d1, round(c, 3))
+    return {'close': c, 'prev': pv, 'chg': (c / pv - 1) * 100, 'bp': (c - pv) * 100 if sym == '^TNX' else None,
+            'date': d1.isoformat(), 'spark': [x for _, x in bars[-6:]]}
+
+
+def btc():
+    """截至 T 的 24 小時漲跌；走勢線為前 5 天每天同一時間的價格。"""
+    end = T.astimezone(datetime.timezone.utc)
+    st = end - datetime.timedelta(days=5)
+    ts = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
+    try:  # Coinbase 1 小時 K：[time, low, high, open, close, volume]，time 為該小時開始（UTC）
+        rows = sorted(get(f'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&start={ts(st)}&end={ts(end)}'))
+        rows = [r for r in rows if r[0] + 3600 <= end.timestamp()]
+        opens = {r[0]: r[3] for r in rows}
+        marks = [int((end - datetime.timedelta(days=k)).timestamp()) for k in range(5, 0, -1)]
+        if rows and rows[-1][0] + 3600 == int(end.timestamp()) and all(m in opens for m in marks):
+            cl, pv = rows[-1][4], opens[marks[-1]]
+            return {'close': cl, 'prev': pv, 'chg': (cl / pv - 1) * 100, 'spark': [opens[m] for m in marks] + [cl]}
+        raise RuntimeError('coinbase: incomplete hourly candles')
+    except Exception as ex:  # 備援：yfinance BTC-USD 1 小時 K
+        print('coinbase failed, fallback to yfinance:', ex)
+        import yfinance as yf
+        h = yf.Ticker('BTC-USD').history(period='7d', interval='1h')
+        px = {int(t.timestamp()): (float(o), float(c)) for t, o, c in zip(h.index, h['Open'], h['Close'])}
+        e = int(end.timestamp())
+        marks = [e - 86400 * k for k in range(5, 0, -1)]
+        if e - 3600 in px and all(m in px for m in marks):
+            cl, pv = px[e - 3600][1], px[marks[-1]][0]
+            return {'close': cl, 'prev': pv, 'chg': (cl / pv - 1) * 100, 'spark': [px[m][0] for m in marks] + [cl]}
+        raise RuntimeError('yfinance BTC-USD: incomplete hourly candles')
+
+
 def tw_sectors():
     """證交所類股指數當天漲跌幅 {類股: %}；抓不到就回傳 {}（重點句略過，不擋發文）。"""
     ymd = P.strftime('%Y%m%d')
