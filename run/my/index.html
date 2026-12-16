@@ -40,8 +40,10 @@
 <h2>任務</h2><ul class="jobs" id="jobs"></ul>
 <section id="wSec"><h2>想跑</h2><ul class="log" id="want"></ul></section>
 <section id="dSec"><h2>跑過的</h2><ul class="log" id="done"></ul></section>
+<div class="bd all" data-board="all"></div>
 <h2>紀錄存在哪裡？</h2>
 <p class="none" style="max-width:42em">完整紀錄和日期只存在這支手機（或電腦）的這個瀏覽器，不用登入。為了算「幾人跑過」，按下「跑過了」時會送出一組隨機代碼和跑點名稱，沒有姓名、日期或你的位置；取消就會扣掉。</p>
+<p class="none" style="max-width:42em">排行榜要你自己填才會有。填了會送出暱稱、公里、配速和當天日期，榜上只顯示暱稱和成績，不顯示日期。不想留了可以<button type="button" class="bdo" id="dropAll" style="font-size:inherit;padding:0">刪除我的全部成績</button>，打卡紀錄不受影響。</p>
 <p class="none" style="max-width:42em"><b>紀錄可能會不見：</b>換手機、清瀏覽器資料，或 iPhone 的 Safari 超過一週沒回來這個網站，都可能被清掉。跑完記得按「複製備份連結」，存到記事本或傳給自己，打開就能還原。從 Threads 點進來的和平常用的瀏覽器是分開記的，也用這個連結搬。連結裡有你的紀錄，別公開貼出來。</p>
 <div class="shot" id="shot" role="dialog" aria-modal="true" aria-label="分享圖" hidden><img alt="我的跑點紀錄分享圖"><p>長按圖片也可以存</p><div class="act"><button type="button" class="cta" id="send">分享或下載</button><button type="button" class="sub" id="close">關閉</button></div></div>
 <script src="/run/log.js"></script>
@@ -64,6 +66,8 @@ function draw(){const s=L.get(),d=doneIds(),w=ids.filter(i=>s[i]&&s[i].w),hit=ne
   $("wSec").hidden=!w.length;$("dSec").hidden=!d.length;
   $("want").replaceChildren(...w.map(i=>row(i,s[i])));$("done").replaceChildren(...d.map(i=>row(i,s[i])));}
 L.on(draw);draw();
+
+$("dropAll").onclick=()=>{if(confirm("刪除你在所有排行榜上的成績和暱稱？刪了不能復原。"))L.dropAll().then(()=>L.toast("排行榜上的成績都刪掉了")).catch(()=>L.toast("沒有刪除，檢查網路再試一次"))};
 
 /* 備份連結 */
 const inc=window.__b?L.decode(window.__b.split("&r=")[0],ids):{},k=Object.keys(inc);
