@@ -47,7 +47,7 @@ def twmap(cur=None, link=False):
         hit = f'<circle cx="{m["c"][0]}" cy="{m["c"][1]}" r="{34 if c["reg"] == "離島" else 11}" fill="transparent"/>' if small else ""
         body = f'<title>{c["n"]}</title><path d="{m["d"]}"/>{hit}'
         if link:
-            g.append(f'<a href="/run/{c["slug"]}/" aria-label="{c["n"]}跑點"{" class=on" if c["k"] == cur else ""}>{body}</a>')
+            g.append(f'<a href="/run/{c["slug"]}/" data-k="{c["k"]}" aria-label="{c["n"]}跑點"{" class=on" if c["k"] == cur else ""}>{body}</a>')
         else:
             g.append(f'<g data-k="{c["k"]}" role="button" tabindex="0" aria-label="{c["n"]}" aria-pressed="false">{body}</g>')
     return f'<svg viewBox="6 0 436 600" role="group" aria-label="台灣縣市地圖">{"".join(g)}</svg>'
@@ -111,9 +111,9 @@ def item_list(name, g): return {"@type": "ItemList", "name": name, "numberOfItem
 def card(x):
     src = SRC.get(x.get("src") or "")
     meta = "・".join(filter(None, [x["area"], x["type"]]))
-    nums = f'<b>{e(dist(x))}</b>' + (f'<span>爬升 {e(gain(x))}</span>' if gain(x) else "")
+    nums = f'<b>{e(dist(x))}</b>' + (f'<span>爬升 {e(gain(x))}</span>' if gain(x) else "") + f'<span class="rn" data-runners="{x["id"]}"></span>'
     return (f'<article class="rs" id="{x["id"]}"><img src="/run/img/{x["id"]}.webp" alt="{e(x["n"])}跑步路線地形示意圖" width="640" height="360" loading="lazy">'
-            f'<h2>{e(x["n"])}</h2><p class="rm">{e(meta)}</p><p class="nums">{nums}</p><p class="tip">{e(x["tip"])}</p>'
+            f'<h2>{e(x["n"])}</h2><p class="rm">{e(meta)}</p><p class="nums">{nums}</p><p class="tip">{e(x["tip"])}</p><div class="lg" data-log="{x["id"]}"></div>'
             f'<dl><dt>距離</dt><dd>{e(note(x))}</dd><dt>路面</dt><dd>{e(x["surface"])}</dd><dt>時段</dt><dd>{e(x["time"])}</dd>'
             f'<dt>補給</dt><dd>{e(x["supply"])}</dd><dt>適合</dt><dd>{e("、".join(x["workout"]))}</dd></dl>'
             f'<p class="lk"><a href="{e(maps(x["q"]))}" target="_blank" rel="noopener">Google 地圖導航</a>'
@@ -241,7 +241,9 @@ for k, c in CITY.items():
 <div class="tb"><table><thead><tr><th>跑點</th><th>類型</th><th>距離</th><th>爬升</th></tr></thead><tbody>{rows}</tbody></table></div>
 <div class="rsg">{"".join(card(x) for x in sp)}</div>
 <section class="qa"><h2>{cn}跑步常見問題</h2>{qa(cn, sp)}</section>
-<section><h2>其他縣市</h2>{city_nav(k)}<h2>依類型找</h2>{theme_nav()}</section>"""
+<p><a class="mine" href="/run/my/">我的跑點紀錄</a></p>
+<section><h2>其他縣市</h2>{city_nav(k)}<h2>依類型找</h2>{theme_nav()}</section>
+<script src="/run/log.js" defer></script>"""
     save(APP / c["slug"] / "index.html", f'{BASE}/{c["slug"]}/', shell(c["slug"], title, desc, cn, [item_list(f"{cn}跑步地點", sp)], body))
 
 # ---------- 主題頁 ----------
@@ -261,6 +263,18 @@ for slug, (cat, short, name, intro) in THEMES.items():
 
 (APP / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{u}</loc><lastmod>{t}</lastmod></url>\n" for u, t in URLS) + "</urlset>\n", encoding="utf-8")
+
+
+# ---------- 我的紀錄（個人頁，不給搜尋引擎收錄，不進 sitemap） ----------
+js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+my = (D / "my.html").read_text(encoding="utf-8").replace("{{N}}", str(N)).replace("{{MAP}}", twmap(None, True)) \
+    .replace("{{SPOTS}}", js({x["id"]: [x["n"], x["city"], x["cat"], x["dist"]] for x in SP})).replace("{{CITIES}}", js({k: [c["n"], c["slug"]] for k, c in CITY.items()}))
+pg = shell("my", "我的跑點紀錄｜全台跑點地圖", f"記下跑過和想跑的跑點，{N} 個跑點、22 縣市，跑過的縣市會在地圖上亮起來。", "我的紀錄", [], my)
+pg = pg.replace(f"{BASE}/img/og-my.jpg", f"{BASE}/og.png").replace("<head>\n", "<head>\n<script>if(location.hash.indexOf('#b=')===0){window.__b=location.hash.slice(3);history.replaceState(null,'',location.pathname)}</script>\n", 1)
+pg = pg.replace('<link rel="canonical"', '<meta name="robots" content="noindex,follow">\n<link rel="canonical"', 1)
+pg = re.sub(r'<p class="foot">.*?</p>', "", pg, flags=re.S).replace("{{DATE}}", TODAY)
+(APP / "my").mkdir(exist_ok=True)
+(APP / "my/index.html").write_text(pg, encoding="utf-8")
 
 
 # ---------- 舊網址轉址 ----------

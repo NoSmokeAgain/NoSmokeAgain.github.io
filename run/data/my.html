@@ -1,0 +1,59 @@
+<div class="imp" id="imp" hidden><p></p><button type="button" class="cta" id="impYes">合併進來</button><button type="button" class="sub" id="impNo">不用</button></div>
+<div class="my"><div><h1>我的跑點紀錄</h1>
+<div class="big"><div><b><span id="nD" style="all:unset">0</span><small> / {{N}}</small></b><span>跑過的跑點</span></div><div><b><span id="nC" style="all:unset">0</span><small> / 22</small></b><span>亮起的縣市</span></div></div>
+<div class="act"><button type="button" class="cta" id="share">做成分享圖</button><button type="button" class="sub" id="copy">複製備份連結</button></div></div>
+<div id="map">{{MAP}}</div></div>
+<p class="none" id="first">還沒有紀錄。<a href="/run/">去地圖挑一個跑點</a>，按「跑過了」，這裡的地圖就會亮。以前跑過的也能補，日期可以改。</p>
+<h2>任務</h2><ul class="jobs" id="jobs"></ul>
+<section id="wSec"><h2>想跑</h2><ul class="log" id="want"></ul></section>
+<section id="dSec"><h2>跑過的</h2><ul class="log" id="done"></ul></section>
+<h2>紀錄存在哪裡？</h2>
+<p class="none" style="max-width:42em">完整紀錄和日期只存在這支手機（或電腦）的這個瀏覽器，不用登入。為了算「幾人跑過」，按下「跑過了」時會送出一組隨機代碼和跑點名稱，沒有姓名、日期或你的位置；取消就會扣掉。</p>
+<p class="none" style="max-width:42em"><b>紀錄可能會不見：</b>換手機、清瀏覽器資料，或 iPhone 的 Safari 超過一週沒回來這個網站，都可能被清掉。跑完記得按「複製備份連結」，存到記事本或傳給自己，打開就能還原。從 Threads 點進來的和平常用的瀏覽器是分開記的，也用這個連結搬。連結裡有你的紀錄，別公開貼出來。</p>
+<div class="shot" id="shot" role="dialog" aria-modal="true" aria-label="分享圖" hidden><img alt="我的跑點紀錄分享圖"><p>長按圖片也可以存</p><div class="act"><button type="button" class="cta" id="send">分享或下載</button><button type="button" class="sub" id="close">關閉</button></div></div>
+<script src="/run/log.js"></script>
+<script>
+(function(){"use strict";
+const SP={{SPOTS}},CT={{CITIES}},$=i=>document.getElementById(i),L=RunLog,ids=Object.keys(SP);
+const JOBS=[["22 縣市制霸","每個縣市跑一個點",22,d=>new Set(d.map(i=>SP[i][1])).size],
+["離島三連跑","澎湖、金門、馬祖各跑一個",3,d=>new Set(d.map(i=>SP[i][1]).filter(c=>["ph","km","mz"].includes(c))).size],
+["環湖五座","跑五條環湖路線","lake"],["練坡五座","跑五個有坡的地方","hill"],["操場巡禮","跑五座不同的操場","track"]];
+const doneIds=()=>{const s=L.get();return ids.filter(i=>s[i]&&s[i].d).sort((a,b)=>s[b].d.localeCompare(s[a].d))};
+function row(i,s){const[n,c,,km]=SP[i],ct=CT[c],li=document.createElement("li"),a=document.createElement("a"),m=document.createElement("span");
+  a.href=`/run/${ct[1]}/#${i}`;a.textContent=n;m.textContent=ct[0]+(km?`・${km} km`:"");li.append(a,m);
+  if(s.d){const x=document.createElement("input");x.type="date";x.value=s.d;x.max=L.today();x.setAttribute("aria-label",n+" 跑的日期");x.onchange=()=>{if(!L.setDate(i,x.value)){x.value=s.d;L.toast("日期不能晚於今天")}};li.append(x)}
+  const bt=(t,a,h)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.className=h;b.setAttribute("aria-label",n+" "+t);b.onclick=()=>L.act(i,a);li.append(b)};if(!s.d)bt("跑過了","d","go");bt("移除",s.d?"d":"w","rm");return li}
+function draw(){const s=L.get(),d=doneIds(),w=ids.filter(i=>s[i]&&s[i].w),hit=new Set(d.map(i=>SP[i][1]));
+  $("nD").textContent=d.length;$("nC").textContent=hit.size;$("first").hidden=!!(d.length||w.length);$("share").disabled=!d.length;$("copy").disabled=!(d.length||w.length);
+  document.querySelectorAll("#map a").forEach(a=>a.classList.toggle("hit",hit.has(a.dataset.k)));
+  $("jobs").replaceChildren(...JOBS.map(([t,p,g,f])=>{const cat=typeof g==="string"?g:0,goal=cat?5:g,n=Math.min(goal,cat?d.filter(i=>SP[i][2].includes(cat)).length:f(d)),li=document.createElement("li");
+    li.className=n>=goal?"ok":"";li.style.setProperty("--p",n/goal);li.innerHTML=`<b>${t}</b><em>${n>=goal?"完成":n+" / "+goal}</em><p>${p}${cat?`，<a href="${"/run/"+cat+"/"}" style="color:inherit">看有哪些</a>`:""}</p><i></i>`;return li}));
+  $("wSec").hidden=!w.length;$("dSec").hidden=!d.length;
+  $("want").replaceChildren(...w.map(i=>row(i,s[i])));$("done").replaceChildren(...d.map(i=>row(i,s[i])));}
+L.on(draw);draw();
+
+/* 備份連結 */
+const inc=window.__b?L.decode(window.__b.split("&r=")[0],ids):{},k=Object.keys(inc);
+if(window.__b){if(k.length){const n=k.filter(i=>inc[i].d).length;$("imp").hidden=false;$("imp").querySelector("p").textContent=`這個連結帶了 ${n} 個跑過、${k.length-n} 個想跑的跑點，要合併到這個瀏覽器嗎？原本的紀錄會保留。`}else L.toast("這個備份連結讀不到紀錄，再複製一次試試")}
+$("impYes").onclick=()=>{L.adopt(window.__b.split("&r=")[1]);L.merge(inc);$("imp").hidden=true;L.toast("合併好了")};$("impNo").onclick=()=>{$("imp").hidden=true};
+$("copy").onclick=async()=>{const u=location.origin+"/run/my/#b="+L.encode()+"&r="+(L.runner()||"");try{await navigator.clipboard.writeText(u);L.toast("備份連結複製好了，貼到另一個瀏覽器打開")}catch(e){prompt("複製這個連結，到另一個瀏覽器打開",u)}L.track("run_backup",{total:L.count()})};
+
+/* 分享圖 */
+let blob=null,last=null;
+$("share").onclick=async()=>{const d=doneIds(),hit=new Set(d.map(i=>SP[i][1])),c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d"),f='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  x.fillStyle="#0a0b0d";x.fillRect(0,0,1080,1350);x.save();x.translate(362,210);x.scale(1.54,1.54);x.lineWidth=1.6;x.strokeStyle="#0a0b0d";
+  document.querySelectorAll("#map a").forEach(a=>{const p=new Path2D(a.querySelector("path").getAttribute("d"));x.fillStyle=hit.has(a.dataset.k)?"#ff6a2b":"#2a2f35";x.fill(p);x.stroke(p)});x.restore();
+  x.fillStyle="#f3f4f6";x.font="900 64px "+f;x.fillText("我的台灣跑點",72,130);
+  x.fillStyle="#ff6a2b";x.font="900 190px "+f;x.fillText(d.length,66,420);x.fillStyle="#c3c8ce";x.font="700 36px "+f;x.fillText(`跑過的跑點 / ${ids.length}`,72,480);
+  x.fillStyle="#ff6a2b";x.font="900 120px "+f;x.fillText(hit.size,68,660);x.fillStyle="#c3c8ce";x.font="700 36px "+f;x.fillText("亮起的縣市 / 22",72,716);
+  x.font="500 32px "+f;d.slice(0,4).forEach((i,j)=>{let t=SP[i][0];while(x.measureText(t).width>330)t=t.slice(0,-1);x.fillText(t===SP[i][0]?t:t+"…",72,900+j*50)});if(d.length>4)x.fillText(`還有 ${d.length-4} 個`,72,1100);
+  x.fillStyle="#ff6a2b";x.font="700 34px "+f;x.fillText("happydog.tw/run",72,1286);
+  $("shot").querySelector("img").src=c.toDataURL("image/png");$("shot").hidden=false;last=document.activeElement;$("send").focus();
+  blob=await new Promise(r=>c.toBlob(r,"image/png"));L.track("run_share",{total:d.length})};
+const shut=()=>{$("shot").hidden=true;if(last)last.focus()};
+$("close").onclick=shut;$("shot").onclick=e=>{if(e.target===$("shot"))shut()};addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("shot").hidden)shut()});
+$("send").onclick=async()=>{if(!blob)return;const file=new File([blob],"my-run-spots.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+})();
+</script>
