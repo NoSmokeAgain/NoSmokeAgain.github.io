@@ -410,7 +410,11 @@ if MOCK:
 # 先出圖再寫 JSON：JSON 出現代表圖也好了
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
-    br = p.chromium.launch()
+    kw = {}
+    for exe in ('/usr/bin/google-chrome', '/usr/bin/chromium'):  # GitHub 主機內建 Chrome，不必另外下載 Playwright 的 chromium
+        if pathlib.Path(exe).exists():
+            kw['executable_path'] = exe; break
+    br = p.chromium.launch(**kw)
     pg = br.new_page(viewport={'width': 1080, 'height': 1350})
     pg.add_init_script('window.D=' + json.dumps(card, ensure_ascii=False))
     pg.goto((ROOT / 'world.html').resolve().as_uri())
