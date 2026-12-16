@@ -136,6 +136,26 @@ def twse_bars():
     return [(datetime.date.fromisoformat(b[0]), float(b[4])) for b in s['bars'][-40:] if b[4] > 0]
 
 
+def quote_fix(sym, R, bars):
+    """K 棒缺漏時，用 Yahoo 報價欄位（最新收盤＋官方前一日收盤）補當天漲跌；只在 R 就是最新交易日時可用。"""
+    try:
+        import yfinance as yf
+        fi = yf.Ticker(sym).fast_info
+        last, prev = float(fi['last_price']), float(fi['previous_close'])
+    except Exception as e:
+        print(sym, 'quote fallback failed:', e); return None
+    have = dict(bars)
+    if R in have and abs(have[R] / last - 1) > 0.002:   # 最新價不是 R 當天的收盤 → 不用
+        print(sym, 'quote last', last, 'does not match', R, have[R]); return None
+    if R not in have and any(d > R for d in have):
+        return None
+    if not prev or abs(last / prev - 1) > 0.15:
+        return None
+    print(sym, 'quote fallback: last', last, 'prev', prev)
+    sp = [c for d, c in bars if d < R][-4:]
+    return {'close': last, 'prev': prev, 'chg': (last / prev - 1) * 100, 'spark': sp + [prev, last]}
+
+
 def stock(sym, R):
     """多個來源合併（同一天以排前面的為準），補上單一來源漏掉的交易日。"""
     srcs = list(ALT.get(sym, []))
@@ -179,13 +199,15 @@ def stock(sym, R):
             gap = [pd_ + datetime.timedelta(days=k) for k in range(1, (R - pd_).days)]
             miss = [g for g in gap if g.weekday() < 5 and not (US and g in US_HOLIDAYS)]
             if miss and sym != '^TWII':
-                print(sym, 'missing bars on', [g.isoformat() for g in miss], '-> no change shown')
-                return {'closed': True, 'na': True, 'last': pd_.isoformat()}
+                print(sym, 'missing bars on', [g.isoformat() for g in miss])
+                q = quote_fix(sym, R, bars)
+                return q or {'closed': True, 'na': True, 'last': pd_.isoformat()}
             return {'close': c, 'prev': pv, 'chg': (c / pv - 1) * 100, 'spark': [x for _, x in bars[max(0, i - 5):i + 1]]}
     if US and R.weekday() < 5 and R not in US_HOLIDAYS:
-        print(sym, R, 'is a trading day but no bar -> shown as 資料未更新')
+        print(sym, R, 'is a trading day but no bar')
+        q = quote_fix(sym, R, bars)
         last = [b for b in bars if b[0] < R]
-        return {'closed': True, 'na': True, 'last': last[-1][0].isoformat() if last else None}
+        return q or {'closed': True, 'na': True, 'last': last[-1][0].isoformat() if last else None}
     last = [b for b in bars if b[0] < R]
     return {'closed': True, 'last': last[-1][0].isoformat() if last else None}
 
