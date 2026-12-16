@@ -111,22 +111,52 @@ def sina_bars(code):
 ALT = {'000300.SS': [lambda: tencent_bars('sh000300'), lambda: sina_bars('sh000300'), lambda: eastmoney_bars('1.000300')]}
 
 
+# 美股休市日（NYSE）；不是休市日卻沒有 K 棒＝資料來源漏資料，不能標「休市」
+US_HOLIDAYS = {datetime.date.fromisoformat(x) for x in (
+    '2026-01-01 2026-01-19 2026-02-16 2026-04-03 2026-05-25 2026-06-19 2026-07-03 2026-09-07 2026-11-26 2026-12-25 '
+    '2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24').split()}
+STOOQ = {'^GSPC': '^spx', '^IXIC': '^ndq', '^SOX': '^sox', '^N225': '^nkx', '^KS11': '^kospi'}
+
+
+def stooq_bars(code):
+    import csv, io
+    url = f'https://stooq.com/q/d/l/?s={urllib.parse.quote(code)}&i=d'
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        rows = list(csv.DictReader(io.StringIO(r.read().decode())))
+    return sorted((datetime.date.fromisoformat(x['Date']), float(x['Close'])) for x in rows[-40:] if x.get('Close') not in (None, '', 'N/D'))
+
+
+def twse_bars():
+    """加權指數用證交所資料（wave/data/wave.json，每日收盤後由 update-wave.yml 更新），Yahoo 偶爾會漏掉整天。"""
+    p = ROOT.parent.parent / 'wave' / 'data' / 'wave.json'
+    d = json.loads(p.read_text())
+    s = next(x for x in d['series'] if x['code'] == 'TAIEX')
+    return [(datetime.date.fromisoformat(b[0]), float(b[4])) for b in s['bars'][-40:] if b[4] > 0]
+
+
 def stock(sym, R):
-    bars = []
-    for i, f in enumerate(ALT.get(sym, [])):
+    """多個來源合併（同一天以排前面的為準），補上單一來源漏掉的交易日。"""
+    srcs = list(ALT.get(sym, []))
+    if sym == '^TWII':
+        srcs.append(twse_bars)
+    srcs += [lambda: yf_bars(sym), lambda: yahoo_bars(sym)]
+    if sym in STOOQ:
+        srcs.append(lambda: stooq_bars(STOOQ[sym]))
+    merged = {}
+    for i, f in enumerate(srcs):
         try:
-            bars = f()
+            b = f()
         except Exception as e:
-            print(sym, 'source', i, 'failed:', e); bars = []
-        if any(d >= R - datetime.timedelta(days=7) for d, _ in bars):
-            break
-        print(sym, 'source', i, 'no recent bars:', bars[-2:])
-    if not any(d >= R - datetime.timedelta(days=7) for d, _ in bars):
-        try:
-            bars = yf_bars(sym)
-        except Exception as e:
-            print('yfinance failed, fallback to raw yahoo:', e)
-            bars = yahoo_bars(sym)
+            print(sym, 'source', i, 'failed:', e); continue
+        for d, c in b:
+            merged.setdefault(d, c)
+        if R in merged and any(d < R for d in merged):
+            # 有當天，也有前一根：確認前一根就是前一個平日（或中間只隔假日）就夠了
+            prev = max(d for d in merged if d < R)
+            gap = [prev + datetime.timedelta(days=k) for k in range(1, (R - prev).days)]
+            if not [g for g in gap if g.weekday() < 5]:
+                break
+    bars = sorted(merged.items())
     print(sym, [(d.isoformat(), round(c, 2)) for d, c in bars[-4:]])
     # 一週內完全沒有 K 棒＝資料來源有問題，不是休市
     if not any(R - datetime.timedelta(days=7) <= d <= R for d, _ in bars):
@@ -135,53 +165,10 @@ def stock(sym, R):
         if d == R and i > 0:
             pv = bars[i - 1][1]
             return {'close': c, 'prev': pv, 'chg': (c / pv - 1) * 100, 'spark': [x for _, x in bars[max(0, i - 5):i + 1]]}
+    if sym in ('^GSPC', '^IXIC', '^SOX') and R.weekday() < 5 and R not in US_HOLIDAYS:
+        raise RuntimeError(f'{sym}: {R} is a trading day but no bar yet')
     last = [b for b in bars if b[0] < R]
     return {'closed': True, 'last': last[-1][0].isoformat() if last else None}
-
-
-def macro(sym):
-    ref = P if sym == 'TWD=X' else R_US
-    try:
-        bars = yf_bars(sym)
-    except Exception as e:
-        print('macro failed', sym, e); return None
-    bars = [(d, c) for d, c in bars if d <= ref]
-    if len(bars) < 2 or bars[-1][0] < ref - datetime.timedelta(days=4):
-        print('macro stale', sym, bars[-2:]); return None
-    (d0, pv), (d1, c) = bars[-2], bars[-1]
-    if sym == '^TNX' and c > 20:  # 舊格式是殖利率 ×10
-        c, pv = c / 10, pv / 10
-    print(sym, d1, round(c, 3))
-    return {'close': c, 'prev': pv, 'chg': (c / pv - 1) * 100, 'bp': (c - pv) * 100 if sym == '^TNX' else None,
-            'date': d1.isoformat(), 'spark': [x for _, x in bars[-6:]]}
-
-
-def btc():
-    """截至 T 的 24 小時漲跌；走勢線為前 5 天每天同一時間的價格。"""
-    end = T.astimezone(datetime.timezone.utc)
-    st = end - datetime.timedelta(days=5)
-    ts = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
-    try:  # Coinbase 1 小時 K：[time, low, high, open, close, volume]，time 為該小時開始（UTC）
-        rows = sorted(get(f'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&start={ts(st)}&end={ts(end)}'))
-        rows = [r for r in rows if r[0] + 3600 <= end.timestamp()]
-        opens = {r[0]: r[3] for r in rows}
-        marks = [int((end - datetime.timedelta(days=k)).timestamp()) for k in range(5, 0, -1)]
-        if rows and rows[-1][0] + 3600 == int(end.timestamp()) and all(m in opens for m in marks):
-            cl, pv = rows[-1][4], opens[marks[-1]]
-            return {'close': cl, 'prev': pv, 'chg': (cl / pv - 1) * 100, 'spark': [opens[m] for m in marks] + [cl]}
-        raise RuntimeError('coinbase: incomplete hourly candles')
-    except Exception as ex:  # 備援：yfinance BTC-USD 1 小時 K
-        print('coinbase failed, fallback to yfinance:', ex)
-        import yfinance as yf
-        h = yf.Ticker('BTC-USD').history(period='7d', interval='1h')
-        px = {int(t.timestamp()): (float(o), float(c)) for t, o, c in zip(h.index, h['Open'], h['Close'])}
-        e = int(end.timestamp())
-        marks = [e - 86400 * k for k in range(5, 0, -1)]
-        if e - 3600 in px and all(m in px for m in marks):
-            cl, pv = px[e - 3600][1], px[marks[-1]][0]
-            return {'close': cl, 'prev': pv, 'chg': (cl / pv - 1) * 100, 'spark': [px[m][0] for m in marks] + [cl]}
-        raise RuntimeError('yfinance BTC-USD: incomplete hourly candles')
-
 
 def tw_sectors():
     """證交所類股指數當天漲跌幅 {類股: %}；抓不到就回傳 {}（重點句略過，不擋發文）。"""
