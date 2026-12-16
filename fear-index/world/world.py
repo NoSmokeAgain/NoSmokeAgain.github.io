@@ -319,7 +319,12 @@ def over(vals):  # 共同超過的門檻（5% 或 3%）
 
 
 parts = []
-if len(asia) >= 2:
+asia_na = any(x.get('na') for x in items if x['code'] != 'US')
+if len(asia) >= 2 and asia_na:  # 有市場資料缺漏時不說「全面」
+    ups = [SHORT[x['code']] for x in asia if x['chg'] > 0]
+    dns = [SHORT[x['code']] for x in asia if x['chg'] < 0]
+    parts.append('，'.join(p for p in ('、'.join(ups) + '上漲' if ups else '', '、'.join(dns) + '下跌' if dns else '') if p))
+elif len(asia) >= 2:
     if all(x['chg'] > 0 for x in asia):
         parts.append('亞股全面上漲')
     elif all(x['chg'] < 0 for x in asia):
