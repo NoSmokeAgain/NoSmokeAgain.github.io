@@ -171,12 +171,21 @@ def stock(sym, R):
     # 一週內完全沒有 K 棒＝資料來源有問題，不是休市
     if not any(R - datetime.timedelta(days=7) <= d <= R for d, _ in bars):
         raise RuntimeError(f'{sym}: no recent bars')
+    US = sym in ('^GSPC', '^IXIC', '^SOX')
     for i, (d, c) in enumerate(bars):
         if d == R and i > 0:
-            pv = bars[i - 1][1]
+            pd_, pv = bars[i - 1]
+            # 前一根和今天之間隔了平日：台股用證交所資料不會漏、美股看休市表，其他市場無法確認是否為當地假日 → 不算漲跌
+            gap = [pd_ + datetime.timedelta(days=k) for k in range(1, (R - pd_).days)]
+            miss = [g for g in gap if g.weekday() < 5 and not (US and g in US_HOLIDAYS)]
+            if miss and sym != '^TWII':
+                print(sym, 'missing bars on', [g.isoformat() for g in miss], '-> no change shown')
+                return {'closed': True, 'na': True, 'last': pd_.isoformat()}
             return {'close': c, 'prev': pv, 'chg': (c / pv - 1) * 100, 'spark': [x for _, x in bars[max(0, i - 5):i + 1]]}
-    if sym in ('^GSPC', '^IXIC', '^SOX') and R.weekday() < 5 and R not in US_HOLIDAYS:
-        raise RuntimeError(f'{sym}: {R} is a trading day but no bar yet')
+    if US and R.weekday() < 5 and R not in US_HOLIDAYS:
+        print(sym, R, 'is a trading day but no bar -> shown as 資料未更新')
+        last = [b for b in bars if b[0] < R]
+        return {'closed': True, 'na': True, 'last': last[-1][0].isoformat() if last else None}
     last = [b for b in bars if b[0] < R]
     return {'closed': True, 'last': last[-1][0].isoformat() if last else None}
 
@@ -250,10 +259,10 @@ best, worst = max(open_, key=lambda x: x['chg']), min(open_, key=lambda x: x['ch
 nm = lambda x: x['name'] if x['region'] == '美國' else f"{x['region']} {x['name']}"
 card = {'date': f'{P:%Y.%m.%d}', 'wk': '週' + WK[P.weekday()], 'items': items, 'crypto': crypto,
         'us_date': f'{md(R_US)} 週{WK[R_US.weekday()]}', 'macro': macro_items,
-        'breadth': {'up': up, 'down': down, 'closed': len(items) - len(open_)},
+        'breadth': {'up': up, 'down': down, 'closed': sum(1 for x in items if x.get('closed') and not x.get('na'))},
         'best': {'name': nm(best), 'chg': best['chg']}, 'worst': {'name': nm(worst), 'chg': worst['chg']}}
 
-fmt = lambda d: '休市' if d.get('closed') else pc(d['chg'])
+fmt = lambda d: '資料缺漏' if d.get('na') else '休市' if d.get('closed') else pc(d['chg'])
 # 重點句：只用數字判斷，不加主觀看法
 SHORT = {'TW': '台股', 'JP': '日股', 'KR': '韓股', 'CN': '陸股'}
 asia = [x for x in items if x['code'] != 'US' and not x.get('closed')]

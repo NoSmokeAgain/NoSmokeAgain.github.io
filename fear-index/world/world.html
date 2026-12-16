@@ -79,7 +79,7 @@ function spark(arr,color){
 function row(x){
   if(x.closed) return `<div class="r"><div class="mk"><div class="badge">${x.badge||x.code}</div><div><b>${x.region}</b><small>${x.name}</small></div></div>
    <div class="px"><b style="color:var(--dim)">—</b><small style="color:var(--dim)">${x.last?'上次收盤 '+x.last:''}</small></div><div class="sp"></div>
-   <div class="chg"><div class="pill" style="background:#1d232c;color:var(--muted)">休市</div></div></div>`;
+   <div class="chg"><div class="pill" style="background:#1d232c;color:var(--muted)">${x.na?'資料缺漏':'休市'}</div></div></div>`;
   const c=C(x.chg);
   return `<div class="r"><div class="mk"><div class="badge">${x.badge||x.code}</div><div><b>${x.region}</b><small>${x.name}</small></div></div>
    <div class="px"><b>${num(x.close)}</b><small style="color:${c}">${pts(x.close-x.prev)}</small></div>
