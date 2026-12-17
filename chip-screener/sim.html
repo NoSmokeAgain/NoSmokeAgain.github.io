@@ -81,8 +81,8 @@ svg text{fill:var(--dim);font-size:11px}
   <h2>資產走勢</h2>
   <div class="box"><div class="fig" id="fig"></div></div>
 
-  <h2>目前持股</h2>
-  <div class="box"><table><thead><tr><th>股票</th><th>張數</th><th>買進日</th><th>買價</th><th>收盤</th><th>報酬</th><th class="l">狀態</th></tr></thead><tbody id="pos"></tbody></table></div>
+  <h2>目前持股 <span class="mute" id="liveNote" style="font-size:12px;font-weight:400"></span></h2>
+  <div class="box"><table><thead><tr><th>股票</th><th>張數</th><th>買進日</th><th>買價</th><th id="pxH">收盤</th><th>報酬</th><th class="l">狀態</th></tr></thead><tbody id="pos"></tbody></table></div>
 
 
   <h2>持股籌碼追蹤</h2>
@@ -153,10 +153,31 @@ function renderStats(st){
     box("平均持有", s.hold==null?"–":fmt(s.hold,0)+" 天", "已平倉的部位"),
   ].join("");
 }
+/* ---------- 即時股價（盤中顯示用；策略判斷仍以收盤價為準）---------- */
+const QFN="https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/wave-quote";
+let LQ={}, CUR=null; const STATES={};
+const iso=d=>d?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`:"";
+function liveOf(st,p){ const q=LQ[p.c]; return q&&q.last&&q.date&&q.date>iso(st.last_date)?q:null; }
+function pxOf(st,p){ const q=liveOf(st,p); return q?q.last:(p.close??p.entry_px); }
+function valueOf(st){ return (st.positions||[]).reduce((a,p)=>a+pxOf(st,p)*p.qty-(p.loan||0)-(p.interest||0),0); }
+function tpeNow(){ return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"})); }
+function marketHours(){ const n=tpeNow(), d=n.getDay(), m=n.getHours()*60+n.getMinutes(); return d>0&&d<6&&m>=535&&m<=880; }   // 08:55–14:40
+async function pullQuotes(){
+  const codes=[...new Set(Object.values(STATES).flatMap(s=>(s.positions||[]).map(p=>p.c)))];
+  if(!codes.length) return;
+  try{
+    const ctl=new AbortController(); setTimeout(()=>ctl.abort(),15000);
+    const j=await fetch(QFN+"?q=quote&codes="+codes.join(","),{signal:ctl.signal}).then(r=>r.json());
+    LQ=j.quotes||{}; if(CUR) render(CUR); updTabs();
+  }catch(e){}
+}
+setInterval(()=>{ if(marketHours()) pullQuotes(); }, 30000);
+
 function render(st){
+  CUR=st;
   renderStats(st);
   const eq=st.equity||[], last=eq[eq.length-1];
-  const value=(st.positions||[]).reduce((a,p)=>a+(p.close??p.entry_px)*p.qty-(p.loan||0)-(p.interest||0),0);
+  const value=valueOf(st);
   const total=st.cash+value, ret=(total/st.capital-1)*100;
   $("meta").textContent=`本金 ${fmt(st.capital)}　開始 ${md(st.start)}　更新於 ${st.updated||"–"}`;
   $("kTotal").textContent=fmt(total);
@@ -167,9 +188,16 @@ function render(st){
   $("kValueL").textContent=hasLoan?"持股淨值（扣融資本息）":"持股市值";
   draw(eq); if(ro) ro.disconnect(); ro=new ResizeObserver(()=>draw(eq)); ro.observe($("fig"));
 
+  const anyLive=(st.positions||[]).some(p=>liveOf(st,p));
+  $("pxH").textContent=anyLive?"現價":"收盤";
+  const lt=(st.positions||[]).map(p=>liveOf(st,p)).filter(Boolean).map(q=>q.time).sort().pop();
+  $("liveNote").textContent=anyLive?`即時股價 ${lt||""}（約 5 秒延遲，只供參考；停損停利仍看收盤價）`:"";
+  if(anyLive){ $("kValueL").textContent+="・即時"; }
   $("pos").innerHTML=(st.positions||[]).length? st.positions.map(p=>{
-    const r=p.close?(p.close/p.entry_px-1)*100:null;
-    return `<tr><td>${stock(p.c,p.n)}</td><td>${fmt(p.qty/1000)}</td><td>${md(p.entry_date)}</td><td>${fmt(p.entry_px,2)}</td><td>${fmt(p.close,2)}</td>
+    const q=liveOf(st,p), px=pxOf(st,p);
+    const r=px?(px/p.entry_px-1)*100:null;
+    const chg=q&&q.prev?`<br><span class="${sgn(q.last-q.prev)}" style="font-size:12px">${signed(q.last-q.prev,2)}</span>`:"";
+    return `<tr><td>${stock(p.c,p.n)}</td><td>${fmt(p.qty/1000)}</td><td>${md(p.entry_date)}</td><td>${fmt(p.entry_px,2)}</td><td>${fmt(px,2)}${chg}</td>
       <td class="${sgn(r)}">${r==null?"–":signed(r,2)+"%"}</td><td class="l">${esc(p.hold_reason||"持有中")}${p.loan?`<br><span class="mute" style="font-size:12px">融資 ${fmt(p.loan)}、利息 ${fmt(p.interest||0)}、維持率 ${p.maint??"–"}%、自備報酬 ${p.ret_eq!=null?signed(p.ret_eq,2)+"%":"–"}</span>`:""}</td></tr>`;
   }).join("") : empty(7, new Date() < new Date("2026-12-14T09:00:00+08:00") ? "12/14 開盤開始建倉" : "目前空手");
 
@@ -208,15 +236,16 @@ function load(){
   fetch("data/sim/"+FILES[k]+"?t="+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(render)
     .catch(()=>{ $("meta").textContent="尚無模擬資料"; $("pos").innerHTML=empty(7,"12/14 開盤開始建倉"); $("ord").innerHTML=empty(5,"–"); $("trd").innerHTML=empty(8,"尚無交易"); });
 }
-function totalOf(st){
-  const v=(st.positions||[]).reduce((a,p)=>a+(p.close??p.entry_px)*p.qty-(p.loan||0)-(p.interest||0),0);
-  return st.cash+v;
+function totalOf(st){ return st.cash+valueOf(st); }
+function updTabs(){
+  Object.entries(STATES).forEach(([k,st])=>{
+    const a=document.querySelector(`#tabs a[data-k=${k}]`), t=totalOf(st), r=(t/st.capital-1)*100;
+    a.querySelector("b").textContent=fmt(t); const i=a.querySelector("i"); i.textContent=signed(r,2)+"%"; i.className=sgn(r);
+    const s=stats(st); a.querySelector("em").textContent=s.n?`勝率 ${fmt(s.rate,0)}%（${s.w}/${s.n}）`:"勝率 –（尚無平倉）";
+  });
 }
-Object.entries(FILES).forEach(([k,f])=>fetch("data/sim/"+f+"?t="+Date.now()).then(r=>r.json()).then(st=>{
-  const a=document.querySelector(`#tabs a[data-k=${k}]`), t=totalOf(st), r=(t/st.capital-1)*100;
-  a.querySelector("b").textContent=fmt(t); const i=a.querySelector("i"); i.textContent=signed(r,2)+"%"; i.className=sgn(r);
-  const s=stats(st); a.querySelector("em").textContent=s.n?`勝率 ${fmt(s.rate,0)}%（${s.w}/${s.n}）`:"勝率 –（尚無平倉）";
-}).catch(()=>{}));
+Promise.all(Object.entries(FILES).map(([k,f])=>fetch("data/sim/"+f+"?t="+Date.now()).then(r=>r.json()).then(st=>{ STATES[k]=st; }).catch(()=>{})))
+  .then(()=>{ updTabs(); pullQuotes(); });
 window.addEventListener("hashchange",load); load();
 }
 </script>
