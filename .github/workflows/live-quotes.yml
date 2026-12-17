@@ -1,0 +1,33 @@
+name: 模擬持股即時股價
+
+on:
+  schedule:
+    - cron: "*/10 1-5 * * 1-5"   # 台灣時間週一到週五 09:00–13:50，每 10 分鐘（GitHub 可能延遲）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chip-screener
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python chip-screener/scripts/live_quotes.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add chip-screener/data/sim/live.json
+          git diff --cached --quiet && exit 0
+          git commit -m "即時股價 $(TZ=Asia/Taipei date +%H:%M)"
+          git pull --rebase -q && git push -q

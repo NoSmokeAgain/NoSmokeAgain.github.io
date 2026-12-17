@@ -165,10 +165,13 @@ function marketHours(){ const n=tpeNow(), d=n.getDay(), m=n.getHours()*60+n.getM
 async function pullQuotes(){
   const codes=[...new Set(Object.values(STATES).flatMap(s=>(s.positions||[]).map(p=>p.c)))];
   if(!codes.length) return;
+  // 1) 排程每 10 分鐘抓的報價（同網站，快）
+  try{ const j=await fetch("data/sim/live.json?t="+Date.now()).then(r=>r.json()); LQ=Object.assign({},LQ,j.quotes||{}); if(CUR) render(CUR); updTabs(); }catch(e){}
+  // 2) 即時報價服務（有回應就更新到秒級）
   try{
-    const ctl=new AbortController(); setTimeout(()=>ctl.abort(),15000);
+    const ctl=new AbortController(); setTimeout(()=>ctl.abort(),8000);
     const j=await fetch(QFN+"?q=quote&codes="+codes.join(","),{signal:ctl.signal}).then(r=>r.json());
-    LQ=j.quotes||{}; if(CUR) render(CUR); updTabs();
+    const q=j.quotes||{}; Object.keys(q).forEach(k=>{ if(k&&q[k]&&q[k].last) LQ[k]=q[k]; }); if(CUR) render(CUR); updTabs();
   }catch(e){}
 }
 setInterval(()=>{ if(marketHours()) pullQuotes(); }, 30000);
@@ -191,7 +194,7 @@ function render(st){
   const anyLive=(st.positions||[]).some(p=>liveOf(st,p));
   $("pxH").textContent=anyLive?"現價":"收盤";
   const lt=(st.positions||[]).map(p=>liveOf(st,p)).filter(Boolean).map(q=>q.time).sort().pop();
-  $("liveNote").textContent=anyLive?`即時股價 ${lt||""}（約 5 秒延遲，只供參考；停損停利仍看收盤價）`:"";
+  $("liveNote").textContent=anyLive?`盤中股價 ${lt||""}（只供參考；停損停利仍看收盤價）`:"";
   if(anyLive){ $("kValueL").textContent+="・即時"; }
   $("pos").innerHTML=(st.positions||[]).length? st.positions.map(p=>{
     const q=liveOf(st,p), px=pxOf(st,p);
