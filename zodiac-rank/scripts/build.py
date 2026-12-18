@@ -41,7 +41,7 @@ def page(title,desc,url,img,ld,body,typ="article"):
 </head>
 <body>{stars(600,1000,90,5,16)}<div class="wrap">
 {body}
-<footer>資料整理自 Threads 公開貼文，是用關鍵字搜尋得到的範圍，不是全站統計。誇或嫌由人工智慧逐篇判讀，可能有誤差。結果只反映網友這週在聊什麼，不代表星座真的如此。引用為節錄，帳號已遮蔽。<br><a href="https://happydog.tw/">快樂小狗 HappyDog</a>・<a href="https://www.threads.com/@happydoogielife" rel="me">Threads @happydoogielife</a></footer>
+<footer>資料整理自 Threads 公開貼文，是用關鍵字搜尋得到的範圍，不是全站統計。誇或嫌由人工智慧逐篇判讀，可能有誤差。結果只反映網友這週在聊什麼，不代表星座真的如此。引用為節錄，帳號已遮蔽。<br><a href="https://happydog.tw/">快樂小狗 HappyDog</a>・<a href="https://www.threads.com/@jackrussell.tw" rel="me">Threads @jackrussell.tw</a></footer>
 </div></body></html>
 '''
 CRUMB=lambda d=None:{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"快樂小狗 HappyDog","item":"https://happydog.tw/"},{"@type":"ListItem","position":2,"name":NAME,"item":BASE}]+([{"@type":"ListItem","position":3,"name":label(d),"item":f'{BASE}{d["week"]}/'}] if d else [])}
@@ -78,7 +78,7 @@ def main():
         title=f'{r[0]["k"]}座第一｜12 星座 Threads 討論度排名（{d["range"]}）'
         desc=f'{d["range"]} Threads 12 星座討論度前三名：{top}。好評最多讚的是{d["good"][0]["k"]}座，壞評最多讚的是{d["bad"][0]["k"]}座。'
         nav='<nav class="pn">'+(f'<a href="/zodiac-rank/{prev["week"]}/">← 上一週</a>' if prev else "<span></span>")+(f'<a href="/zodiac-rank/{ds[k-1]["week"]}/">下一週 →</a>' if k else "")+"</nav>"
-        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png",u+"card2.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydoogielife"},"publisher":{"@type":"Organization","name":"快樂小狗 HappyDog","url":"https://happydog.tw/"}}
+        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png",u+"card2.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@jackrussell.tw"},"publisher":{"@type":"Organization","name":"快樂小狗 HappyDog","url":"https://happydog.tw/"}}
         body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › <a href="/zodiac-rank/">{NAME}</a> › {label(d)}</p>
 <div class="head"><h1>12 星座 Threads 討論度排名<span class="dt">{d["range"]}</span></h1>{figure(r[0]["k"],132,2.4,.9)}</div><p class="lead">{e(d["summary"])}</p>
 <p class="meta">近 7 天抓到 {f(d["found"])} 篇，採計 {f(d["posts"])} 篇，<time datetime="{d["date"]}">更新於 {d["date"].replace("-","/")}</time></p>

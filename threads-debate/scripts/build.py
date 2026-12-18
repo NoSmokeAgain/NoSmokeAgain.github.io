@@ -40,7 +40,7 @@ def page(title,desc,url,img,ld,body,typ="article"):
 </head>
 <body><div class="wrap">
 {body}
-<footer>資料整理自 Threads 公開貼文，以單篇貼文的留言數排序，是用關鍵字搜尋得到的範圍，不是全站統計。留言內容經改寫、帳號已遮蔽。不收選舉口水戰，也不收攻擊特定族群的題目。<br><a href="https://happydog.tw/">快樂小狗 HappyDog</a>・<a href="https://www.threads.com/@happydoogielife" rel="me">Threads @happydoogielife</a></footer>
+<footer>資料整理自 Threads 公開貼文，以單篇貼文的留言數排序，是用關鍵字搜尋得到的範圍，不是全站統計。留言內容經改寫、帳號已遮蔽。不收選舉口水戰，也不收攻擊特定族群的題目。<br><a href="https://happydog.tw/">快樂小狗 HappyDog</a>・<a href="https://www.threads.com/@jackrussell.tw" rel="me">Threads @jackrussell.tw</a></footer>
 </div></body></html>
 '''
 def topics(d):
@@ -81,7 +81,7 @@ def main():
         desc=f'{d["range"]} Threads 留言最多的五個爭議話題：'+"、".join(tt)+"。兩邊說法和留言數一次看。"
         nav='<nav class="pn">'+(f'<a href="/threads-debate/{ds[k+1]["week"]}/">← 上一週 {e(ds[k+1]["range"])}</a>' if k+1<len(ds) else "<span></span>")+(f'<a href="/threads-debate/{ds[k-1]["week"]}/">下一週 {e(ds[k-1]["range"])} →</a>' if k else "")+"</nav>"
         toc='<ol class="toc">'+"".join(f'<li><a href="#t{i+1}">{e(r["t"])}</a><b>{r["n"]:,}</b></li>' for i,r in enumerate(d["rows"]))+"</ol>"
-        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydoogielife"},"publisher":{"@type":"Organization","name":"快樂小狗 HappyDog","url":"https://happydog.tw/"}}
+        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@jackrussell.tw"},"publisher":{"@type":"Organization","name":"快樂小狗 HappyDog","url":"https://happydog.tw/"}}
         body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › <a href="/threads-debate/">{NAME}</a> › {label(d)}</p>
 <h1>本週 Threads 吵什麼 <span class="dt">{e(d["range"])}</span></h1><p class="lead">{e(d["summary"])}</p><p class="meta">近 7 天 {d["posts"]} 篇貼文，<time datetime="{d["date"]}">更新於 {d["date"].replace("-","/")}</time></p>
 {toc}{topics(d)}<section><h2>圖卡版</h2><img src="card.png" width="1080" height="1350" loading="lazy" alt="{e(desc)}"></section>
