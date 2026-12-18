@@ -14,7 +14,7 @@ GA='''<!--site:analytics-->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});</script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W59FJ5XL"></script>
 <!--/site:analytics-->'''
-def label(d): y,w=d["week"].split("-w"); return f"{y} 第 {int(w)} 週"
+def label(d): y,w=d["week"].split("-w"); return f"{y} 第 {int(w.rstrip('b'))} 週"+("（週五版）" if w.endswith("b") else "")
 def page(title,desc,url,img,ld,body,typ="article"):
     return f'''<!DOCTYPE html>
 <html lang="zh-Hant">
