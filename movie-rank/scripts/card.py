@@ -27,13 +27,13 @@ h1{font-size:70px;font-weight:900;line-height:1.1;margin-top:6px}.dt{font-size:2
 CN='<i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>'
 top=lambda h:f'<div class="top"><div><div class="k">脆友電影週榜</div><h1>{h}</h1></div><div class="dt">{e(D["range"])}</div></div>'
 rows="".join(f'<div class="row{" f" if i==0 else ""}"><div class="rk">{i+1}</div><div class="in"><div class="nm"><span class="tag{" nf" if r["type"]=="Netflix" else ""}">{e(r["type"])}</span>{e(r["t"])}</div>{stars(r["star"],r.get("label"))}<div class="bo">{e(r["bo"])}</div></div><div class="cnt"><div class="n">{r["n"]:,}</div><div class="l">則討論</div></div></div>' for i,r in enumerate(R))
-c1=f'<div class="card" id="c1">{CN}{top(f"本週討論度<br>Top {len(R)}")}{rows}<div class="ft"><span>討論＝Threads 相關貼文＋留言・星等＝好評比例・票房：開眼、片商</span><span>@jackrussell.tw</span></div></div>'
+c1=f'<div class="card" id="c1">{CN}{top(f"本週討論度<br>Top {len(R)}")}{rows}<div class="ft"><span>討論＝Threads 相關貼文＋留言・星等＝好評比例・票房：開眼、片商</span><span>@happydog.tw</span></div></div>'
 def q(x,cls,lab): return f'<div class="q {cls}"><div class="tx"><span class="lb">{lab}</span>{e(x[0])}</div><div class="m"><s>♥ {x[2]}</s>💬 {x[3]}</div></div>'
 mv=""
 for r in R:
     if not r["good"] and not r["bad"]: continue
     mv+=f'<div class="mv"><div class="mt">{e(r["t"])}{stars(r["star"],r.get("label"))}</div>'+(q(r["good"],"g","好評") if r["good"] else "")+(q(r["bad"],"b","負評") if r["bad"] else '<div class="none">本週沒抓到明顯負評</div>')+'</div>'
-c2=f'<div class="card" id="c2">{CN}{top("看完的人<br>怎麼說")}{mv}<div class="ft"><span>各取按讚最多的一則・帳號已遮蔽</span><span>@jackrussell.tw</span></div></div>'
+c2=f'<div class="card" id="c2">{CN}{top("看完的人<br>怎麼說")}{mv}<div class="ft"><span>各取按讚最多的一則・帳號已遮蔽</span><span>@happydog.tw</span></div></div>'
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={"width":1080,"height":1350})
     g.set_content(f'<meta charset=utf-8><style>{CSS}</style>{c1}{c2}');g.wait_for_timeout(300)

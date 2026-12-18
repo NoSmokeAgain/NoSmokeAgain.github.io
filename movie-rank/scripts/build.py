@@ -42,7 +42,7 @@ def page(title,desc,url,img,ld,body,typ="article"):
 </head>
 <body><div class="wrap">
 {body}
-<footer>資料整理自 Threads 公開貼文。討論數＝近 7 天提到片名的貼文數加上這些貼文的留言數，是用關鍵字搜尋得到的範圍，不是全站統計。星等＝貼文中好評的比例換算成 5 顆星，未上映或樣本太少的不評。評論各取按讚最多的一則，帳號已遮蔽。票房來自開眼電影網台北週末票房與片商公告。<br><a href="https://happydog.tw/">快樂小狗 HappyDog</a>・<a href="https://www.threads.com/@jackrussell.tw" rel="me">Threads @jackrussell.tw</a></footer>
+<footer>資料整理自 Threads 公開貼文。討論數＝近 7 天提到片名的貼文數加上這些貼文的留言數，是用關鍵字搜尋得到的範圍，不是全站統計。星等＝貼文中好評的比例換算成 5 顆星，未上映或樣本太少的不評。評論各取按讚最多的一則，帳號已遮蔽。票房來自開眼電影網台北週末票房與片商公告。<br><a href="https://happydog.tw/">快樂小狗 HappyDog</a>・<a href="https://www.threads.com/@happydog.tw" rel="me">Threads @happydog.tw</a></footer>
 </div></body></html>
 '''
 def films(d):
@@ -82,7 +82,7 @@ def main():
         desc=f'{d["range"]} Threads 討論度最高的電影：'+"、".join(tt)+"。附脆友星等、票房，好評負評各一則。"
         nav='<nav class="pn">'+(f'<a href="/movie-rank/{ds[k+1]["week"]}/">← 上一週 {e(ds[k+1]["range"])}</a>' if k+1<len(ds) else "<span></span>")+(f'<a href="/movie-rank/{ds[k-1]["week"]}/">下一週 {e(ds[k-1]["range"])} →</a>' if k else "")+"</nav>"
         toc='<ol class="toc">'+"".join(f'<li><a href="#{e(r["slug"])}">{e(r["t"])}</a><b>{r["n"]:,}</b></li>' for r in d["rows"])+"</ol>"
-        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png",u+"card2.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@jackrussell.tw"},"publisher":{"@type":"Organization","name":"快樂小狗 HappyDog","url":"https://happydog.tw/"}}
+        art={"@type":"Article","headline":title,"description":desc,"inLanguage":"zh-Hant","datePublished":d.get("published",d["date"]),"dateModified":d["date"],"mainEntityOfPage":u,"image":[u+"og.png",u+"card.png",u+"card2.png"],"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydog.tw"},"publisher":{"@type":"Organization","name":"快樂小狗 HappyDog","url":"https://happydog.tw/"}}
         body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › <a href="/movie-rank/">{NAME}</a> › {label(d)}</p>
 <h1>本週脆上最多人聊的電影（{e(d["range"])}）</h1><p class="lead">{e(d["summary"])}</p><p class="meta"><time datetime="{d["date"]}">更新於 {d["date"].replace("-","/")}</time></p>
 {toc}{films(d)}<section><h2>圖卡版</h2><img src="card.png" width="1080" height="1350" loading="lazy" alt="{e(NAME)} {e(d["range"])} 討論度排行"><img src="card2.png" width="1080" height="1350" loading="lazy" alt="{e(NAME)} {e(d["range"])} 好評與負評"></section>

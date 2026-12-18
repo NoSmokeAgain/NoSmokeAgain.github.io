@@ -36,14 +36,14 @@ def build(d):
     for i,r in enumerate(rows):
         v=lambda n:f'<span class="r{"" if n else " z"}">{f(n)}</span>'
         a+=f'<div class="row{" top" if i<3 else ""}"><span class="n">{i+1}</span>{gl(r["k"])}<span class="k">{r["k"]}</span><span class="b"><i style="width:{r["n"]/mx*250:.0f}px">{st}</i>{f(r["n"])}</span>{v(r["pos"])}{v(r["neg"])}</div>'
-    a+=f'</div><div class="ft"><span>{d["posts"]} 篇貼文。討論度＝貼文＋留言，單篇上限 200 則<br>好評、壞評＝誇或嫌該星座的貼文按讚數</span><b>@jackrussell.tw</b></div></section>'
+    a+=f'</div><div class="ft"><span>{d["posts"]} 篇貼文。討論度＝貼文＋留言，單篇上限 200 則<br>好評、壞評＝誇或嫌該星座的貼文按讚數</span><b>@happydog.tw</b></div></section>'
     tot={r["k"]:r for r in rows}
     def box(key,fld,ttl,c):
         o=f'<div class="panel two {c}"><h2>{st}{ttl}</h2>'
         for x in d[key]:
             o+=f'<div class="it">{figure(x["k"],100,3.4,1.5)}<div><div class="nm">{x["k"]}</div><div class="t">共 {f(tot[x["k"]][fld])} 讚</div></div><div><div class="q">「{e(x["q"]).replace("｜","<br>")}」</div><div class="m"><span>{H}{f(x["l"])}</span><span>{C}{f(x["c"])}</span><span>@{e(x["u"])}</span></div></div></div>'
         return o+'</div>'
-    b=f'<section class="card" id="b">{stars(1080,1350,620,sg+1,44,CL)}{MOON}<h1>好評 vs 壞評</h1><div class="sub">{rng}　脆友怎麼說</div>{box("good","pos","好評最多讚","")}{box("bad","neg","壞評最多讚","bad")}<div class="ft"><span>誇星座的 {d["npos"]} 篇、嫌星座的 {d["nneg"]} 篇，依按讚數加總<br>引用節錄自 Threads 原文，帳號已遮蔽</span><b>@jackrussell.tw</b></div></section>'
+    b=f'<section class="card" id="b">{stars(1080,1350,620,sg+1,44,CL)}{MOON}<h1>好評 vs 壞評</h1><div class="sub">{rng}　脆友怎麼說</div>{box("good","pos","好評最多讚","")}{box("bad","neg","壞評最多讚","bad")}<div class="ft"><span>誇星座的 {d["npos"]} 篇、嫌星座的 {d["nneg"]} 篇，依按讚數加總<br>引用節錄自 Threads 原文，帳號已遮蔽</span><b>@happydog.tw</b></div></section>'
     o=f'<section class="card og" id="o">{stars(1200,630,260,sg,22,((40,40,700,600),))}{figure(rows[0]["k"],470,2,.7,"hero")}<h1>脆友星座週榜</h1><div class="sub">{rng}　happydog.tw</div><ol>'+"".join(f'<li><b>{i+1}</b>{gl(r["k"])}<span>{r["k"]}座</span><span>{f(r["n"])}</span></li>' for i,r in enumerate(rows[:3]))+'</ol></section>'
     return f'<!DOCTYPE html><meta charset=utf-8><style>{CSS}</style>{a}{b}{o}'
 def render(src,out):

@@ -18,7 +18,7 @@ css='''*{box-sizing:border-box;margin:0}body{font-family:"Noto Sans CJK TC",sans
 .ex{border-top:2px solid #30333d;padding-top:12px;font-size:24px;line-height:1.45;color:#d6d4cd}.ex b{color:#ffc93c}
 .f{position:absolute;left:56px;right:56px;bottom:22px;font-size:19px;color:#90939d;display:flex;justify-content:space-between}'''
 ex='<div class=ex><b>留言很多，但沒吵起來</b><br>'+'<br>'.join(D['calm'])+'</div>' if D['calm'] else ''
-html=f'<meta charset=utf-8><style>{css}</style><div id=c><div class=hd><h1>本週 Threads 吵什麼</h1><div>{D["range"]}<br>依單篇留言數排序</div></div>{rows}{ex}<div class=f><span>近 7 天 {D["posts"]} 篇貼文，截至 {D["asof"]}；不含選舉口水戰。留言經改寫，帳號已遮蔽</span><span>@jackrussell.tw</span></div></div>'
+html=f'<meta charset=utf-8><style>{css}</style><div id=c><div class=hd><h1>本週 Threads 吵什麼</h1><div>{D["range"]}<br>依單篇留言數排序</div></div>{rows}{ex}<div class=f><span>近 7 天 {D["posts"]} 篇貼文，截至 {D["asof"]}；不含選舉口水戰。留言經改寫，帳號已遮蔽</span><span>@happydog.tw</span></div></div>'
 with sync_playwright() as p:
     g=p.chromium.launch().new_page(viewport={'width':1080,'height':1350});g.set_content(html)
     print('bottom',g.evaluate("[...document.querySelectorAll('.row,.ex')].pop().getBoundingClientRect().bottom"),'must be <= 1298')

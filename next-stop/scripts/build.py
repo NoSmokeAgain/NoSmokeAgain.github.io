@@ -63,13 +63,13 @@ def page(path,title,desc,h1,lead,body,img,ld,crumbs,typ="article",hero=""):
 <body><header class="top"><div><p class="meta">{nav}</p><h1>{e(h1)}</h1><p class="lead">{e(lead)}</p>{hero}</div></header>
 <main class="wrap">
 {body}
-<footer>整理自 Threads 公開貼文，是用關鍵字搜尋得到的範圍，不是全站統計。內容經改寫，不放帳號。票價、營業時間、入境規定會變，出發前以官方公告為準。<br><a href="https://happydog.tw/">{HOME}</a>・<a href="https://www.threads.com/@jackrussell.tw" rel="me">Threads @jackrussell.tw</a></footer>
+<footer>整理自 Threads 公開貼文，是用關鍵字搜尋得到的範圍，不是全站統計。內容經改寫，不放帳號。票價、營業時間、入境規定會變，出發前以官方公告為準。<br><a href="https://happydog.tw/">{HOME}</a>・<a href="https://www.threads.com/@happydog.tw" rel="me">Threads @happydog.tw</a></footer>
 </main></body></html>
 ''',encoding="utf-8")
 def board(rows,note=True):
     return '<ol class="board">'+"".join(f'<li><a href="/next-stop/{r["id"]}/"><span class="rk">{i+1}</span><span class="pl"><small>{e(P[r["id"]][0])}</small>{e(nm(r["id"]))}</span><span class="nt">{e(r["note"])}</span><span class="st"><b>{r["n"]:,}</b>則留言<br>❤ {w(r["k"])}</span></a></li>' for i,r in enumerate(rows))+"</ol>"
 def ilist(name,ids): return {"@type":"ItemList","name":name,"numberOfItems":len(ids),"itemListElement":[{"@type":"ListItem","position":i+1,"name":full(x),"url":f"{BASE}{x}/"} for i,x in enumerate(ids)]}
-def art(t,desc,u,pub,mod,img): return {"@type":"Article","headline":t,"description":desc,"inLanguage":"zh-Hant","datePublished":pub,"dateModified":mod,"mainEntityOfPage":u,"image":img,"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@jackrussell.tw"},"publisher":{"@type":"Organization","name":HOME,"url":"https://happydog.tw/"}}
+def art(t,desc,u,pub,mod,img): return {"@type":"Article","headline":t,"description":desc,"inLanguage":"zh-Hant","datePublished":pub,"dateModified":mod,"mainEntityOfPage":u,"image":img,"author":{"@type":"Person","name":"Smartie","url":"https://www.threads.com/@happydog.tw"},"publisher":{"@type":"Organization","name":HOME,"url":"https://happydog.tw/"}}
 def shot(b,h,W,H,out):
     g=b.new_page(viewport={"width":W,"height":H});g.set_content(h);g.wait_for_timeout(200)
     if W==1080:
