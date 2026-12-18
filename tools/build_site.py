@@ -14,7 +14,7 @@ CONF = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 BASE = os.environ.get("SITE_BASE", CONF["base"]).rstrip("/")
 BRAND = CONF["brand"]
 TZ = datetime.timezone(datetime.timedelta(hours=8))
-SKIP = {"assets", "tools", ".github", "redirects", "node_modules", "youkong", "chip-screener", "supabase", "cvs", "threads-debate", "movie-rank", "beauty", "next-stop", "zodiac-rank", "pet-rank", "run-taichung", "fear-index"}
+SKIP = {"assets", "tools", ".github", "redirects", "node_modules", "youkong", "chip-screener", "supabase", "cvs", "threads-debate", "movie-rank", "beauty", "next-stop", "zodiac-rank", "pet-rank", "run-taichung", "fear-index", "chef"}
 M0, M1 = "<!--site:meta-->", "<!--/site:meta-->"
 ICON = '<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'  # 圖檔由 tools/make_icons.py 產生
 SKEL = '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>'
@@ -134,12 +134,13 @@ def sec_of(g):
 def card(i, g, hot, go="開始玩 ▶"):
     e = lambda x: html.escape(x, quote=True)
     sl, t, ds, c, d = g["slug"], e(g["title"]), e(g["desc"]), e(g["cat"]), g["date"]
+    p = g.get("path", sl)  # game.json 可寫 "path"＝實際網址（例如遊戲放在別的 repo），縮圖仍用資料夾名
     return (f'<article class="card{" hot" if hot else ""}" data-cat="{c}" data-q="{t} {ds} {c}">'
             f'<div class="th"><img src="./assets/thumbs/{sl}.jpg" alt="{t} 畫面" width="390" height="600"{"" if i < 4 else " loading=\"lazy\""}>'
             f'<span class="no">#{i + 1:02d}</span></div>'
-            f'<div class="bd"><span class="cat">// {c}</span><h3><a href="./{sl}/">{t}</a></h3><p>{ds}</p>'
+            f'<div class="bd"><span class="cat">// {c}</span><h3><a href="./{p}/">{t}</a></h3><p>{ds}</p>'
             f'<div class="ft"><span class="go">{go}</span><time datetime="{d}">{d[:10].replace("-", ".")}</time>'
-            f'<button class="sh" type="button" data-s="{sl}" aria-label="分享 {t}">{SHARE_SVG}</button></div></div></article>')
+            f'<button class="sh" type="button" data-s="{p}" aria-label="分享 {t}">{SHARE_SVG}</button></div></div></article>')
 
 def sections(shown):
     out, counts = [], {}
@@ -166,13 +167,13 @@ def write_home(games):
             g = json.loads(gj.read_text(encoding="utf-8")); g["slug"] = n; games.append(g)
     games.sort(key=lambda g: g["date"], reverse=True)
     shown = [g for g in games if not g.get("hidden")]  # game.json 寫 "hidden": true＝下架，不上首頁與 sitemap
-    data = [{k: g[k] for k in ("slug", "title", "desc", "cat", "date")} for g in shown]
+    data = [{**{k: g[k] for k in ("title", "desc", "cat", "date")}, "slug": g.get("path", g["slug"])} for g in shown]
     zones, counts = sections(shown)
     secnav = "".join(f'<a class="jump" href="#{k}">{n}<i>{counts[k]}</i></a>' for k, n, *_ in SECS if counts.get(k))
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": f"{BASE}/#website", "url": f"{BASE}/", "name": BRAND, "alternateName": CONF.get("alt_names", []) + [CONF["domain"]], "inLanguage": "zh-Hant"},
         {"@type": "ItemList", "name": f"{BRAND} 內容列表", "itemListElement": [
-            {"@type": "ListItem", "position": i + 1, "url": f"{BASE}/{g['slug']}/", "name": g["title"]} for i, g in enumerate(shown)]}]}
+            {"@type": "ListItem", "position": i + 1, "url": f"{BASE}/{g.get('path', g['slug'])}/", "name": g["title"]} for i, g in enumerate(shown)]}]}
     t = (ROOT / "tools/home.tpl.html").read_text(encoding="utf-8")
     t = (t.replace("{{BASE}}", BASE).replace("{{ICONS}}", ICON).replace("{{BRAND}}", BRAND).replace("{{COUNT}}", str(len(shown)))
           .replace("{{N_GAME}}", str(counts.get("game", 0))).replace("{{N_INVEST}}", str(counts.get("invest", 0))).replace("{{N_LIFE}}", str(counts.get("life", 0)))
@@ -186,7 +187,7 @@ def write_home(games):
             {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
             {"src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False, indent=1), encoding="utf-8")
     today = now().date().isoformat()
-    urls = [(f"{BASE}/", today)] + [(f"{BASE}/{g['slug']}/", g.get("updated", g["date"])[:10]) for g in shown]  # game.json 可寫 "updated"＝內容更新日，只影響 sitemap，不影響首頁排序
+    urls = [(f"{BASE}/", today)] + [(f"{BASE}/{g.get('path', g['slug'])}/", g.get("updated", g["date"])[:10]) for g in shown]  # game.json 可寫 "updated"＝內容更新日，只影響 sitemap，不影響首頁排序
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n", encoding="utf-8")
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\nSitemap: {BASE}/youkong/sitemap.xml\nSitemap: {BASE}/chip-screener/sitemap.xml\nSitemap: {BASE}/michelin/sitemap.xml\nSitemap: {BASE}/michelin-kh/sitemap.xml\nSitemap: {BASE}/michelin-tn/sitemap.xml\nSitemap: {BASE}/michelin-hc/sitemap.xml\nSitemap: {BASE}/michelin-ntp/sitemap.xml\nSitemap: {BASE}/michelin-tp/sitemap.xml\nSitemap: {BASE}/run/sitemap.xml\nSitemap: {BASE}/etf-top10/sitemap.xml\nSitemap: {BASE}/cvs/sitemap.xml\nSitemap: {BASE}/threads-debate/sitemap.xml\nSitemap: {BASE}/movie-rank/sitemap.xml\nSitemap: {BASE}/beauty/sitemap.xml\nSitemap: {BASE}/next-stop/sitemap.xml\nSitemap: {BASE}/zodiac-rank/sitemap.xml\nSitemap: {BASE}/pet-rank/sitemap.xml\nSitemap: {BASE}/fear-index/sitemap.xml\n", encoding="utf-8")
