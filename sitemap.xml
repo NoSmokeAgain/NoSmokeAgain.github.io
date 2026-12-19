@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://happydog.tw/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://happydog.tw/cvs/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://happydog.tw/fear-index/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://happydog.tw/zodiac-rank/</loc><lastmod>2026-12-16</lastmod></url>
@@ -9,7 +10,6 @@
   <url><loc>https://happydog.tw/michelin-ntp/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://happydog.tw/michelin-hc/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://happydog.tw/michelin-tn/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://happydog.tw/next-stop/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://happydog.tw/movie-rank/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://happydog.tw/threads-debate/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://happydog.tw/chip-screener/</loc><lastmod>2026-12-13</lastmod></url>
@@ -38,6 +38,6 @@
   <url><loc>https://happydog.tw/elevator/</loc><lastmod>2026-10-28</lastmod></url>
   <url><loc>https://happydog.tw/roll/</loc><lastmod>2026-10-27</lastmod></url>
   <url><loc>https://happydog.tw/salary/</loc><lastmod>2026-10-26</lastmod></url>
-  <url><loc>https://happydog.tw/trip-draw/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://happydog.tw/trip-draw/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://happydog.tw/smokebug/</loc><lastmod>2026-10-25</lastmod></url>
 </urlset>
