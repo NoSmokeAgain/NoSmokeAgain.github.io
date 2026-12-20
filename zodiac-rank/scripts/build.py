@@ -58,12 +58,13 @@ def ranks(d,prev,link=""):
 def quotes(d):
     def b(key,ttl,c): return f'<div class="box {c}"><h2>{ttl}</h2>'+"".join(f'<blockquote><strong>{x["k"]}座</strong><p>「{e(x["q"].replace("｜",""))}」</p><cite>@{e(x["u"])}　{f(x["l"])} 讚・{f(x["c"])} 則留言</cite></blockquote>' for x in d[key])+'</div>'
     return f'<div class="two">{b("good","好評最多讚","")}{b("bad","壞評最多讚","bad")}</div>'
+ALIAS={"牡羊":["白羊"],"天秤":["天平座"],"射手":["人馬座"],"摩羯":["魔羯","山羊座"]}  # 原文節錄可能用別名（例：魔羯）
 def check(d):
     ns=[r["n"] for r in d["rows"]];assert sorted(r["k"] for r in d["rows"])==sorted(S),d["week"]+" 星座不是 12 個"
     assert ns==sorted(ns,reverse=True),d["week"]+" 沒有依討論度排序";t={r["k"]:r for r in d["rows"]}
     for key,fl in (("good","pos"),("bad","neg")):
         v=[t[x["k"]][fl] for x in d[key]];assert v==sorted((r[fl] for r in d["rows"]),reverse=True)[:len(v)],f'{d["week"]} {key} 不是讚數最高的星座'
-        for x in d[key]: assert x["l"]<=t[x["k"]][fl] and x["k"] in x["q"],f'{d["week"]} {x["q"]} 數字或星座對不上'
+        for x in d[key]: assert x["l"]<=t[x["k"]][fl] and any(a in x["q"] for a in [x["k"]]+ALIAS.get(x["k"],[])),f'{d["week"]} {x["q"]} 數字或星座對不上'
 def main():
     ds=sorted((json.loads(p.read_text(encoding="utf-8")) for p in (ROOT/"data").glob("*-w*.json")),key=lambda d:d["week"],reverse=True)
     raw={d["week"]:d["range"] for d in ds}

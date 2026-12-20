@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://happydog.tw/zodiac-rank/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://happydog.tw/zodiac-rank/2026-w51/</loc><lastmod>2026-12-16</lastmod><image:image><image:loc>https://happydog.tw/zodiac-rank/2026-w51/card.png</image:loc></image:image></url>
+  <url><loc>https://happydog.tw/zodiac-rank/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/2026-w51/</loc><lastmod>2026-12-20</lastmod><image:image><image:loc>https://happydog.tw/zodiac-rank/2026-w51/card.png</image:loc></image:image></url>
+  <url><loc>https://happydog.tw/zodiac-rank/aries/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/taurus/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/gemini/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/cancer/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/leo/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/virgo/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/libra/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/scorpio/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/sagittarius/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/capricorn/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/aquarius/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://happydog.tw/zodiac-rank/pisces/</loc><lastmod>2026-12-20</lastmod></url>
 </urlset>
