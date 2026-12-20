@@ -19,3 +19,4 @@ Sitemap: https://happydog.tw/next-stop/sitemap.xml
 Sitemap: https://happydog.tw/zodiac-rank/sitemap.xml
 Sitemap: https://happydog.tw/pet-rank/sitemap.xml
 Sitemap: https://happydog.tw/fear-index/sitemap.xml
+Sitemap: https://happydog.tw/mbti/sitemap.xml
