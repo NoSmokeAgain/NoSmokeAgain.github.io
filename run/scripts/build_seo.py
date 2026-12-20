@@ -129,6 +129,8 @@ def qa(cn, g):
     out = []
     has = lambda k: [x for x in g if k in x["cat"]]
     names = lambda l: "、".join(f'{links(x)}（{e(dist(x))}）' if x["dist"] else links(x) for x in l[:4])
+    loops = [x for x in g if x["dist"] and "track" not in x["cat"]]
+    if loops: out.append((f"{cn}有哪些跑步路線？", f"有固定距離、可以照著跑的：{names(loops)}。每條路線的距離、爬升和路面都在上面表格。"))
     easy = sorted([x for x in g if "flat" in x["cat"] and "track" not in x["cat"] and km(x) <= 6], key=lambda x: km(x) or 9)
     if easy: out.append((f"{cn}新手跑步去哪裡？", f"先挑平的、短的：{names(easy)}。"))
     if has("long"): out.append((f"{cn}練長距離、LSD 去哪裡？", f"{names(sorted(has('long'), key=lambda x: -km(x)))}。"))
@@ -230,12 +232,12 @@ gj.write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
 # ---------- 縣市頁 ----------
 for k, c in CITY.items():
     cn, sp = c["n"], BY[k]
-    title = f"{YEAR} {cn}跑步地點推薦 {len(sp)} 個｜{'、'.join(x['n'].split('（')[0] for x in sp[:3])}"
-    desc = f"{cn}跑步去哪裡？{len(sp)} 個跑點：{'、'.join(x['n'] for x in sp[:5])}，整理距離、爬升、路面、適合時段和補給，附導航。"
+    title = f"{cn}跑步路線推薦 {YEAR}｜{'、'.join(x['n'].split('（')[0] for x in sp[:2])}等 {len(sp)} 個跑步地點"
+    desc = f"{cn}跑步路線、跑步地點去哪裡？{len(sp)} 個跑點：{'、'.join(x['n'] for x in sp[:5])}，整理距離、爬升、路面、適合時段和補給，附導航。"
     sib = {"hcc": "hch", "hch": "hcc", "cyc": "cyh", "cyh": "cyc", "tp": "ntp", "ntp": "tp"}.get(k)
     sibl = f' 隔壁的<a href="/run/{CITY[sib]["slug"]}/">{CITY[sib]["n"]}跑點</a>也可以一起看。' if sib else ""
     rows = "".join(f'<tr><td>{links(x).replace(f"/run/{c["slug"]}/", "")}</td><td>{e(x["type"])}</td><td>{e(dist(x))}</td><td>{e(gain(x)) or "—"}</td></tr>' for x in sp)
-    body = f"""<div class="top"><div><h1>{cn}跑步地點推薦</h1>
+    body = f"""<div class="top"><div><h1>{cn}跑步路線・跑步地點推薦</h1>
 <p class="lead">{e(c["intro"])}{sibl}</p>
 <a class="cta" href="/run/#{c["slug"]}">開{cn}跑點地圖</a></div><div class="mini">{twmap(k, True)}</div></div>
 <div class="tb"><table><thead><tr><th>跑點</th><th>類型</th><th>距離</th><th>爬升</th></tr></thead><tbody>{rows}</tbody></table></div>

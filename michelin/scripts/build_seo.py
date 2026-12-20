@@ -108,11 +108,27 @@ def card(r, show_dist=True):
             f'<div class="meta">{e(meta)}</div><div class="hist">{r["hist"]}</div></div>')
 
 
+COUNTY = {"竹北市", "竹東鎮", "新豐鄉", "芎林鄉", "關西鎮", "橫山鄉", "北埔鄉", "峨眉鄉"} if C["dir"] == "michelin-hc" else set()
+
+
+def region(dist):
+    return (CITY + "縣") if dist in COUNTY else (CITY + "市")
+
+
+def short(d):
+    """搜尋常用的短地名：淡水區→淡水、北埔鄉→北埔、東區→台中東區、新竹市北區→新竹北區"""
+    if d.startswith(CITY + "市"): return CITY + d[len(CITY) + 1:]
+    if len(d) <= 2 or d in ("中西區",): return CITY + d
+    return d[:-1] if d[-1] in "區鄉鎮市" else d
+
+
 def restaurant_ld(r):
     d = {"@type": "Restaurant", "name": r["name"],
-         "address": {"@type": "PostalAddress", "addressLocality": CITY + "市", "addressRegion": CITY + "市", "addressCountry": "TW"},
+         "address": {"@type": "PostalAddress", "addressLocality": region(r["district"]), "addressRegion": region(r["district"]), "addressCountry": "TW"},
          "priceRange": f'NT${fmt(r["price"][0])}–{fmt(r["price"][1])}', "hasMap": r["maps"]}
-    if r["district"]: d["address"]["addressLocality"] = CITY + "市" + r["district"]
+    if r["district"]:
+        rg = region(r["district"])
+        d["address"]["addressLocality"] = rg + r["district"].removeprefix(rg)
     if r["cuisine"]: d["servesCuisine"] = r["cuisine"]
     aw = ("米其林" + SN[r["star"]]) if r["cat"] == "star" else "米其林必比登推介" if r["cat"] == "bib" else "米其林綠星" if r["green"] else "米其林入選"
     d["award"] = f"{NOW} 台灣米其林指南 {aw}"
@@ -228,9 +244,34 @@ def district_page(d, css):
     c = {k: sum(1 for r in on if r["cat"] == k) for k in ("star", "bib", "sel")}
     parts = [f"{CATN[k]} {c[k]} 家" for k in ("star", "bib", "sel") if c[k]]
     url = f"{BASE}/{SLUG[d]}/"
-    title = f"{CITY}{d}米其林、必比登推介餐廳 {NOW} 名單（{len(on)} 家）"
-    desc = (f"{NOW} {CITY}{d}米其林餐廳 {len(on)} 家：{'、'.join(parts)}。"
-            f"{'、'.join(r['name'] for r in on[:4])}等，附每人價位、歷年上榜紀錄與 Google 地圖導航。")
+    S = short(d)
+    names = [r["name"] for r in on]
+    ln = [n for n in names if len(n) >= 2] or names
+    lead = "、".join(ln[:2]) if len("".join(ln[:2])) <= 10 else ln[0]
+    full = d if d.startswith(CITY) else CITY + d
+    title = f"{S}米其林餐廳、必比登推薦 {NOW}｜{lead}{'等 ' + str(len(on)) + ' 家' if len(on) > 1 else ''}"
+    desc = (f"{S}米其林餐廳有哪些？{NOW} {full}共 {len(on)} 家上榜（{'、'.join(parts)}）："
+            f"{'、'.join(names[:4])}{'等' if len(on) > 4 else ''}。依米其林等級排序，附每人價位、歷年上榜紀錄與 Google 地圖導航。")
+
+    def lv(r): return ("米其林" + SN[r["star"]]) if r["cat"] == "star" else CATN[r["cat"]]
+
+    def pr(r): return f"每人約 NT${fmt(r['price'][0])}–{fmt(r['price'][1])}"
+    top = [r for r in on if sort_key(r)[:2] == sort_key(on[0])[:2]]
+    stars = [r for r in on if r["cat"] == "star"]
+    bibs = [r for r in on if r["cat"] == "bib"]
+    cheap = min(on, key=lambda r: r["mid"])
+    faq = [
+        (f"{S}有米其林星級餐廳嗎？",
+         (f"有，{NOW} {S}的星級餐廳是" + "、".join(f"{r['name']}（{lv(r)}）" for r in stars) + "。") if stars else
+         f"{NOW} {S}沒有星級餐廳，上榜的是{'、'.join(parts)}。"),
+        (f"{S}米其林餐廳哪家等級最高？",
+         "依米其林等級，" + "、".join(r["name"] for r in top) + f"是{S}目前等級最高的（{lv(top[0])}）。"
+         + ("米其林沒有公開分數，同等級之間不分高下。" if len(top) > 1 else "")),
+    ]
+    if bibs:
+        faq.append((f"{S}必比登推介有哪些？", "、".join(f"{r['name']}（{r['cuisine'] or '餐廳'}，{pr(r)}）" for r in bibs) + "。"))
+    if len(on) > 1:
+        faq.append((f"{S}最平價的米其林餐廳是哪家？", f"依每人預估消費，{cheap['name']}最平價，{pr(cheap)}（{lv(cheap)}）。"))
     body = [f'<h2 class="d">{NOW} 上榜<small>{len(on)} 家</small></h2><div class="list">' + "".join(card(r, False) for r in on) + "</div>"]
     if off:
         body.append(f'<h2 class="d">曾經上榜<small>{len(off)} 家</small></h2><div class="list">' + "".join(card(r, False) for r in off) + "</div>")
@@ -239,6 +280,7 @@ def district_page(d, css):
         crumbs_ld([(BRAND, SITE + "/"), (APPN, BASE + "/"), (d, url)]),
         {"@type": "ItemList", "name": f"{NOW} {CITY}{d}米其林餐廳", "numberOfItems": len(on),
          "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": restaurant_ld(r)} for i, r in enumerate(on)]},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
     ])
     return f"""<!doctype html>
 <html lang="zh-Hant">
@@ -269,12 +311,14 @@ def district_page(d, css):
 <div class="cover"><div class="in">
   <div class="seal">{d[:2]}<br>秘傳</div>
   <div><p class="crumbs"><a href="/">{BRAND}</a> › <a href="/{DIRN}/">{APPN}</a> › {d}</p>
-  <h1>{d}米其林</h1><p>{NOW} {CITY}{d}：{'、'.join(parts)}。</p></div>
+  <h1>{S}米其林餐廳・必比登</h1><p>{NOW} {CITY}{d}：{'、'.join(parts)}。</p></div>
 </div></div>
 <div class="wrap">
 <p class="hint">價格為每人預估消費，僅供參考。想依預算、菜系篩選全{CITY}，用<a href="/{DIRN}/">{APPN}</a>。</p>
 {''.join(body)}
 <section class="seo">
+<h2>{S}米其林常見問題</h2>
+{"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}
 <h2>{CITY}其他行政區</h2>
 {dlinks(d)}
 <a class="back" href="/{DIRN}/">← 回{APPN}（全部 {len(cur)} 家，可篩選）</a>

@@ -78,7 +78,7 @@ def main():
             subprocess.run([sys.executable,str(ROOT/"scripts/card.py"),str(src),str(out)],check=True)
             og(d,out/"og.png");sf.write_text(sig)
         tt=[r["t"] for r in d["rows"]]
-        title=f'本週最多人聊的電影：{tt[0]}、{tt[1]}｜{NAME}（{d["range"]}）'
+        title=f'本週電影評價：{tt[0]}、{tt[1]}｜{NAME}（{d["range"]}）'
         desc=f'{d["range"]} Threads 討論度最高的電影：'+"、".join(tt)+"。附脆友星等、票房，好評負評各一則。"
         nav='<nav class="pn">'+(f'<a href="/movie-rank/{ds[k+1]["week"]}/">← 上一週 {e(ds[k+1]["range"])}</a>' if k+1<len(ds) else "<span></span>")+(f'<a href="/movie-rank/{ds[k-1]["week"]}/">下一週 {e(ds[k-1]["range"])} →</a>' if k else "")+"</nav>"
         toc='<ol class="toc">'+"".join(f'<li><a href="#{e(r["slug"])}">{e(r["t"])}</a><b>{r["n"]:,}</b></li>' for r in d["rows"])+"</ol>"
@@ -89,7 +89,7 @@ def main():
 {nav}'''
         (out/"index.html").write_text(page(title,desc,u,u+"og.png",[art,itemlist(d,u),CRUMB(d)],body),encoding="utf-8")
     d=ds[0];u=f'{BASE}{d["week"]}/'
-    title=f"{NAME} {d['date'][:4]}｜本週 Threads 最多人討論的電影、評價與票房";desc="每週整理 Threads 上討論度最高的院線片與 Netflix 電影，附脆友星等、票房，好評負評各一則，歷史週榜都留著。"
+    title=f"本週電影評價、票房排行 {d['date'][:4]}｜{NAME}（Threads 討論度）";desc="每週整理 Threads 上討論度最高的院線片與 Netflix 電影，附脆友星等、票房，好評負評各一則，歷史週榜都留著。"
     arch="".join(f'<li><a href="/movie-rank/{x["week"]}/">{e(x["range"])}</a><span>{e("、".join(r["t"] for r in x["rows"][:3]))}</span></li>' for x in ds)
     body=f'''<p class="meta"><a href="https://happydog.tw/">首頁</a> › {NAME}</p>
 <h1>{NAME}</h1><p class="lead">{desc}每週一更新。</p>

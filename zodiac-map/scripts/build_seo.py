@@ -89,7 +89,7 @@ for c in data:
         if p["b"]: d["birthDate"] = p["b"]
         people.append(d)
 ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [
-    {"@type": "WebPage", "@id": URL, "url": URL, "name": "2026 縣市長當選人星座地圖：22 縣市長生日、星座、年齡一覽", "inLanguage": "zh-Hant-TW",
+    {"@type": "WebPage", "@id": URL, "url": URL, "name": "2026 縣市長候選人、當選人星座地圖：生日、星座、年齡一覽", "inLanguage": "zh-Hant-TW",
      "dateModified": datetime.date.today().isoformat(), "isPartOf": {"@type": "WebSite", "name": BRAND, "url": SITE + "/"}},
     {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": BRAND, "item": SITE + "/"},
                                                     {"@type": "ListItem", "position": 2, "name": "縣市長星座地圖", "item": URL}]},
