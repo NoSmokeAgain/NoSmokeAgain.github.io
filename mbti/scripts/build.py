@@ -78,13 +78,14 @@ h2{font-size:18px;margin:26px 0 10px}
 .grid a{display:block;text-align:center;text-decoration:none;border:2px solid var(--ink);background:#fff;border-radius:14px;padding:6px 2px 8px;font-weight:900;font-size:14px;box-shadow:3px 3px 0 var(--ink);font-family:"Unbounded",sans-serif}.grid img{display:block;width:100%;max-width:72px;aspect-ratio:1;margin:0 auto 2px;object-fit:contain}
 .grid a[aria-current]{background:var(--cbg);border-color:currentColor}.grid a small{display:block;font-weight:700;color:var(--ink);font-size:11px;font-family:"Noto Sans TC",sans-serif}
 .row{display:flex;gap:10px;margin:14px 0}.row>*{flex:1}
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hero img{width:150px;height:150px;object-fit:contain;flex:none}.celeb{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);margin:18px 0 6px}.celeb .k{font-size:13px;color:var(--mute);margin:0}.celeb .n{font-family:"Chiron GoRound TC",sans-serif;font-weight:900;font-size:22px;margin:0}.celeb .l{font-family:"Chiron GoRound TC",sans-serif;font-weight:700;color:var(--c);margin:0 0 8px}.celeb .r{margin:0 0 8px}.celeb .s{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}.celeb .s a{color:var(--mute)}.stick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.stick span{border:2px solid var(--ink);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink);background:#fff}.foot{font-size:12px;color:var(--mute);margin-top:30px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hero img{width:150px;height:150px;object-fit:contain;flex:none}.celeb{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);margin:18px 0 6px}.celeb .k{font-size:13px;color:var(--mute);margin:0}.celeb .n{font-family:"Chiron GoRound TC",sans-serif;font-weight:900;font-size:22px;margin:0}.celeb .l{font-family:"Chiron GoRound TC",sans-serif;font-weight:700;color:var(--c);margin:0 0 8px}.celeb .r{margin:0 0 8px}.celeb .s{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}.celeb .s a{color:var(--mute)}.stick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.stick span{border:2px solid var(--ink);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink);background:#fff}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.faq h3{font-size:16px;margin:16px 0 4px}.faq p{margin:0}.foot{font-size:12px;color:var(--mute);margin-top:30px}
 .axis{display:grid;grid-template-columns:28px 1fr 28px;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:6px 0}
 .axis span{color:#bbb}.axis .w{color:var(--c)}.axis .t{height:8px;background:#E2DBCD;border-radius:9px;position:relative;overflow:hidden}.axis .t i{position:absolute;top:0;bottom:0;left:0;background:var(--c)}
 """
 
 
-def head(title, desc, url, extra=""):
+def head(title, desc, url, extra="", og=None):
+    og = og or f"{BASE}/og.png"
     return f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -96,7 +97,7 @@ def head(title, desc, url, extra=""):
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/og.png">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{og}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,17 +136,25 @@ FOOT = f'<p class="foot">評價整理自 Threads 網友公開貼文（{e(D["rang
 
 def type_page(t):
     x = D["types"][t]; g = GROUP[grp(t)]; url = f"{BASE}/{t.lower()}/"
-    title = f"{t} 是什麼樣的人？脆友說：{x['nick']}｜同型名人{x['celeb']['name']}"
+    title = f"{t} 是什麼人格？特質、戀愛、同型名人｜脆友說 {t} 是「{x['nick']}」"
     desc = f"{t}（{NAME[t]}）在 Threads 上被怎麼說？{x['one']} 同型名人：{x['celeb']['name']}。整理脆友貼文：特質、戀愛樣子、最常被吐槽的地方，附 12 題 MBTI 測驗。"
-    graph = [{"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"]},
-             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/"), (t, url)])]
-    return head(title, desc, url, f'<style>:root{{--c:{g[1]};--cbg:{g[2]}}}</style>' + ld(graph)) + f"""
+    c = x["celeb"]; og = f"{BASE}/og/{t.lower()}.jpg"
+    faq = [(f"{t} 是什麼樣的人？", f"{x['one']} 脆友最常提到的特質：" + "、".join(a["t"] for a in x["traits"]) + "。"),
+           (f"{t} 談戀愛是什麼樣子？", x["love"]),
+           (f"有哪些名人是 {t}？", f"{c['name']}。{c['rec']}（來源：{c['src']}）"),
+           (f"{t} 最常被吐槽什麼？", x["roast"])]
+    graph = [{"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"], "primaryImageOfPage": {"@type": "ImageObject", "url": og, "width": 1200, "height": 630}},
+             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/"), (t, url)]),
+             {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
+    faq_html = f'<section class="faq"><h2>{t} 常見問題</h2>' + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq) + "</section>"
+    return head(title, desc, url, f'<style>:root{{--c:{g[1]};--cbg:{g[2]}}}</style>' + ld(graph), og) + f"""
 <body><div class="wrap">
 <p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">被脆友看穿的 MBTI 測驗</a> › {t}</p>
 <div class="hero"><div><span class="badge">{g[0]}・{NAME[t]}</span>
-<h1 class="type" style="font-size:64px;font-family:Unbounded,sans-serif">{t}</h1></div><img src="/mbti/img/{t}.webp" alt="{e(x['celeb']['name'])}（{t}）公仔" width="150" height="150"></div>
+<h1 class="type" style="font-size:64px;font-family:Unbounded,sans-serif">{t}<span class="sr"> 人格特質、戀愛與同型名人</span></h1></div><img src="/mbti/img/{t}.webp" alt="{e(x['celeb']['name'])}（{t}）公仔" width="150" height="150"></div>
 {body_of(t)}
 <div class="row"><a class="btn" href="/mbti/">我也要被脆友評價 →</a></div>
+{faq_html}
 <h2>16 型脆友怎麼說</h2>{grid(t)}
 {FOOT}
 </div></body></html>
@@ -159,6 +168,7 @@ def main_page():
                                     "traits": x["traits"][:3], "roast": x.get("roast", ""), "celeb": x["celeb"]["name"], "line": x["celeb"]["line"]} for t, x in D["types"].items()},
             "groups": GROUP}
     faq = [("這個 MBTI 測驗準嗎？", "這是 12 題的娛樂版快速測驗，每個面向 3 題，取多數決。想要正式結果請找有授權的完整版 MBTI 測評。"),
+           ("16 型人格各有哪些名人？", "、".join(f"{t} {D['types'][t]['celeb']['name']}" for t in ORDER) + "。每位都是本人公開說過自己的 MBTI，出處放在各型的頁面。"),
            ("結果的評價是哪來的？", f"整理自 Threads 網友公開討論 16 型人格的貼文（{D['range']}，有效 {D['posts']:,} 篇），挑最多人提到、最多人按讚的說法，用自己的話改寫。")]
     graph = [{"@type": "WebPage", "url": BASE + "/", "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"]},
              crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/")]),
