@@ -1,10 +1,81 @@
 {
  "2026-w51": {
-  "dune-3": {"rank": 1, "n": 3785, "star": 4.5},
-  "kaohsiung-breakout": {"rank": 2, "n": 3528, "star": 4.7},
-  "avengers-doomsday": {"rank": 3, "n": 3386, "star": null},
-  "blank-gun": {"rank": 4, "n": 2633, "star": 4.5},
-  "godzilla-minus-zero": {"rank": 5, "n": 1439, "star": 4.7},
-  "you-can-see-everything": {"rank": 6, "n": 16, "star": null}
+  "dune-3": {
+   "rank": 1,
+   "n": 3785,
+   "star": 4.5
+  },
+  "kaohsiung-breakout": {
+   "rank": 2,
+   "n": 3528,
+   "star": 4.7
+  },
+  "avengers-doomsday": {
+   "rank": 3,
+   "n": 3386,
+   "star": null
+  },
+  "blank-gun": {
+   "rank": 4,
+   "n": 2633,
+   "star": 4.5
+  },
+  "godzilla-minus-zero": {
+   "rank": 5,
+   "n": 1439,
+   "star": 4.7
+  },
+  "you-can-see-everything": {
+   "rank": 6,
+   "n": 16,
+   "star": null
+  }
+ },
+ "2026-w52": {
+  "avengers-doomsday": {
+   "rank": 1,
+   "n": 11089,
+   "star": 3.4
+  },
+  "dune-3": {
+   "rank": 2,
+   "n": 7919,
+   "star": 4.4
+  },
+  "kaohsiung-breakout": {
+   "rank": 3,
+   "n": 1699,
+   "star": 4.9
+  },
+  "hunger-games-sunrise": {
+   "rank": 4,
+   "n": 1221,
+   "star": 5.0
+  },
+  "blank-gun": {
+   "rank": 5,
+   "n": 877,
+   "star": 4.7
+  },
+  "godzilla-minus-zero": {
+   "rank": 6,
+   "n": 777,
+   "star": 4.9
+  },
+  "spirited-away-25": {
+   "rank": 7,
+   "n": 75,
+   "star": null
+  },
+  "you-can-see-everything": {
+   "rank": 8,
+   "n": 23,
+   "star": null
+  },
+  "sierra-madre": {
+   "rank": 9,
+   "n": 6,
+   "star": null
+  }
  }
 }
