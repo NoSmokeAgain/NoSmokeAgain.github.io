@@ -1,7 +1,7 @@
 """脆友 MBTI 測驗：python3 mbti/scripts/build.py
 讀 mbti/data/types.json（Threads 網友對 16 型的說法，由 threads-daily/mbti 的原始貼文整理）
 產生：
-- mbti/index.html        12 題測驗（結果直接在頁面顯示，連到該型頁）
+- mbti/index.html        20 題測驗（結果直接在頁面顯示，連到該型頁）
 - mbti/<type>/index.html 16 個人格頁（脆友評價，純 HTML，搜尋引擎讀得到）
 - mbti/sitemap.xml
 types.json 欄位：updated、range、found（抓到篇數）、posts（有效篇數）、
@@ -33,7 +33,7 @@ ORDER = list(NAME)
 def grp(t): return "NT" if t[1:3] == "NT" else "NF" if t[1:3] == "NF" else ("SJ" if t[3] == "J" else "SP")
 
 
-# 12 題，每個面向 3 題，選 a 得前面那個字母
+# 20 題，每個面向 5 題，選 a 得前面那個字母
 QS = [
     ("EI", "朋友在群組問：「今晚誰要出來？」", "「我！」三秒內秒回", "假裝手機沒電，明天再回「剛看到」"),
     ("SN", "朋友說：「我有一個大膽的想法。」", "「預算多少？哪天？誰出錢？」", "已經在腦中幫他做好募資簡報"),
@@ -47,6 +47,14 @@ QS = [
     ("SN", "洗澡的時候，腦袋在想", "等等要吃滷肉飯還是雞肉飯", "魚會不會口渴"),
     ("TF", "脆上看到有人吵架", "想留言：「你的論點有三個漏洞」", "好怕他們吵完心情不好"),
     ("JP", "去全聯買衛生紙", "買完衛生紙就走", "出來多了一袋零食跟一盆植物"),
+    ("EI", "放了三天連假，第四天你的狀態", "好無聊，快找人出去", "電量終於充到 100%"),
+    ("SN", "朋友問路，你會說", "「直走 200 公尺，看到 7-11 右轉」", "「就那個……感覺很像會有貓的巷子」"),
+    ("TF", "同事交了一份很爛的報告", "直接說：「這份要重做」", "先誇三個優點，再小聲說可以改一下"),
+    ("JP", "旅行到一半，原本要去的店沒開", "立刻打開 Google 地圖找備案", "太好了，那就隨便走走"),
+    ("EI", "到了一個都是陌生人的派對", "半小時後已經有三個新 IG 好友", "躲到廚房跟主人的貓聊天"),
+    ("SN", "看電影的時候，你比較在意", "劇情有沒有 bug、這樣合不合理", "結局到底在暗示什麼，要上脆找解析"),
+    ("TF", "朋友問：「我穿這樣好看嗎？」", "「不太適合你，換那件黑的」", "「好看啊！」（內心：其實還好）"),
+    ("JP", "你的手機桌面", "App 分資料夾，紅點一個都不能留", "999+ 則未讀，跟它和平共處"),
 ]
 
 CSS = """
@@ -137,7 +145,7 @@ FOOT = f'<p class="foot">評價整理自 Threads 網友公開貼文（{e(D["rang
 def type_page(t):
     x = D["types"][t]; g = GROUP[grp(t)]; url = f"{BASE}/{t.lower()}/"
     title = f"{t} 是什麼人格？特質、戀愛、同型名人｜脆友說 {t} 是「{x['nick']}」"
-    desc = f"{t}（{NAME[t]}）在 Threads 上被怎麼說？{x['one']} 同型名人：{x['celeb']['name']}。整理脆友貼文：特質、戀愛樣子、最常被吐槽的地方，附 12 題 MBTI 測驗。"
+    desc = f"{t}（{NAME[t]}）在 Threads 上被怎麼說？{x['one']} 同型名人：{x['celeb']['name']}。整理脆友貼文：特質、戀愛樣子、最常被吐槽的地方，附 20 題 MBTI 測驗。"
     c = x["celeb"]; og = f"{BASE}/og/{t.lower()}.jpg"
     faq = [(f"{t} 是什麼樣的人？", f"{x['one']} 脆友最常提到的特質：" + "、".join(a["t"] for a in x["traits"]) + "。"),
            (f"{t} 談戀愛是什麼樣子？", x["love"]),
@@ -247,12 +255,12 @@ def celebs_index():
 
 
 def main_page():
-    title = "被脆友看穿的 MBTI 測驗｜12 題測出你跟哪位名人同一型"
-    desc = f"12 題 1 分鐘的 MBTI 測驗，結果是 Threads 網友對 16 型的吐槽和真心話（整理 {D['posts']:,} 篇貼文），還有公開說過自己 MBTI 的同型名人。"
+    title = "被脆友看穿的 MBTI 測驗｜20 題測出你跟哪位名人同一型"
+    desc = f"20 題 2 分鐘的 MBTI 測驗，結果是 Threads 網友對 16 型的吐槽和真心話（整理 {D['posts']:,} 篇貼文），還有公開說過自己 MBTI 的同型名人。"
     data = {"qs": QS, "types": {t: {"nick": x["nick"], "one": x["one"], "g": grp(t), "name": NAME[t],
                                     "traits": x["traits"][:3], "roast": x.get("roast", ""), "celeb": x["celeb"]["name"], "line": x["celeb"]["line"]} for t, x in D["types"].items()},
             "groups": GROUP}
-    faq = [("這個 MBTI 測驗準嗎？", "這是 12 題的娛樂版快速測驗，每個面向 3 題，取多數決。想要正式結果請找有授權的完整版 MBTI 測評。"),
+    faq = [("這個 MBTI 測驗準嗎？", "這是 20 題的娛樂版快速測驗，每個面向 5 題，取多數決。想要正式結果請找有授權的完整版 MBTI 測評。"),
            ("16 型人格各有哪些名人？", "、".join(f"{t} {D['types'][t]['celeb']['name']}" for t in ORDER) + "。每位都是本人公開說過自己的 MBTI，出處放在各型的頁面。"),
            ("結果的評價是哪來的？", f"整理自 Threads 網友公開討論 16 型人格的貼文（{D['range']}，有效 {D['posts']:,} 篇），挑最多人提到、最多人按讚的說法，用自己的話改寫。")]
     graph = [{"@type": "WebPage", "url": BASE + "/", "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"]},
@@ -265,8 +273,8 @@ def main_page():
 <section id="start">
 <div class="stick"><span>🧵 {D['posts']:,} 篇脆友貼文</span><span style="background:#141414;color:#fff">非官方・很主觀</span><span style="background:#FF5A2E;color:#fff">準不準看緣分</span></div>
 <h1>被脆友看穿的 MBTI 測驗</h1>
-<p class="lead">12 題、1 分鐘。我們翻了 {D['posts']:,} 篇 Threads 貼文，把網友對 16 型的吐槽整理好了，還幫你找出同型的名人。測完就輪到你被說。</p>
-<div class="card"><p style="margin:0 0 6px;font-family:'Chiron GoRound TC',sans-serif;font-weight:900;font-size:22px">12 題，1 分鐘。</p><p style="margin:0 0 16px;color:#4a463f">測完不給你教科書，給你 Threads 網友的真心話。心臟不夠大顆的請先深呼吸。</p>
+<p class="lead">20 題、2 分鐘。我們翻了 {D['posts']:,} 篇 Threads 貼文，把網友對 16 型的吐槽整理好了，還幫你找出同型的名人。測完就輪到你被說。</p>
+<div class="card"><p style="margin:0 0 6px;font-family:'Chiron GoRound TC',sans-serif;font-weight:900;font-size:22px">20 題，2 分鐘。</p><p style="margin:0 0 16px;color:#4a463f">測完不給你教科書，給你 Threads 網友的真心話。心臟不夠大顆的請先深呼吸。</p>
 <button class="btn" id="go">開始被脆友評價 →</button></div>
 </section>
 <section id="quiz" hidden>
@@ -297,9 +305,9 @@ function result(){{
 }}
 function show2(){{
   const sc={{}};D.qs.forEach((q,k)=>{{const ax=q[0];sc[ax]=(sc[ax]||0)+(ans[k]?1:0)}});
-  const t=['EI','SN','TF','JP'].map(ax=>sc[ax]>=2?ax[0]:ax[1]).join('');const x=D.types[t],g=D.groups[x.g];
+  const t=['EI','SN','TF','JP'].map(ax=>sc[ax]>=3?ax[0]:ax[1]).join('');const x=D.types[t],g=D.groups[x.g];
   document.documentElement.style.setProperty('--c',g[1]);document.documentElement.style.setProperty('--cbg',g[2]);
-  const axes=['EI','SN','TF','JP'].map(ax=>{{const L=sc[ax]>=2;return `<div class="axis"><span${{L?' class=w':''}}>${{ax[0]}}</span><span class="t"><i style="width:${{Math.round(sc[ax]/3*100)}}%"></i></span><span${{L?'':' class=w'}}>${{ax[1]}}</span></div>`}}).join('');
+  const axes=['EI','SN','TF','JP'].map(ax=>{{const L=sc[ax]>=3;return `<div class="axis"><span${{L?' class=w':''}}>${{ax[0]}}</span><span class="t"><i style="width:${{Math.round(sc[ax]/5*100)}}%"></i></span><span${{L?'':' class=w'}}>${{ax[1]}}</span></div>`}}).join('');
   $('res').innerHTML=`<div class="card" style="background:${{g[2]}};text-align:center"><img src="/mbti/img/${{t}}.webp" alt="${{esc(x.celeb)}}（${{t}}）公仔" width="160" height="160" style="display:block;margin:0 auto"><p class="qn" style="margin:6px 0 0">脆友吵完了，你是</p><div class="type">${{t}}</div><span class="badge">${{g[0]}}・${{x.name}}</span><p style="margin:10px 0 0;font-size:14px">跟你同型的名人：<b>${{esc(x.celeb)}}</b>（${{esc(x.line)}}）</p></div>
   <p class="nick">${{esc(x.nick)}}</p><p class="one">${{esc(x.one)}}</p>${{axes}}
   <h2>脆友眼中的 ${{t}}</h2>${{x.traits.map(a=>`<div class="tr"><b>${{esc(a.t)}}</b><p>${{esc(a.x)}}</p></div>`).join('')}}
