@@ -152,12 +152,12 @@ def type_page(t):
            (f"有哪些名人是 {t}？", f"{c['name']}。{c['rec']}（來源：{c['src']}）"),
            (f"{t} 最常被吐槽什麼？", x["roast"])]
     graph = [{"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"], "primaryImageOfPage": {"@type": "ImageObject", "url": og, "width": 1200, "height": 630}},
-             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/"), (t, url)]),
+             crumbs([(BRAND, SITE + "/"), ("脆友幫你測 MBTI", BASE + "/"), (t, url)]),
              {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
     faq_html = f'<section class="faq"><h2>{t} 常見問題</h2>' + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq) + "</section>"
     return head(title, desc, url, f'<style>:root{{--c:{g[1]};--cbg:{g[2]}}}</style>' + ld(graph), og) + f"""
 <body><div class="wrap">
-<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">被脆友看穿的 MBTI 測驗</a> › {t}</p>
+<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">脆友幫你測 MBTI</a> › {t}</p>
 <div class="hero"><div><span class="badge">{g[0]}・{NAME[t]}</span>
 <h1 class="type" style="font-size:64px;font-family:Unbounded,sans-serif">{t}<span class="sr"> 人格特質、戀愛與同型名人</span></h1></div><img src="/mbti/img/{t}.webp" alt="{e(x['celeb']['name'])}（{t}）公仔" width="150" height="150"></div>
 {body_of(t)}
@@ -208,7 +208,7 @@ def celeb_page(c):
     if peers: faq.append((f"還有哪些名人是 {t0}？", "、".join(o["name"] + ("" if o["status"] == "self" else "（網傳）") for o in peers) + "。"))
     graph = [{"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"],
               "about": {"@type": "Person", "name": c["name"] + (f" / {c['en']}" if c["en"] else ""), "description": c["who"]}},
-             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/"), ("名人 MBTI", BASE + "/celebs/"), (c["name"], url)]),
+             crumbs([(BRAND, SITE + "/"), ("脆友幫你測 MBTI", BASE + "/"), ("名人 MBTI", BASE + "/celebs/"), (c["name"], url)]),
              {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
     status = ('<span class="badge" style="background:#13A06A;color:#fff">本人公開</span>' if c["status"] == "self"
               else '<span class="badge" style="background:#141414;color:#fff">本人沒證實・網路推測</span>')
@@ -216,7 +216,7 @@ def celeb_page(c):
     x = D["types"][t0]
     return head(title, desc, url, f'<style>:root{{--c:{g[1]};--cbg:{g[2]}}}</style>' + ld(graph), f"{BASE}/og/{t0.lower()}.jpg") + f"""
 <body><div class="wrap">
-<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">被脆友看穿的 MBTI 測驗</a> › <a href="/mbti/celebs/">名人 MBTI</a> › {e(c['name'])}</p>
+<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">脆友幫你測 MBTI</a> › <a href="/mbti/celebs/">名人 MBTI</a> › {e(c['name'])}</p>
 <h1 style="font-size:30px;line-height:1.3">{e(c['name'])}{e(en)} 的 MBTI 是什麼？</h1>
 <p class="lead" style="margin:4px 0 12px">{e(c['who'])}</p>
 <div class="card" style="background:var(--cbg)"><p style="margin:0 0 8px">{status}</p><p class="nick" style="margin:0">{e(answer(c))}</p>
@@ -239,12 +239,12 @@ def celebs_index():
     byt = {t: [c for c in CELEBS if t in ctypes(c)] for t in ORDER}
     selfn = sum(c["status"] == "self" for c in CELEBS)
     graph = [{"@type": "CollectionPage", "url": url, "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"]},
-             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/"), ("名人 MBTI", url)]),
+             crumbs([(BRAND, SITE + "/"), ("脆友幫你測 MBTI", BASE + "/"), ("名人 MBTI", url)]),
              {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f"{BASE}/celebs/{c['slug']}/"} for i, c in enumerate(CELEBS)]}]
     rows = "".join(f'<h2 id="{t.lower()}"><a href="/mbti/{t.lower()}/" style="color:{GROUP[grp(t)][1]}">{t}</a> <small style="font-size:14px;color:#6b665c">{NAME[t]}・脆友說「{e(D["types"][t]["nick"])}」</small></h2><div class="chips">' + "".join(celeb_chip(c) for c in byt[t]) + "</div>" for t in ORDER if byt[t])
     return head(title, desc, url, ld(graph)) + f"""
 <body><div class="wrap">
-<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">被脆友看穿的 MBTI 測驗</a> › 名人 MBTI</p>
+<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">脆友幫你測 MBTI</a> › 名人 MBTI</p>
 <h1 style="font-size:30px;line-height:1.3">名人 MBTI 大全</h1>
 <p class="lead">網路上很多「某某名人是 INTJ」其實是推測。這裡把 {len(CELEBS)} 位名人分成兩種：<b style="color:#13A06A">本人說</b>（{selfn} 位，自己在節目、訪談或社群講過）和<b>網傳</b>（本人沒證實）。點名字看出處。</p>
 <div class="row"><a class="btn" href="/mbti/">測你跟哪位名人同一型 →</a></div>
@@ -255,7 +255,7 @@ def celebs_index():
 
 
 def main_page():
-    title = "被脆友看穿的 MBTI 測驗｜20 題測出你跟哪位名人同一型"
+    title = "脆友幫你測 MBTI｜20 題測出你跟哪位名人同一型"
     desc = f"20 題 2 分鐘的 MBTI 測驗，結果是 Threads 網友對 16 型的吐槽和真心話（整理 {D['posts']:,} 篇貼文），還有公開說過自己 MBTI 的同型名人。"
     data = {"qs": QS, "types": {t: {"nick": x["nick"], "one": x["one"], "g": grp(t), "name": NAME[t],
                                     "traits": x["traits"][:3], "roast": x.get("roast", ""), "celeb": x["celeb"]["name"], "line": x["celeb"]["line"]} for t, x in D["types"].items()},
@@ -264,15 +264,15 @@ def main_page():
            ("16 型人格各有哪些名人？", "、".join(f"{t} {D['types'][t]['celeb']['name']}" for t in ORDER) + "。每位都是本人公開說過自己的 MBTI，出處放在各型的頁面。"),
            ("結果的評價是哪來的？", f"整理自 Threads 網友公開討論 16 型人格的貼文（{D['range']}，有效 {D['posts']:,} 篇），挑最多人提到、最多人按讚的說法，用自己的話改寫。")]
     graph = [{"@type": "WebPage", "url": BASE + "/", "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"]},
-             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/")]),
+             crumbs([(BRAND, SITE + "/"), ("脆友幫你測 MBTI", BASE + "/")]),
              {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return head(title, desc, BASE + "/", ld(graph)) + f"""
 <body><div class="wrap">
-<p class="crumbs"><a href="/">{BRAND}</a> › 被脆友看穿的 MBTI 測驗</p>
+<p class="crumbs"><a href="/">{BRAND}</a> › 脆友幫你測 MBTI</p>
 <section id="start">
 <div class="stick"><span>🧵 {D['posts']:,} 篇脆友貼文</span><span style="background:#141414;color:#fff">非官方・很主觀</span><span style="background:#FF5A2E;color:#fff">準不準看緣分</span></div>
-<h1>被脆友看穿的 MBTI 測驗</h1>
+<h1>脆友幫你測 MBTI</h1>
 <p class="lead">20 題、2 分鐘。我們翻了 {D['posts']:,} 篇 Threads 貼文，把網友對 16 型的吐槽整理好了，還幫你找出同型的名人。測完就輪到你被說。</p>
 <div class="card"><p style="margin:0 0 6px;font-family:'Chiron GoRound TC',sans-serif;font-weight:900;font-size:22px">20 題，2 分鐘。</p><p style="margin:0 0 16px;color:#4a463f">測完不給你教科書，給你 Threads 網友的真心話。心臟不夠大顆的請先深呼吸。</p>
 <button class="btn" id="go">開始被脆友評價 →</button></div>
@@ -317,7 +317,7 @@ function show2(){{
   $('seo').hidden=false;scrollTo(0,0);
   $('again').onclick=()=>{{i=0;ans=[];$('res').hidden=true;$('seo').hidden=true;$('quiz').hidden=false;show();scrollTo(0,0)}};
   $('share').onclick=async()=>{{const txt=`我是 ${{t}}「${{x.nick}}」，跟${{x.celeb}}同一型。脆友說：${{x.one}}`;const url=location.origin+'/mbti/'+t.toLowerCase()+'/';
-    try{{if(navigator.share){{await navigator.share({{title:'脆友 MBTI 測驗',text:txt,url}});return}}await navigator.clipboard.writeText(txt+' '+url);$('share').textContent='已複製連結'}}catch(err){{}}}};
+    try{{if(navigator.share){{await navigator.share({{title:'脆友幫你測 MBTI',text:txt,url}});return}}await navigator.clipboard.writeText(txt+' '+url);$('share').textContent='已複製連結'}}catch(err){{}}}};
   try{{gtag('event','mbti_result',{{type:t}})}}catch(err){{}}
 }}
 $('go').onclick=()=>{{$('start').hidden=true;$('seo').hidden=true;$('quiz').hidden=false;show()}};
