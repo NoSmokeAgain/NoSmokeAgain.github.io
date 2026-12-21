@@ -1,8 +1,8 @@
 {
  "updated": "2026-12-21",
  "range": "2023/7–2026/12",
- "found": 465,
- "posts": 247,
+ "found": 589,
+ "posts": 288,
  "types": {
   "INTJ": {
    "n": 60,
@@ -44,7 +44,8 @@
     "url": "https://datanews.caixin.com/2022-04-29/101878411.html",
     "ext": "",
     "extUrl": ""
-   }
+   },
+   "cnt": 60
   },
   "INTP": {
    "n": 37,
@@ -86,7 +87,8 @@
     "url": "https://www.youtube.com/watch?v=JTiwBru_F00",
     "ext": "",
     "extUrl": ""
-   }
+   },
+   "cnt": 81
   },
   "ENTJ": {
    "n": 27,
@@ -128,7 +130,8 @@
     "url": "https://www.fnnews.com/news/202501161939226112",
     "ext": "",
     "extUrl": ""
-   }
+   },
+   "cnt": 36
   },
   "ENTP": {
    "n": 19,
@@ -170,7 +173,8 @@
     "url": "https://www.instagram.com/reel/CwP1L1YJGA9/",
     "ext": "PlayMusic｜訪談摘要",
     "extUrl": "https://www.playmusic.tw/column_info.php?id=20454&type=news"
-   }
+   },
+   "cnt": 20
   },
   "INFJ": {
    "n": 67,
@@ -217,7 +221,8 @@
     "url": "https://www.newsis.com/view/NISX20211022_0001624194",
     "ext": "Soompi｜英文報導",
     "extUrl": "https://www.soompi.com/article/1495067wpp/watch-iu-reveals-her-updated-mbti-type-thoughts-on-mint-chocolate-and-more"
-   }
+   },
+   "cnt": 67
   },
   "INFP": {
    "n": 64,
@@ -264,7 +269,8 @@
     "url": "https://www.fnnews.com/news/202209021207282044",
     "ext": "美麗佳人｜中文專訪",
     "extUrl": "https://www.marieclaire.com.tw/beauty/star/80441"
-   }
+   },
+   "cnt": 64
   },
   "ENFJ": {
    "n": 33,
@@ -306,7 +312,8 @@
     "url": "https://n.yam.com/Article/20240910286132",
     "ext": "美麗佳人｜雙人專訪",
     "extUrl": "https://www.marieclaire.com.tw/entertainment/story/81429"
-   }
+   },
+   "cnt": 48
   },
   "ENFP": {
    "n": 39,
@@ -348,7 +355,8 @@
     "url": "https://www.newsen.com/news_view.php?uid=202604082150091710",
     "ext": "Cosmopolitan Korea｜歷次結果",
     "extUrl": "https://www.cosmopolitan.co.kr/article/1872874"
-   }
+   },
+   "cnt": 39
   },
   "ISTJ": {
    "n": 16,
@@ -390,7 +398,8 @@
     "url": "https://enews.imbc.com/News/RetrieveNewsInfo/419221",
     "ext": "",
     "extUrl": ""
-   }
+   },
+   "cnt": 16
   },
   "ISFJ": {
    "n": 19,
@@ -432,7 +441,8 @@
     "url": "https://www.nownews.com/news/6778332",
     "ext": "自由體育｜現場訪問",
     "extUrl": "https://sports.ltn.com.tw/news/breakingnews/5317440"
-   }
+   },
+   "cnt": 19
   },
   "ESTJ": {
    "n": 18,
@@ -474,7 +484,8 @@
     "url": "https://www.marieclaire.com.tw/entertainment/story/80169",
     "ext": "",
     "extUrl": ""
-   }
+   },
+   "cnt": 18
   },
   "ESFJ": {
    "n": 16,
@@ -516,7 +527,8 @@
     "url": "https://www.youtube.com/watch?v=JIDlDA4mc78",
     "ext": "體育京鄉｜訪談報導",
     "extUrl": "https://sports.khan.co.kr/article/202506201445003"
-   }
+   },
+   "cnt": 16
   },
   "ISTP": {
    "n": 17,
@@ -558,7 +570,8 @@
     "url": "https://www.wdragons.com/beauty/%E6%9D%8E%E5%A4%9A%E6%85%A7/",
     "ext": "東森專訪｜其他結果",
     "extUrl": "https://www.mirrormedia.mg/external/ebc_467414"
-   }
+   },
+   "cnt": 17
   },
   "ISFP": {
    "n": 22,
@@ -600,7 +613,8 @@
     "url": "https://www.youtube.com/watch?v=vagr-_RSUVg",
     "ext": "Soompi｜結果整理",
     "extUrl": "https://www.soompi.com/article/1411229wpp/watch-twice-members-discover-their-mbti-types"
-   }
+   },
+   "cnt": 22
   },
   "ESTP": {
    "n": 15,
@@ -642,7 +656,8 @@
     "url": "https://www.youtube.com/watch?v=pGX-Qgppy9k",
     "ext": "亞洲經濟｜兩次結果",
     "extUrl": "https://www.ajunews.com/view/20220614143007459"
-   }
+   },
+   "cnt": 15
   },
   "ESFP": {
    "n": 14,
@@ -684,7 +699,8 @@
     "url": "https://www.newsis.com/view/NISX20200613_0001058684",
     "ext": "",
     "extUrl": ""
-   }
+   },
+   "cnt": 14
   }
  }
 }
