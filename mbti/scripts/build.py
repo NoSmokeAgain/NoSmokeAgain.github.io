@@ -78,7 +78,7 @@ h2{font-size:18px;margin:26px 0 10px}
 .grid a{display:block;text-align:center;text-decoration:none;border:2px solid var(--ink);background:#fff;border-radius:14px;padding:6px 2px 8px;font-weight:900;font-size:14px;box-shadow:3px 3px 0 var(--ink);font-family:"Unbounded",sans-serif}.grid img{display:block;width:100%;max-width:72px;aspect-ratio:1;margin:0 auto 2px;object-fit:contain}
 .grid a[aria-current]{background:var(--cbg);border-color:currentColor}.grid a small{display:block;font-weight:700;color:var(--ink);font-size:11px;font-family:"Noto Sans TC",sans-serif}
 .row{display:flex;gap:10px;margin:14px 0}.row>*{flex:1}
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hero img{width:150px;height:150px;object-fit:contain;flex:none}.celeb{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);margin:18px 0 6px}.celeb .k{font-size:13px;color:var(--mute);margin:0}.celeb .n{font-family:"Chiron GoRound TC",sans-serif;font-weight:900;font-size:22px;margin:0}.celeb .l{font-family:"Chiron GoRound TC",sans-serif;font-weight:700;color:var(--c);margin:0 0 8px}.celeb .r{margin:0 0 8px}.celeb .s{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}.celeb .s a{color:var(--mute)}.stick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.stick span{border:2px solid var(--ink);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink);background:#fff}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.faq h3{font-size:16px;margin:16px 0 4px}.faq p{margin:0}.foot{font-size:12px;color:var(--mute);margin-top:30px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hero img{width:150px;height:150px;object-fit:contain;flex:none}.celeb{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);margin:18px 0 6px}.celeb .k{font-size:13px;color:var(--mute);margin:0}.celeb .n{font-family:"Chiron GoRound TC",sans-serif;font-weight:900;font-size:22px;margin:0}.celeb .l{font-family:"Chiron GoRound TC",sans-serif;font-weight:700;color:var(--c);margin:0 0 8px}.celeb .r{margin:0 0 8px}.celeb .s{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}.celeb .s a{color:var(--mute)}.stick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.stick span{border:2px solid var(--ink);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink);background:#fff}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.faq h3{font-size:16px;margin:16px 0 4px}.faq p{margin:0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.chip{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border:2px solid #141414;border-radius:999px;background:#fff;color:#141414;text-decoration:none;font-size:14px;box-shadow:3px 3px 0 #141414}.chip b{font-family:Unbounded,sans-serif;font-size:12px}.chip em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;background:#E2DBCD}.chip em.ok{background:#13A06A;color:#fff}.tlist{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.tbox{display:flex;flex-direction:column;align-items:center;text-decoration:none;font-family:Unbounded,sans-serif;font-weight:900;background:#fff;border:2px solid #141414;border-radius:16px;padding:10px 14px}.tbox small{font-family:inherit;font-weight:700;font-size:11px;color:#141414}.foot{font-size:12px;color:var(--mute);margin-top:30px}
 .axis{display:grid;grid-template-columns:28px 1fr 28px;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:6px 0}
 .axis span{color:#bbb}.axis .w{color:var(--c)}.axis .t{height:8px;background:#E2DBCD;border-radius:9px;position:relative;overflow:hidden}.axis .t i{position:absolute;top:0;bottom:0;left:0;background:var(--c)}
 """
@@ -155,8 +155,93 @@ def type_page(t):
 {body_of(t)}
 <div class="row"><a class="btn" href="/mbti/">我也要被脆友評價 →</a></div>
 {faq_html}
+{('<h2>更多 ' + t + ' 名人</h2><div class="chips">' + "".join(celeb_chip(o) for o in CELEBS if t in ctypes(o) and not o.get("main")) + '</div><p style="font-size:13px"><a href="/mbti/celebs/">看全部名人 MBTI →</a></p>') if any(t in ctypes(o) and not o.get("main") for o in CELEBS) else ''}
 <h2>16 型脆友怎麼說</h2>{grid(t)}
 {FOOT}
+</div></body></html>
+"""
+
+
+# ---- 名人 MBTI（data/celebs.json＋各型的同型名人）----
+SLUG16 = {"INTJ": "eileen-gu", "INTP": "tang-chi-yang", "ENTJ": "jang-won-young", "ENTP": "lou-jun-shuo", "INFJ": "iu", "INFP": "greg-hsu",
+          "ENFJ": "lulu", "ENFP": "faker", "ISTJ": "cha-tae-hyun", "ISFJ": "chen-chieh-hsien", "ESTJ": "jessica-jung", "ESFJ": "j-hope",
+          "ISTP": "lee-da-hye", "ISFP": "tzuyu", "ESTP": "jimin", "ESFP": "rain"}
+CELEBS = []
+for t, x in D["types"].items():
+    c = x["celeb"]
+    CELEBS.append({"slug": SLUG16[t], "name": c["name"], "en": "", "who": c["line"], "type": t, "status": "self", "alt": [],
+                   "note": c["rec"], "src": c["src"], "url": c["url"], "when": c["when"], "main": True})
+CELEBS += json.loads((APP / "data/celebs.json").read_text(encoding="utf-8"))
+def ctypes(c): return [c["type"]] if c["type"] else c["alt"]
+def cname(c): return c["name"] + (f"（{c['en']}）" if c["en"] and c["en"] != c["name"] else "")
+def answer(c):
+    if c["status"] == "self": return f"{c['type']}（本人公開）"
+    a = c["alt"]; return (a[0] if len(a) == 1 else " 還是 ".join(a[:2]) if len(a) == 2 else "、".join(a)) + "？（本人沒證實）"
+
+def celeb_chip(c):
+    tag = '<em class="ok">本人說</em>' if c["status"] == "self" else '<em>網傳</em>'
+    return f'<a class="chip" href="/mbti/celebs/{c["slug"]}/">{e(c["name"])} <b>{"/".join(ctypes(c))}</b>{tag}</a>'
+
+def celeb_page(c):
+    url = f"{BASE}/celebs/{c['slug']}/"; ts = ctypes(c); t0 = ts[0]; g = GROUP[grp(t0)]
+    en = f" {c['en']}" if c["en"] and c["en"] != c["name"] else ""
+    if c["status"] == "self":
+        title = f"{c['name']}{en} MBTI 是 {t0}？本人公開的人格類型與出處｜{t0}「{D['types'][t0]['nick']}」"
+        lead = f"{c['name']}的 MBTI 是 {t0}（{NAME[t0]}），這是本人公開說過的。"
+    else:
+        alt = " 還是 ".join(ts[:2]) if len(ts) >= 2 else ts[0]
+        title = f"{c['name']}{en} MBTI 是什麼？{alt}？本人到底有沒有說過"
+        lead = f"{c['name']}本人沒有公開證實過自己的 MBTI。網路上最常見的說法是 {'、'.join(ts)}。"
+    desc = f"{lead}{c['note'][:60]}… 附出處，和脆友眼中的 {t0}。"
+    peers = [o for o in CELEBS if o is not c and t0 in ctypes(o)][:8]
+    faq = [(f"{c['name']}的 MBTI 是什麼？", lead + c["note"]),
+           (f"{t0} 是什麼樣的人？", f"{t0} 是「{NAME[t0]}」，脆友叫他們「{D['types'][t0]['nick']}」。{D['types'][t0]['one']}"),
+           ("MBTI 會變嗎？", "會。很多藝人重測後結果不一樣，MBTI 也只是娛樂用的人格分類，不是心理診斷。")]
+    if peers: faq.append((f"還有哪些名人是 {t0}？", "、".join(o["name"] + ("" if o["status"] == "self" else "（網傳）") for o in peers) + "。"))
+    graph = [{"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"],
+              "about": {"@type": "Person", "name": c["name"] + (f" / {c['en']}" if c["en"] else ""), "description": c["who"]}},
+             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/"), ("名人 MBTI", BASE + "/celebs/"), (c["name"], url)]),
+             {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
+    status = ('<span class="badge" style="background:#13A06A;color:#fff">本人公開</span>' if c["status"] == "self"
+              else '<span class="badge" style="background:#141414;color:#fff">本人沒證實・網路推測</span>')
+    types_html = "".join(f'<a class="tbox" href="/mbti/{t.lower()}/" style="color:{GROUP[grp(t)][1]}"><span style="font-size:22px">{t}</span><small>{e(D["types"][t]["nick"])}</small></a>' for t in ts)
+    x = D["types"][t0]
+    return head(title, desc, url, f'<style>:root{{--c:{g[1]};--cbg:{g[2]}}}</style>' + ld(graph), f"{BASE}/og/{t0.lower()}.jpg") + f"""
+<body><div class="wrap">
+<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">被脆友看穿的 MBTI 測驗</a> › <a href="/mbti/celebs/">名人 MBTI</a> › {e(c['name'])}</p>
+<h1 style="font-size:30px;line-height:1.3">{e(c['name'])}{e(en)} 的 MBTI 是什麼？</h1>
+<p class="lead" style="margin:4px 0 12px">{e(c['who'])}</p>
+<div class="card" style="background:var(--cbg)"><p style="margin:0 0 8px">{status}</p><p class="nick" style="margin:0">{e(answer(c))}</p>
+<div class="tlist">{types_html}</div>
+<p style="margin:10px 0 0">{e(c['note'])}</p>
+<div class="s" style="margin-top:10px;font-size:13px">{('<span>' + e(c['when']) + '</span> ') if c.get('when') else ''}<a href="{e(c['url'])}" target="_blank" rel="noopener">出處：{e(c['src'])}</a></div></div>
+<h2>脆友眼中的 {t0}</h2><p class="one">{e(x['one'])}</p>
+{"".join(f'<div class="tr"><b>{e(a["t"])}</b><p>{e(a["x"])}</p></div>' for a in x["traits"][:3])}
+<div class="row"><a class="btn" href="/mbti/{t0.lower()}/">看 {t0} 完整脆友評價</a><a class="btn ghost" href="/mbti/">測你跟誰同一型 →</a></div>
+{('<h2>其他 ' + t0 + ' 名人</h2><div class="chips">' + "".join(celeb_chip(o) for o in peers) + '</div>') if peers else ''}
+<section class="faq"><h2>常見問題</h2>{"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)}</section>
+<p class="foot">「本人公開」是名人自己在節目、訪談或社群說過的結果；「網傳」是網路或人格網站的推測，本人沒證實。MBTI 會隨重測改變，只是娛樂用的人格分類。</p>
+</div></body></html>
+"""
+
+def celebs_index():
+    url = BASE + "/celebs/"
+    title = "名人 MBTI 大全｜馬斯克、黃仁勳、周杰倫、Jennie、IU 是什麼人格？哪些是本人說的"
+    desc = f"整理 {len(CELEBS)} 位名人的 MBTI，分清楚「本人公開」和「網路推測」：馬斯克 INTJ 還是 INTP？周杰倫 INTJ 是真的嗎？Jennie、IU、許光漢、子瑜都附出處。"
+    byt = {t: [c for c in CELEBS if t in ctypes(c)] for t in ORDER}
+    selfn = sum(c["status"] == "self" for c in CELEBS)
+    graph = [{"@type": "CollectionPage", "url": url, "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"]},
+             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/"), ("名人 MBTI", url)]),
+             {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f"{BASE}/celebs/{c['slug']}/"} for i, c in enumerate(CELEBS)]}]
+    rows = "".join(f'<h2 id="{t.lower()}"><a href="/mbti/{t.lower()}/" style="color:{GROUP[grp(t)][1]}">{t}</a> <small style="font-size:14px;color:#6b665c">{NAME[t]}・脆友說「{e(D["types"][t]["nick"])}」</small></h2><div class="chips">' + "".join(celeb_chip(c) for c in byt[t]) + "</div>" for t in ORDER if byt[t])
+    return head(title, desc, url, ld(graph)) + f"""
+<body><div class="wrap">
+<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">被脆友看穿的 MBTI 測驗</a> › 名人 MBTI</p>
+<h1 style="font-size:30px;line-height:1.3">名人 MBTI 大全</h1>
+<p class="lead">網路上很多「某某名人是 INTJ」其實是推測。這裡把 {len(CELEBS)} 位名人分成兩種：<b style="color:#13A06A">本人說</b>（{selfn} 位，自己在節目、訪談或社群講過）和<b>網傳</b>（本人沒證實）。點名字看出處。</p>
+<div class="row"><a class="btn" href="/mbti/">測你跟哪位名人同一型 →</a></div>
+{rows}
+<p class="foot">名單會持續增加。MBTI 會隨重測改變，只是娛樂用的人格分類，不是心理診斷。</p>
 </div></body></html>
 """
 
@@ -193,6 +278,7 @@ def main_page():
 <section id="res" hidden></section>
 <section class="seo" id="seo">
 <h2>16 型人格，脆友怎麼說</h2>{grid()}
+<h2>名人 MBTI</h2><div class="chips">{"".join(celeb_chip(c) for c in CELEBS if c["slug"] in ("elon-musk","jensen-huang","jay-chou","jennie","taylor-swift","iu","greg-hsu","tzuyu","jolin-tsai","lisa"))}</div><p style="font-size:13px"><a href="/mbti/celebs/">名人 MBTI 大全：誰是本人說的、誰是網傳 →</a></p>
 <h2>常見問題</h2>{"".join(f"<h3 style='font-size:16px;margin:14px 0 2px'>{e(q)}</h3><p style='margin:0'>{e(a)}</p>" for q, a in faq)}
 </section>
 {FOOT}
@@ -238,6 +324,11 @@ urls = [BASE + "/"]
 for t in ORDER:
     p = APP / t.lower() / "index.html"; p.parent.mkdir(exist_ok=True)
     p.write_text(type_page(t), encoding="utf-8"); urls.append(f"{BASE}/{t.lower()}/")
+(APP / "celebs").mkdir(exist_ok=True)
+(APP / "celebs/index.html").write_text(celebs_index(), encoding="utf-8"); urls.append(BASE + "/celebs/")
+for c in CELEBS:
+    p = APP / "celebs" / c["slug"] / "index.html"; p.parent.mkdir(exist_ok=True)
+    p.write_text(celeb_page(c), encoding="utf-8"); urls.append(f"{BASE}/celebs/{c['slug']}/")
 (APP / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{u}</loc><lastmod>{D['updated']}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-print("mbti: 主頁 + 16 型")
+print(f"mbti: 主頁 + 16 型 + 名人 {len(CELEBS)} 位")

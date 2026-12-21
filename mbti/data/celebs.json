@@ -1,0 +1,371 @@
+[
+ {
+  "slug": "elon-musk",
+  "name": "馬斯克",
+  "en": "Elon Musk",
+  "who": "Tesla、SpaceX 執行長",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "INTJ",
+   "INTP"
+  ],
+  "note": "本人從沒公開說過自己的 MBTI。網路分析最常說 INTJ（長期願景、自己訂目標硬幹），另一派說 INTP（愛從物理原理拆問題、想法跳很快）。他曾在 SNL 自己說有亞斯伯格，也有人提醒這會讓外人看他的性格更難判斷。",
+  "src": "Truity 分析（傾向 INTP）／多數人格網站（傾向 INTJ）",
+  "url": "https://www.truity.com/blog/node/19042",
+  "when": ""
+ },
+ {
+  "slug": "jensen-huang",
+  "name": "黃仁勳",
+  "en": "Jensen Huang",
+  "who": "NVIDIA 執行長",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ENTJ"
+  ],
+  "note": "本人沒公開過 MBTI。人格資料庫的網友投票多數說 ENTJ（指揮官）：講話直接、拍板快、管理很扁平，直屬主管就有 60 位。傳記作家也說他其實很常被焦慮和怕失敗推著走，所以只看外表判斷不一定準。",
+  "src": "Personality Database 網友投票",
+  "url": "https://personality-database.com/profile/381837",
+  "when": ""
+ },
+ {
+  "slug": "taylor-swift",
+  "name": "泰勒絲",
+  "en": "Taylor Swift",
+  "who": "美國創作歌手",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ESFJ",
+   "INFJ",
+   "ENFP"
+  ],
+  "note": "本人沒公開過 MBTI，網路說法很分歧：有人說 ESFJ（照顧粉絲、很會經營關係），有人說 INFJ（歌詞很內省），也有人說 ENFP。這三個都是推測，沒有一個是她自己講的。",
+  "src": "多個人格網站推測",
+  "url": "https://jobcannon.io/personality-types/infj/famous-people/taylor-swift",
+  "when": ""
+ },
+ {
+  "slug": "steve-jobs",
+  "name": "賈伯斯",
+  "en": "Steve Jobs",
+  "who": "蘋果共同創辦人",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ISTP",
+   "INTJ",
+   "ENTJ"
+  ],
+  "note": "已故，生前沒公開過 MBTI。台灣媒體整理的版本常寫 ISTP，英文網站則常說 INTJ 或 ENTJ。",
+  "src": "香港01 整理",
+  "url": "https://www.hk01.com/article/900614",
+  "when": ""
+ },
+ {
+  "slug": "bill-gates",
+  "name": "比爾蓋茲",
+  "en": "Bill Gates",
+  "who": "微軟共同創辦人",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "INTP",
+   "INTJ"
+  ],
+  "note": "本人沒公開過 MBTI，網路最常說 INTP（愛讀書、愛把問題想透），也有人說 INTJ。",
+  "src": "新頭殼／網路溫度計整理",
+  "url": "https://newtalk.tw/news/view/2023-05-13/870977",
+  "when": ""
+ },
+ {
+  "slug": "einstein",
+  "name": "愛因斯坦",
+  "en": "Albert Einstein",
+  "who": "物理學家",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "INTP"
+  ],
+  "note": "MBTI 1940 年代才出現，愛因斯坦本人不可能測過。網路幾乎一致把他歸成 INTP（邏輯學家），算是 INTP 的招牌代表。",
+  "src": "新頭殼／網路溫度計整理",
+  "url": "https://newtalk.tw/news/view/2023-05-13/870977",
+  "when": ""
+ },
+ {
+  "slug": "jay-chou",
+  "name": "周杰倫",
+  "en": "Jay Chou",
+  "who": "華語天王",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "INTJ"
+  ],
+  "note": "網路上很紅的「周杰倫是 INTJ」出自一張台灣明星 MBTI 圖，不是本人說的；Dcard 也有網友查過，找不到他自己公開的紀錄。",
+  "src": "女人我最大整理圖／Dcard 討論",
+  "url": "https://woman.tvbs.com.tw/entertainment/34677",
+  "when": ""
+ },
+ {
+  "slug": "gwei-lun-mei",
+  "name": "桂綸鎂",
+  "en": "Gwei Lun-mei",
+  "who": "演員",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "INFJ"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "女人我最大整理圖",
+  "url": "https://woman.tvbs.com.tw/entertainment/34677",
+  "when": ""
+ },
+ {
+  "slug": "vic-chou",
+  "name": "周渝民",
+  "en": "Vic Chou",
+  "who": "演員、F4 成員",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "INTP"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "女人我最大整理圖",
+  "url": "https://woman.tvbs.com.tw/entertainment/34677",
+  "when": ""
+ },
+ {
+  "slug": "ruby-lin",
+  "name": "林心如",
+  "en": "Ruby Lin",
+  "who": "演員、製作人",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ISTJ"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "女人我最大整理圖",
+  "url": "https://woman.tvbs.com.tw/entertainment/34677",
+  "when": ""
+ },
+ {
+  "slug": "jolin-tsai",
+  "name": "蔡依林",
+  "en": "Jolin Tsai",
+  "who": "流行天后",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ENTP"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，Dcard 網友查證本人沒說過。",
+  "src": "Dcard MBTI 板討論",
+  "url": "https://www.dcard.tw/f/mbti/p/240293541",
+  "when": ""
+ },
+ {
+  "slug": "a-mei",
+  "name": "張惠妹",
+  "en": "A-Mei",
+  "who": "歌手",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ENFJ"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "Dcard MBTI 板討論",
+  "url": "https://www.dcard.tw/f/mbti/p/240293541",
+  "when": ""
+ },
+ {
+  "slug": "ashin",
+  "name": "阿信",
+  "en": "Ashin 陳信宏",
+  "who": "五月天主唱",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ESFJ"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "Dcard MBTI 板討論",
+  "url": "https://www.dcard.tw/f/mbti/p/240293541",
+  "when": ""
+ },
+ {
+  "slug": "yoga-lin",
+  "name": "林宥嘉",
+  "en": "Yoga Lin",
+  "who": "歌手",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ISFJ"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "Dcard MBTI 板討論",
+  "url": "https://www.dcard.tw/f/mbti/p/240293541",
+  "when": ""
+ },
+ {
+  "slug": "lala-hsu",
+  "name": "徐佳瑩",
+  "en": "LaLa Hsu",
+  "who": "創作歌手",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ISFJ"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "Dcard MBTI 板討論",
+  "url": "https://www.dcard.tw/f/mbti/p/240293541",
+  "when": ""
+ },
+ {
+  "slug": "jonathan-lee",
+  "name": "李宗盛",
+  "en": "Jonathan Lee",
+  "who": "音樂製作人",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ISTP"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "Dcard MBTI 板討論",
+  "url": "https://www.dcard.tw/f/mbti/p/240293541",
+  "when": ""
+ },
+ {
+  "slug": "kai-ko",
+  "name": "柯震東",
+  "en": "Kai Ko",
+  "who": "演員",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ENFP"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "Dcard MBTI 板討論",
+  "url": "https://www.dcard.tw/f/mbti/p/240293541",
+  "when": ""
+ },
+ {
+  "slug": "aaron-yan",
+  "name": "炎亞綸",
+  "en": "Aaron Yan",
+  "who": "歌手、演員",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ENTJ"
+  ],
+  "note": "出自同一張台灣明星 MBTI 圖，本人沒公開說過。",
+  "src": "Dcard MBTI 板討論",
+  "url": "https://www.dcard.tw/f/mbti/p/240293541",
+  "when": ""
+ },
+ {
+  "slug": "jj-lin",
+  "name": "林俊傑",
+  "en": "JJ Lin",
+  "who": "創作歌手",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "INFP"
+  ],
+  "note": "台灣媒體的 MBTI 排行文把他列為 INFP 代表，但沒有附本人說過的出處。",
+  "src": "網路溫度計整理",
+  "url": "https://dailyview.tw/daily/3706",
+  "when": ""
+ },
+ {
+  "slug": "jennie",
+  "name": "Jennie",
+  "en": "金智妮",
+  "who": "BLACKPINK 成員",
+  "type": "INFJ",
+  "status": "self",
+  "alt": [],
+  "note": "2025 年上惠利的節目和梁世燦 YouTube 宣傳個人專輯時，第一次正式公開自己是 INFJ，還說自己是會提前想好一週穿搭的 J 人。以前網路常寫她 INFP，那是推測。",
+  "src": "美人圈報導（2025）",
+  "url": "https://www.beauty321.com/post/66107",
+  "when": "2025 年節目"
+ },
+ {
+  "slug": "lisa",
+  "name": "Lisa",
+  "en": "Lalisa Manobal",
+  "who": "BLACKPINK 成員",
+  "type": "ISFP",
+  "status": "self",
+  "alt": [],
+  "note": "2022 年 5 月在 Weverse 跟粉絲說重測結果是 ISFP，覺得很神奇，還說三個月後要再測一次。",
+  "src": "Lisa 本人 Weverse 貼文",
+  "url": "https://weverse.io/blackpink/artist/2-638?hl=zh-tw",
+  "when": "2022/5 Weverse"
+ },
+ {
+  "slug": "jisoo",
+  "name": "Jisoo",
+  "en": "金智秀",
+  "who": "BLACKPINK 成員",
+  "type": "INFJ",
+  "status": "self",
+  "alt": [],
+  "note": "2022 年在 Weverse 說重測變成 INFJ。她的結果一路從 ESTJ、ENFJ、ESTP 變過來，是「MBTI 會變」的經典例子。",
+  "src": "Cosmo.ph 報導",
+  "url": "https://www.cosmo.ph/entertainment/blackpink-mbti-a2661-20220528",
+  "when": "2022 Weverse"
+ },
+ {
+  "slug": "minji",
+  "name": "Minji",
+  "en": "金玟池",
+  "who": "NewJeans 成員",
+  "type": "ENTJ",
+  "status": "self",
+  "alt": [],
+  "note": "在粉絲訊息平台 Bubble 自己說是 ENTJ，團裡也是會帶妹妹們的大姐角色。",
+  "src": "美人圈整理",
+  "url": "https://www.beauty321.com/post/61605",
+  "when": "Bubble"
+ },
+ {
+  "slug": "tablo",
+  "name": "Tablo",
+  "en": "李善雄",
+  "who": "Epik High 隊長",
+  "type": "INFP",
+  "status": "self",
+  "alt": [],
+  "note": "接受 Soompi 專訪時說自己是 INFP，團員 Tukutz 也是。",
+  "src": "Soompi 專訪",
+  "url": "https://www.soompi.com/article/1381302wpp/korean-celebrities-who-revealed-their-mbti",
+  "when": "Soompi 專訪"
+ },
+ {
+  "slug": "sun-sheng-hsi",
+  "name": "孫盛希",
+  "en": "Shi Shi",
+  "who": "創作歌手",
+  "type": "INFP",
+  "status": "self",
+  "alt": [],
+  "note": "直接把新歌取名〈INFP〉，用歌介紹自己的個性，說自己有時心很急、有點完美主義。",
+  "src": "三立新聞報導",
+  "url": "https://star.setn.com/news/1340004",
+  "when": "單曲〈INFP〉"
+ }
+]
