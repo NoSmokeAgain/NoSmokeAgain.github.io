@@ -35,52 +35,52 @@ def grp(t): return "NT" if t[1:3] == "NT" else "NF" if t[1:3] == "NF" else ("SJ"
 
 # 12 題，每個面向 3 題，選 a 得前面那個字母
 QS = [
-    ("EI", "朋友臨時揪今晚吃火鍋", "「好啊幾點？」秒回", "先已讀，想一下藉口"),
-    ("SN", "看到「給你 500 萬但要住山上十年」", "先問山上有沒有網路、外送到不到", "腦中已經演完十年的人生"),
-    ("TF", "朋友哭著說被分手了", "幫他分析哪裡出了問題", "先陪他一起罵前任"),
-    ("JP", "下個月要出國玩", "Excel 行程表排到分鐘", "機票買了，其他到了再說"),
-    ("EI", "電梯裡遇到不太熟的同事", "主動聊天氣、聊午餐", "突然很認真在看手機"),
-    ("SN", "組 IKEA 家具", "照說明書一步一步來", "說明書是參考用的"),
-    ("TF", "被說「你這樣很冷血欸」", "我只是在講事實", "內心小劇場演三天"),
-    ("JP", "報告死線在下週五", "今天就先開始做", "週四晚上才是我的主場"),
-    ("EI", "放假充電的方式", "出門見朋友，越多人越好", "棉被裡滑脆，誰都別找我"),
-    ("SN", "洗澡的時候在想", "等等晚餐要吃什麼", "如果人類沒有手肘會怎樣"),
-    ("TF", "留言區有人吵起來", "想留言糾正講錯的那一方", "想叫大家好好講不要吵"),
-    ("JP", "去超市買東西", "清單上的買完就走", "逛一逛籃子多了三樣"),
+    ("EI", "朋友在群組問：「今晚誰要出來？」", "「我！」三秒內秒回", "假裝手機沒電，明天再回「剛看到」"),
+    ("SN", "朋友說：「我有一個大膽的想法。」", "「預算多少？哪天？誰出錢？」", "已經在腦中幫他做好募資簡報"),
+    ("TF", "朋友失戀，哭著打給你", "幫他整理一份「下一段感情改進清單」", "先陪他把前任罵到體無完膚"),
+    ("JP", "下個月要出國玩", "試算表排到「14:05 上廁所」", "機票有買就好，其他交給緣分"),
+    ("EI", "電梯門打開，裡面是不熟的同事", "「欸～吃飽沒！」", "默默等下一班"),
+    ("SN", "組 IKEA 家具", "螺絲按大小排好，說明書照順序", "說明書？那是什麼，能吃嗎"),
+    ("TF", "被說「你好冷血喔」", "我只是在陳述事實", "今晚的枕頭會比較濕"),
+    ("JP", "報告下週五要交", "今天先把大綱寫好", "週四晚上 11 點才是我的黃金時段"),
+    ("EI", "週末的行程表", "塞滿三攤，第四攤看心情", "唯一行程：跟床培養感情"),
+    ("SN", "洗澡的時候，腦袋在想", "等等要吃滷肉飯還是雞肉飯", "魚會不會口渴"),
+    ("TF", "脆上看到有人吵架", "想留言：「你的論點有三個漏洞」", "好怕他們吵完心情不好"),
+    ("JP", "去全聯買衛生紙", "買完衛生紙就走", "出來多了一袋零食跟一盆植物"),
 ]
 
 CSS = """
-:root{--ink:#141414;--mute:#6b6b6b;--line:#e7e7e7;--bg:#fafafa;--c:#141414;--cbg:#f1f1f1}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,-apple-system,sans-serif}
+:root{--ink:#141414;--mute:#6b665c;--line:#141414;--bg:#F3EFE6;--c:#141414;--cbg:#f1f1f1;--sh:5px 5px 0 #141414}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,-apple-system,sans-serif}
 a{color:inherit}.wrap{max-width:560px;margin:0 auto;padding:20px 18px 48px}
 .crumbs{font-size:13px;color:var(--mute);margin:0 0 14px}.crumbs a{text-decoration:none}
-h1{font-size:26px;line-height:1.3;margin:6px 0 8px;letter-spacing:.5px}
+h1,h2,.nick,.qt,.btn{font-family:"Chiron GoRound TC","Noto Sans TC",sans-serif}h1{font-size:34px;font-weight:900;line-height:1.25;margin:10px 0 10px}
 .lead{color:var(--mute);margin:0 0 18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
-.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--ink);color:#fff;font:inherit;font-weight:700;padding:15px;cursor:pointer;text-align:center;text-decoration:none}
+.card{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:22px;box-shadow:var(--sh)}
+.btn{display:block;box-shadow:4px 4px 0 rgba(20,20,20,.25);width:100%;border:0;border-radius:14px;background:var(--ink);color:#fff;font:inherit;font-weight:700;padding:15px;cursor:pointer;text-align:center;text-decoration:none}
 .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
-.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:0 0 18px}.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .25s}
+.bar{height:8px;background:#E2DBCD;border-radius:9px;overflow:hidden;margin:0 0 18px}.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .25s}
 .qn{font-size:13px;color:var(--mute);margin:0 0 4px}.qt{font-size:21px;font-weight:800;line-height:1.4;margin:0 0 18px}
-.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;margin:0 0 10px;font:inherit;font-size:17px;cursor:pointer;color:var(--ink)}
-.opt:hover,.opt:focus-visible{border-color:var(--ink);outline:0}.opt:active{transform:scale(.99)}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:14px;padding:15px 16px;margin:0 0 10px;font:inherit;font-size:17px;cursor:pointer;color:var(--ink)}
+.opt:hover,.opt:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);outline:0}.opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .back{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;padding:6px 0;cursor:pointer}
 .type{font-size:56px;font-weight:900;letter-spacing:3px;line-height:1;margin:4px 0 6px;color:var(--c)}
 .badge{display:inline-block;background:var(--cbg);color:var(--c);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700}
 .nick{font-size:20px;font-weight:800;margin:12px 0 4px}
 .one{font-size:16px;margin:0 0 4px}
 h2{font-size:18px;margin:26px 0 10px}
-.tr{background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.tr{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:var(--sh)}
 .tr b{display:block;margin:0 0 2px}.tr p{margin:0;color:#333}
-.qq{background:var(--cbg);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.qq{background:var(--cbg);border:2px dashed var(--ink);border-radius:16px;padding:12px 16px;margin:0 0 12px}
 .qq p{margin:0;font-weight:700}.qq small{color:var(--mute)}
-.roast{background:#141414;color:#fff;border-radius:12px;padding:14px}
+.roast{background:#141414;color:#fff;border-radius:16px;padding:16px;font-family:"Chiron GoRound TC",sans-serif;font-weight:700;box-shadow:5px 5px 0 #FF5A2E}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0;list-style:none;margin:10px 0}
-.grid a{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;font-weight:800;font-size:14px}
-.grid a[aria-current]{background:var(--cbg);border-color:currentColor}.grid a small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.grid a{display:block;text-align:center;text-decoration:none;border:2px solid var(--ink);background:#fff;border-radius:14px;padding:6px 2px 8px;font-weight:900;font-size:14px;box-shadow:3px 3px 0 var(--ink);font-family:"Unbounded",sans-serif}.grid img{display:block;width:100%;max-width:72px;aspect-ratio:1;margin:0 auto 2px;object-fit:contain}
+.grid a[aria-current]{background:var(--cbg);border-color:currentColor}.grid a small{display:block;font-weight:700;color:var(--ink);font-size:11px;font-family:"Noto Sans TC",sans-serif}
 .row{display:flex;gap:10px;margin:14px 0}.row>*{flex:1}
-.foot{font-size:12px;color:var(--mute);margin-top:30px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hero img{width:150px;height:150px;object-fit:contain;flex:none}.celeb{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);margin:18px 0 6px}.celeb .k{font-size:13px;color:var(--mute);margin:0}.celeb .n{font-family:"Chiron GoRound TC",sans-serif;font-weight:900;font-size:22px;margin:0}.celeb .l{font-family:"Chiron GoRound TC",sans-serif;font-weight:700;color:var(--c);margin:0 0 8px}.celeb .r{margin:0 0 8px}.celeb .s{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}.celeb .s a{color:var(--mute)}.stick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.stick span{border:2px solid var(--ink);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink);background:#fff}.foot{font-size:12px;color:var(--mute);margin-top:30px}
 .axis{display:grid;grid-template-columns:28px 1fr 28px;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:6px 0}
-.axis span{color:#bbb}.axis .w{color:var(--c)}.axis .t{height:8px;background:var(--line);border-radius:9px;position:relative;overflow:hidden}.axis .t i{position:absolute;top:0;bottom:0;left:0;background:var(--c)}
+.axis span{color:#bbb}.axis .w{color:var(--c)}.axis .t{height:8px;background:#E2DBCD;border-radius:9px;position:relative;overflow:hidden}.axis .t i{position:absolute;top:0;bottom:0;left:0;background:var(--c)}
 """
 
 
@@ -100,7 +100,7 @@ def head(title, desc, url, extra=""):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chiron+GoRound+TC:wght@700;900&family=Unbounded:wght@800;900&display=swap">
 <style>{CSS}</style>
 {extra}
 </head>"""
@@ -113,12 +113,16 @@ def crumbs(items): return {"@type": "BreadcrumbList", "itemListElement": [{"@typ
 
 
 def grid(cur=None):
-    return '<ul class="grid">' + "".join(f'<li><a href="/mbti/{t.lower()}/"{" aria-current=page" if t == cur else ""} style="color:{GROUP[grp(t)][1]}">{t}<small>{e(D["types"][t]["nick"])}</small></a></li>' for t in ORDER) + "</ul>"
+    return '<ul class="grid">' + "".join(f'<li><a href="/mbti/{t.lower()}/"{" aria-current=page" if t == cur else ""} style="color:{GROUP[grp(t)][1]}"><img src="/mbti/img/{t}.webp" alt="{e(D['types'][t]['celeb']['name'])}（{t}）公仔" loading="lazy" width="72" height="72">{t}<small>{e(D["types"][t]["nick"])}</small></a></li>' for t in ORDER) + "</ul>"
 
 
 def body_of(t):
     x = D["types"][t]
+    c = x["celeb"]
+    src = f'<a href="{e(c["url"])}" target="_blank" rel="noopener">來源：{e(c["src"])}</a>'
+    if c["ext"]: src += f'<a href="{e(c["extUrl"])}" target="_blank" rel="noopener">延伸：{e(c["ext"])}</a>'
     out = [f'<p class="nick">{e(x["nick"])}</p><p class="one">{e(x["one"])}</p>',
+           f'<div class="celeb"><p class="k">同型名人</p><p class="n">{e(c["name"])}</p><p class="l">{e(c["line"])}</p><p class="r">{e(c["rec"])}</p><div class="s"><span>{e(c["when"])}</span>{src}</div></div>',
            f'<h2>脆友眼中的 {t}</h2>' + "".join(f'<div class="tr"><b>{e(a["t"])}</b><p>{e(a["x"])}</p></div>' for a in x["traits"])]
     if x.get("love"): out.append(f'<h2>{t} 談戀愛</h2><div class="tr"><p>{e(x["love"])}</p></div>')
     if x.get("roast"): out.append(f'<h2>最常被吐槽</h2><div class="roast">{e(x["roast"])}</div>')
@@ -131,17 +135,17 @@ FOOT = f'<p class="foot">評價整理自 Threads 網友公開貼文（{e(D["rang
 
 def type_page(t):
     x = D["types"][t]; g = GROUP[grp(t)]; url = f"{BASE}/{t.lower()}/"
-    title = f"{t} 是什麼樣的人？脆友評價：{x['nick']}｜{t} 特質、戀愛、被吐槽"
-    desc = f"{t}（{NAME[t]}）在 Threads 上被怎麼說？{x['one']} 整理 {x['n']:,} 篇脆友貼文：特質、戀愛樣子、最常被吐槽的地方，附 12 題快速 MBTI 測驗。"
+    title = f"{t} 是什麼樣的人？脆友說：{x['nick']}｜同型名人{x['celeb']['name']}"
+    desc = f"{t}（{NAME[t]}）在 Threads 上被怎麼說？{x['one']} 同型名人：{x['celeb']['name']}。整理脆友貼文：特質、戀愛樣子、最常被吐槽的地方，附 12 題 MBTI 測驗。"
     graph = [{"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"]},
-             crumbs([(BRAND, SITE + "/"), ("脆友 MBTI 測驗", BASE + "/"), (t, url)])]
+             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/"), (t, url)])]
     return head(title, desc, url, f'<style>:root{{--c:{g[1]};--cbg:{g[2]}}}</style>' + ld(graph)) + f"""
 <body><div class="wrap">
-<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">脆友 MBTI 測驗</a> › {t}</p>
-<span class="badge">{g[0]}・{NAME[t]}</span>
-<h1 class="type" style="font-size:52px">{t}</h1>
+<p class="crumbs"><a href="/">{BRAND}</a> › <a href="/mbti/">被脆友看穿的 MBTI 測驗</a> › {t}</p>
+<div class="hero"><div><span class="badge">{g[0]}・{NAME[t]}</span>
+<h1 class="type" style="font-size:64px;font-family:Unbounded,sans-serif">{t}</h1></div><img src="/mbti/img/{t}.webp" alt="{e(x['celeb']['name'])}（{t}）公仔" width="150" height="150"></div>
 {body_of(t)}
-<div class="row"><a class="btn" href="/mbti/">測測看你是不是 {t}</a></div>
+<div class="row"><a class="btn" href="/mbti/">我也要被脆友評價 →</a></div>
 <h2>16 型脆友怎麼說</h2>{grid(t)}
 {FOOT}
 </div></body></html>
@@ -149,25 +153,26 @@ def type_page(t):
 
 
 def main_page():
-    title = "脆友 MBTI 測驗｜12 題測出你的人格，評價全部來自 Threads 網友"
-    desc = f"12 題 1 分鐘的 MBTI 快速測驗，結果不是教科書，是 Threads 網友對 16 型人格的真實吐槽和評價（整理 {D['posts']:,} 篇貼文）。INFP、ENFP、INTJ 被脆友怎麼說？"
+    title = "被脆友看穿的 MBTI 測驗｜12 題測出你跟哪位名人同一型"
+    desc = f"12 題 1 分鐘的 MBTI 測驗，結果是 Threads 網友對 16 型的吐槽和真心話（整理 {D['posts']:,} 篇貼文），還有公開說過自己 MBTI 的同型名人。"
     data = {"qs": QS, "types": {t: {"nick": x["nick"], "one": x["one"], "g": grp(t), "name": NAME[t],
-                                    "traits": x["traits"][:3], "roast": x.get("roast", "")} for t, x in D["types"].items()},
+                                    "traits": x["traits"][:3], "roast": x.get("roast", ""), "celeb": x["celeb"]["name"], "line": x["celeb"]["line"]} for t, x in D["types"].items()},
             "groups": GROUP}
     faq = [("這個 MBTI 測驗準嗎？", "這是 12 題的娛樂版快速測驗，每個面向 3 題，取多數決。想要正式結果請找有授權的完整版 MBTI 測評。"),
            ("結果的評價是哪來的？", f"整理自 Threads 網友公開討論 16 型人格的貼文（{D['range']}，有效 {D['posts']:,} 篇），挑最多人提到、最多人按讚的說法，用自己的話改寫。")]
     graph = [{"@type": "WebPage", "url": BASE + "/", "name": title, "description": desc, "inLanguage": "zh-Hant-TW", "dateModified": D["updated"]},
-             crumbs([(BRAND, SITE + "/"), ("脆友 MBTI 測驗", BASE + "/")]),
+             crumbs([(BRAND, SITE + "/"), ("被脆友看穿的 MBTI 測驗", BASE + "/")]),
              {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return head(title, desc, BASE + "/", ld(graph)) + f"""
 <body><div class="wrap">
-<p class="crumbs"><a href="/">{BRAND}</a> › 脆友 MBTI 測驗</p>
+<p class="crumbs"><a href="/">{BRAND}</a> › 被脆友看穿的 MBTI 測驗</p>
 <section id="start">
-<h1>脆友 MBTI 測驗</h1>
-<p class="lead">12 題、1 分鐘。測完不給你教科書，給你 Threads 網友的真心話（和吐槽）。</p>
-<div class="card"><p style="margin:0 0 14px">整理了 <b>{D['posts']:,}</b> 篇脆友聊 MBTI 的貼文，16 型各自被說成什麼樣子，測完就知道。</p>
-<button class="btn" id="go">開始測驗</button></div>
+<div class="stick"><span>🧵 {D['posts']:,} 篇脆友貼文</span><span style="background:#141414;color:#fff">非官方・很主觀</span><span style="background:#FF5A2E;color:#fff">準不準看緣分</span></div>
+<h1>被脆友看穿的 MBTI 測驗</h1>
+<p class="lead">12 題、1 分鐘。我們翻了 {D['posts']:,} 篇 Threads 貼文，把網友對 16 型的吐槽整理好了，還幫你找出同型的名人。測完就輪到你被說。</p>
+<div class="card"><p style="margin:0 0 6px;font-family:'Chiron GoRound TC',sans-serif;font-weight:900;font-size:22px">12 題，1 分鐘。</p><p style="margin:0 0 16px;color:#4a463f">測完不給你教科書，給你 Threads 網友的真心話。心臟不夠大顆的請先深呼吸。</p>
+<button class="btn" id="go">開始被脆友評價 →</button></div>
 </section>
 <section id="quiz" hidden>
 <div class="bar"><i id="prog"></i></div>
@@ -189,19 +194,25 @@ function show(){{const q=D.qs[i];$('prog').style.width=(i/D.qs.length*100)+'%';$
 function pick(a){{ans[i]=a;i++;if(i<D.qs.length)show();else result()}}
 function esc(s){{return s.replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}})[c])}}
 function result(){{
+  const L=["脆友正在留言區吵架…","正在翻 {D['posts']} 篇貼文…","有人說你是 INFP，有人不同意…","好了好了，別吵了"];
+  $('quiz').hidden=true;$('res').hidden=false;let k=0;
+  $('res').innerHTML='<div class="card" style="text-align:center;padding:48px 20px"><div style="font-size:44px">🧵</div><p id="ld" class="nick" style="margin:12px 0 0"></p></div>';
+  const tick=()=>{{const el=$('ld');if(el)el.textContent=L[k];k++;if(k<L.length)setTimeout(tick,650);else setTimeout(show2,650)}};tick();
+}}
+function show2(){{
   const sc={{}};D.qs.forEach((q,k)=>{{const ax=q[0];sc[ax]=(sc[ax]||0)+(ans[k]?1:0)}});
   const t=['EI','SN','TF','JP'].map(ax=>sc[ax]>=2?ax[0]:ax[1]).join('');const x=D.types[t],g=D.groups[x.g];
   document.documentElement.style.setProperty('--c',g[1]);document.documentElement.style.setProperty('--cbg',g[2]);
   const axes=['EI','SN','TF','JP'].map(ax=>{{const L=sc[ax]>=2;return `<div class="axis"><span${{L?' class=w':''}}>${{ax[0]}}</span><span class="t"><i style="width:${{Math.round(sc[ax]/3*100)}}%"></i></span><span${{L?'':' class=w'}}>${{ax[1]}}</span></div>`}}).join('');
-  $('res').innerHTML=`<p class="qn">你的結果</p><span class="badge">${{g[0]}}・${{x.name}}</span><div class="type">${{t}}</div>
+  $('res').innerHTML=`<div class="card" style="background:${{g[2]}};text-align:center"><img src="/mbti/img/${{t}}.webp" alt="${{esc(x.celeb)}}（${{t}}）公仔" width="160" height="160" style="display:block;margin:0 auto"><p class="qn" style="margin:6px 0 0">脆友吵完了，你是</p><div class="type">${{t}}</div><span class="badge">${{g[0]}}・${{x.name}}</span><p style="margin:10px 0 0;font-size:14px">跟你同型的名人：<b>${{esc(x.celeb)}}</b>（${{esc(x.line)}}）</p></div>
   <p class="nick">${{esc(x.nick)}}</p><p class="one">${{esc(x.one)}}</p>${{axes}}
   <h2>脆友眼中的 ${{t}}</h2>${{x.traits.map(a=>`<div class="tr"><b>${{esc(a.t)}}</b><p>${{esc(a.x)}}</p></div>`).join('')}}
   ${{x.roast?`<h2>最常被吐槽</h2><div class="roast">${{esc(x.roast)}}</div>`:''}}
   <div class="row"><a class="btn" href="/mbti/${{t.toLowerCase()}}/">看完整脆友評價</a></div>
-  <div class="row"><button class="btn ghost" id="share">分享結果</button><button class="btn ghost" id="again">再測一次</button></div>`;
-  $('quiz').hidden=true;$('res').hidden=false;$('seo').hidden=false;scrollTo(0,0);
+  <div class="row"><button class="btn ghost" id="share">分享結果</button><button class="btn ghost" id="again">不服，再測一次</button></div>`;
+  $('seo').hidden=false;scrollTo(0,0);
   $('again').onclick=()=>{{i=0;ans=[];$('res').hidden=true;$('seo').hidden=true;$('quiz').hidden=false;show();scrollTo(0,0)}};
-  $('share').onclick=async()=>{{const txt=`我是 ${{t}}「${{x.nick}}」，脆友說：${{x.one}}`;const url=location.origin+'/mbti/'+t.toLowerCase()+'/';
+  $('share').onclick=async()=>{{const txt=`我是 ${{t}}「${{x.nick}}」，跟${{x.celeb}}同一型。脆友說：${{x.one}}`;const url=location.origin+'/mbti/'+t.toLowerCase()+'/';
     try{{if(navigator.share){{await navigator.share({{title:'脆友 MBTI 測驗',text:txt,url}});return}}await navigator.clipboard.writeText(txt+' '+url);$('share').textContent='已複製連結'}}catch(err){{}}}};
   try{{gtag('event','mbti_result',{{type:t}})}}catch(err){{}}
 }}
