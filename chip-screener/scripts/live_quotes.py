@@ -48,6 +48,52 @@ def yahoo(c, m):
             "time": t.strftime("%H:%M:%S"), "date": t.strftime("%Y-%m-%d"), "src": "yahoo"}
 
 
+def spark(syms):
+    """Yahoo spark：一次最多 20 檔，回傳 {sym: [(YYYYMMDD, close), ...], ...}, {sym: (last, HH:MM)}"""
+    r = requests.get("https://query1.finance.yahoo.com/v7/finance/spark",
+                     params={"symbols": ",".join(syms), "range": "1mo", "interval": "1d"}, headers=UA, timeout=15)
+    hist, now = {}, {}
+    for it in r.json().get("spark", {}).get("result", []) or []:
+        for resp in it.get("response", []) or []:
+            sym = it.get("symbol") or resp.get("meta", {}).get("symbol")
+            ts = resp.get("timestamp") or []
+            cl = ((resp.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+            hist[sym] = [(datetime.fromtimestamp(t, TPE).strftime("%Y%m%d"), c) for t, c in zip(ts, cl) if c]
+            m = resp.get("meta", {})
+            if m.get("regularMarketPrice"):
+                now[sym] = (m["regularMarketPrice"], datetime.fromtimestamp(m.get("regularMarketTime", 0), TPE).strftime("%m/%d %H:%M"))
+    return hist, now
+
+
+def week_prices():
+    """選股名單的「本週一收盤 → 現價」，寫到 data/week_px.json（網頁表格用）。"""
+    c = json.load(open(os.path.join(HERE, "..", "data", "chips.json"), encoding="utf-8"))
+    basis = c["dates"][-1]
+    codes = {s["c"]: ("TWO" if s["m"] == "上櫃" else "TW") for s in c["stocks"]
+             if s.get("st_c12") or s.get("st_c1") or s.get("st_c2")}
+    syms = {f"{k}.{v}": k for k, v in codes.items()}
+    keys = list(syms)
+    mon, now, mon_d, at = {}, {}, None, None
+    for i in range(0, len(keys), 20):
+        try:
+            hist, nw = spark(keys[i:i + 20])
+        except Exception as e:
+            print("spark 失敗", type(e).__name__); continue
+        for sym, rows in hist.items():
+            code = syms.get(sym)
+            after = [x for x in rows if x[0] > basis]
+            if code and after:
+                mon[code] = round(after[0][1], 2)
+                mon_d = mon_d or after[0][0]
+        for sym, (px, t) in nw.items():
+            if syms.get(sym):
+                now[syms[sym]] = round(px, 2); at = max(at or t, t)
+        time.sleep(0.3)
+    out = {"basis": basis, "mon_date": mon_d, "at": at, "mon": mon, "now": now}
+    json.dump(out, open(os.path.join(HERE, "..", "data", "week_px.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    print("本週漲跌", len(mon), "/", len(now), "/", len(codes))
+
+
 def main():
     codes = {}
     for f in ("e.json", "big.json", "margin.json"):
@@ -78,4 +124,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit as e:
+        print(e)
+    week_prices()

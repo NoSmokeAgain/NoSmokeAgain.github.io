@@ -180,7 +180,7 @@ footer a{color:var(--mute)}
     <div class="ctl">產業 <select id="ind"><option value="">全部產業</option></select></div>
     <div class="ctl"><input id="q" class="search" placeholder="搜尋代號或名稱"></div>
     <button class="advbtn" id="advBtn">進階篩選 ▾</button>
-    <div class="count" id="count"></div>
+    <div class="count"><span id="count"></span> <span id="wpNote" class="mute" style="font-size:12px;margin-left:8px"></span></div>
     <div class="adv" id="adv">
     <div class="ctl">法人區間
       <div class="seg" id="seg"></div>
@@ -269,22 +269,23 @@ const FIELDS = { // 條件顯示用
 const RANGES = [1,5,10,20];
 const COLSETS = {
   main: [
-    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fx", s:"fN", t:"外資", n:1}, {k:"tx", s:"tN", t:"投信", n:1},
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"wk", s:"wR", t:"本週漲跌"}, {k:"fx", s:"fN", t:"外資", n:1}, {k:"tx", s:"tN", t:"投信", n:1},
     {k:"dN", t:"自營", n:1, m:1}, {k:"revY", t:"營收年增"}, {k:"gm2", s:"gmY", t:"毛利／營益", m:1},
     {k:"bPct", t:"大戶比例", m:1}, {k:"score", t:"籌碼分數"},
   ],
   combo: [
-    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"fx", s:"fN", t:"外資", n:1}, {k:"revY", t:"營收年增"},
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"wk", s:"wR", t:"本週漲跌"}, {k:"fx", s:"fN", t:"外資", n:1}, {k:"revY", t:"營收年增"},
     {k:"gm2", s:"gmY", t:"毛利／營益", m:1}, {k:"rx", s:"rSd", t:"散戶", w:1}, {k:"bx", s:"bSd", t:"大戶", w:1},
     {k:"mx", s:"mgD", t:"融資", w:1}, {k:"cD", t:"集中度", m:1, w:1}, {k:"adj", t:"綜合分數"},
   ],
   hold: [
-    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"rx", s:"rSd", t:"散戶", w:1}, {k:"bx", s:"bSd", t:"大戶", w:1},
+    {k:"name", t:"股票"}, {k:"p", t:"收盤"}, {k:"wk", s:"wR", t:"本週漲跌"}, {k:"rx", s:"rSd", t:"散戶", w:1}, {k:"bx", s:"bSd", t:"大戶", w:1},
     {k:"mx", s:"mgD", t:"融資", w:1}, {k:"bPct", t:"大戶比例"}, {k:"cD", t:"集中度", m:1, w:1}, {k:"bStk", t:"大戶連增", m:1},
     {k:"fx", s:"fN", t:"外資", n:1, m:1}, {k:"score", t:"籌碼分數"},
   ],
 };
 
+let WP = null;
 let DATA, rows = [], state = {preset:"c12", n:10, sort:"score", dir:-1, R:50, B:1000, W:1, K:1};
 const store = { get(k,d){ try{ const v=localStorage.getItem("chip."+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
                 set(k,v){ try{ localStorage.setItem("chip."+k, JSON.stringify(v)); }catch(e){} } };
@@ -355,6 +356,8 @@ function compute(){
     r.mgPt = Math.round(Math.max(-10, Math.min(10, -(r.mgP||0))));
     r.adj = r.score - Math.min(30, 3*(r.nb||0)) + r.mgPt;
   });
+  rows.forEach(r=>{ const a=WP&&WP.mon[r.c], b=WP&&WP.now[r.c];
+    r.wM=a??null; r.wN=b??null; r.wD=a!=null&&b!=null?b-a:null; r.wR=a&&b!=null?(b-a)/a*100:null; });
 }
 
 function filtered(){
@@ -384,6 +387,8 @@ const CELL = {
   name: r=>{ const k=STK[state.preset], n=r["st_"+k];
     return `<div>${esc(r.n)} <span class="code">${esc(r.c)}</span></div><div class="sub">${r.i?esc(indShort(r.i)):""}${n?` <span class="lb${n>=3?" hot":""}">連榜 ${n} 週</span>`:""}</div>`; },
   p:    r=>`<div>${fmt(r.p,r.p<100?2:1)}</div><div class="sub ${sgn(r.chg)}">${signed(r.chg,2)}</div>`,
+  wk:   r=>r.wM==null||r.wN==null ? `<div class="mute">–</div>` :
+        `<div><span class="mute">${fmt(r.wM,r.wM<100?2:1)} →</span> ${fmt(r.wN,r.wN<100?2:1)}</div><div class="sub ${sgn(r.wD)}">${signed(r.wD,2)}（${signed(r.wR,1)}%）</div>`,
   fx:   r=>`<div>${pct(r.fN,"",0)}</div><div class="sub">${r.fW?wk(r.fW):"–"}</div>`,
   tx:   r=>`<div>${pct(r.tN,"",0)}</div><div class="sub">${r.tS?st(r.tS):"–"}</div>`,
   gm2:  r=>`<div>${pct(r.gmY,"")}</div><div class="sub">${pct(r.omY,"")}</div>`,
@@ -403,6 +408,7 @@ const CELL = {
 };
 
 const HINT = {
+  wk:"本週一收盤價 → 現在股價（盤中約 20 分鐘延遲，收盤後為收盤價），下面是漲跌與漲跌幅。週末新名單出來後，要等週一收盤才有數字。",
   fx:"上：最近 N 日外資（含外資自營商）買賣超張數；下：外資連續買超（紅）或賣超（綠）週數。",
   tx:"上：最近 N 日投信買賣超張數；下：投信連續買超／賣超天數。",
   gm2:"上：累季毛利率比去年同期增減；下：累季營益率增減，單位百分點。",
@@ -457,6 +463,7 @@ function renderMobile(list, P){
     return `<div class="mcard" data-c="${esc(r.c)}">
       <div class="t"><b>${i+1}. ${esc(r.n)} <span class="code">${esc(r.c)}</span></b><span class="s">${r[key]}</span></div>
       <div class="m">${fmt(r.p,r.p<100?2:1)} <span class="${sgn(r.chg)}">${signed(r.chg,2)}</span>${r.i?" · "+esc(indShort(r.i)):""}${sn?` · 連榜 ${sn} 週`:""} · ${lab}分數</div>
+      ${r.wR!=null?`<div class="m">本週 ${fmt(r.wM,r.wM<100?2:1)} → ${fmt(r.wN,r.wN<100?2:1)} <span class="${sgn(r.wD)}">${signed(r.wD,2)}（${signed(r.wR,1)}%）</span></div>`:""}
       <div class="g">${cell("外資",`${pct(r.fN,"",0)}${r.fW?`<br><small>${r.fW>0?"連買":"連賣"} ${Math.abs(r.fW)} 週</small>`:""}`)}${cell("散戶（張）",pct(r.rSd,"",0))}${cell("大戶（張）",pct(r.bSd,"",0))}
         ${cell("營收年增",pct(r.revY))}${cell("融資",r.mgD==null?dash:pct(r.mgD,"",0))}${cell("利多新聞",r.nb==null?dash:r.nb+" 則")}</div></div>`;
   }).join("");
@@ -716,6 +723,12 @@ fetch("data/history/perf.json?t="+Date.now()).then(r=>r.json()).then(p=>{
     <tr><td class="mute">全市場平均</td>${H.map(h=>`<td>${mk(h)}</td>`).join("")}</tr></tbody></table>`;
 }).catch(()=>{ $("perfTbl").textContent="績效資料載入失敗"; });
 
+function loadWP(){ fetch("data/week_px.json?t="+Date.now()).then(r=>r.json()).then(j=>{
+  if(!DATA||j.basis!==last(DATA.dates)) return; WP=j; compute(); render();
+  const el=$("wpNote"); if(el) el.textContent = j.mon_date ? `本週漲跌：${md(j.mon_date)} 收盤 → ${j.at||""}` : "";
+}).catch(()=>{}); }
+setTimeout(loadWP,800); setInterval(()=>{ const d=new Date(Date.now()+8*3600e3), h=d.getUTCHours()*60+d.getUTCMinutes();
+  if(d.getUTCDay()>0&&d.getUTCDay()<6&&h>=540&&h<=990) loadWP(); }, 300000);
 if(window.CHIPS) init(window.CHIPS);
 else fetch("data/chips.json?t="+Date.now()).then(r=>r.json()).then(init)
   .catch(()=>{ $("meta").textContent="資料載入失敗"; });
