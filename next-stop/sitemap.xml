@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://happydog.tw/next-stop/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/2026-w52/</loc><lastmod>2026-12-26</lastmod><image:image><image:loc>https://happydog.tw/next-stop/2026-w52/card.png</image:loc></image:image></url>
   <url><loc>https://happydog.tw/next-stop/2026-w51/</loc><lastmod>2026-12-19</lastmod><image:image><image:loc>https://happydog.tw/next-stop/2026-w51/card.png</image:loc></image:image></url>
-  <url><loc>https://happydog.tw/next-stop/hokkaido/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://happydog.tw/next-stop/busan/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://happydog.tw/next-stop/okinawa/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://happydog.tw/next-stop/osaka/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/hokkaido/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/busan/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/hiroshima/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/okinawa/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/xiamen/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/shanghai/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/chongqing/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/shirakawago/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/osaka/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/harbin/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://happydog.tw/next-stop/tokyo/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://happydog.tw/next-stop/shirakawago/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://happydog.tw/next-stop/kyoto/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://happydog.tw/next-stop/hochiminh/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://happydog.tw/next-stop/nagoya/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://happydog.tw/next-stop/fuji/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://happydog.tw/next-stop/2026/</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>
