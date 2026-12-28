@@ -77,5 +77,62 @@
    "n": 6,
    "star": null
   }
+ },
+ "2026-w53": {
+  "avengers-doomsday": {
+   "rank": 1,
+   "n": 10944,
+   "star": 3.9
+  },
+  "dune-3": {
+   "rank": 2,
+   "n": 6810,
+   "star": 4.4
+  },
+  "hunger-games-sunrise": {
+   "rank": 3,
+   "n": 557,
+   "star": 5.0
+  },
+  "blank-gun": {
+   "rank": 4,
+   "n": 444,
+   "star": 4.1
+  },
+  "kaohsiung-breakout": {
+   "rank": 5,
+   "n": 431,
+   "star": 5.0
+  },
+  "godzilla-minus-zero": {
+   "rank": 6,
+   "n": 404,
+   "star": 5.0
+  },
+  "spirited-away-25": {
+   "rank": 7,
+   "n": 257,
+   "star": null
+  },
+  "you-can-see-everything": {
+   "rank": 8,
+   "n": 98,
+   "star": null
+  },
+  "ah-girl": {
+   "rank": 9,
+   "n": 97,
+   "star": null
+  },
+  "part-time-death-angel": {
+   "rank": 10,
+   "n": 27,
+   "star": null
+  },
+  "sierra-madre": {
+   "rank": 11,
+   "n": 0,
+   "star": null
+  }
  }
 }

@@ -27,9 +27,11 @@ def relevant(p,f):
     if any(w in b for w in f.get("exclude",[])): return False
     return True
 S=LEX["sentiment"]
+# 本次判斷用開跑時的詞庫（2026-w53：升級的詞下週才生效，避免同一次跑到一半改變計分）
+S0={"pos":dict(S["pos"]),"neg":dict(S["neg"])}
 def score(b):
     if any(re.search(x,b) for x in S["sarcasm"]): return "neg"
-    p=sum(w for k,w in S["pos"].items() if k in b); n=sum(w for k,w in S["neg"].items() if k in b)
+    p=sum(w for k,w in S0["pos"].items() if k in b); n=sum(w for k,w in S0["neg"].items() if k in b)
     return "pos" if p>n else "neg" if n>p else None
 def grams(b,lo=2,hi=4):
     b=re.sub(r"[^一-鿿]","",b)
@@ -39,6 +41,10 @@ def bump(d,k,why):
     if why not in d[k]["why"]: d[k]["why"]=(d[k]["why"]+[why])[-5:]
     return d[k]["n"]
 stats={};allposts=[]
+# 常用詞過濾（2026-w53）：本週有內文的貼文裡出現超過 3% 的詞（例「真的」「大家」）不當情緒詞候選
+_txt=[p["b"] for fp in RAW.glob("*.json") for p in json.loads(fp.read_text(encoding="utf-8")) if not p["u"].startswith("_")]
+_df=collections.Counter(g for b in _txt for g in grams(b,2,3))
+COMMON={g for g,c in _df.items() if c>max(5,0.03*len(_txt))}|set(S.get("stop",[]))
 for fid,f in LEX["films"].items():
     fp=RAW/f"{fid}.json"
     if not fp.exists(): continue
@@ -59,7 +65,7 @@ for fid,f in LEX["films"].items():
         if key(p) in REV and REV[key(p)] in("pos","neg") and REV[key(p)]!=auto:
             other=" ".join(q["b"] for q in rel if REV.get(key(q),score(q["b"]))!=REV[key(p)])
             for g in grams(p["b"],2,3):
-                if g not in other and not any(g in a for a in f["aliases"]):
+                if g not in other and g not in COMMON and not any(g in a or a in g for a in f["aliases"]):
                     sc=S["candidates"].setdefault(REV[key(p)],{})
                     if bump(sc,g,f'{WEEK} {f["title"]}')>=PROMOTE and g not in S[REV[key(p)]]:
                         S[REV[key(p)]][g]=1;log.append(f'情緒詞升級：「{g}」→ {"好評" if REV[key(p)]=="pos" else "負評"}')
