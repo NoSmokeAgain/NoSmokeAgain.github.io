@@ -458,5 +458,114 @@
   "src": "體育京鄉報導",
   "url": "https://sports.khan.co.kr/en/article/202612162220007",
   "when": "《劉QUIZ》"
+ },
+ {
+  "slug": "rm-bts",
+  "name": "RM",
+  "en": "RM",
+  "who": "BTS 隊長",
+  "type": "ENTP",
+  "status": "self",
+  "alt": [],
+  "note": "2022 年在 IG 分享重測結果是 ENTP；更早測過 INFP，2022 年團體重測時是 ENFP。他自己也說結果聽聽就好。",
+  "src": "Koreaboo 報導",
+  "url": "https://www.koreaboo.com/news/bts-rm-mbti-changed-wisest-response-results/",
+  "when": "2022/6 IG"
+ },
+ {
+  "slug": "danielle",
+  "name": "Danielle",
+  "en": "Danielle",
+  "who": "NewJeans 成員",
+  "type": "ENFP",
+  "status": "self",
+  "alt": [],
+  "note": "在團體自製節目《Jeans' Zine》裡公開測驗結果是 ENFP，和她陽光的形象很合。",
+  "src": "Koreaboo 報導",
+  "url": "https://www.koreaboo.com/stories/newjeans-reveals-mbti-types-results-true-personalities/",
+  "when": "2022 Jeans' Zine"
+ },
+ {
+  "slug": "park-min-young",
+  "name": "朴敏英",
+  "en": "Park Min-young",
+  "who": "韓國演員（《和我老公結婚吧》）",
+  "type": "ENFP",
+  "status": "self",
+  "alt": [],
+  "note": "接受 Cosmopolitan 畫報專訪時親口說自己的 MBTI 是 ENFP。",
+  "src": "Soompi 報導",
+  "url": "https://soompi.com/article/1514017wpp/park-min-young-praises-forecasting-love-and-weather-co-star-song-kang-reveals-her-mbti-and-more",
+  "when": "2022/2 Cosmopolitan"
+ },
+ {
+  "slug": "kim-ji-won",
+  "name": "金智媛",
+  "en": "Kim Ji-won",
+  "who": "韓國演員（《淚之女王》）",
+  "type": "INTP",
+  "status": "self",
+  "alt": [],
+  "note": "在 Netflix Korea 的 YouTube 影片裡說，原本測出 INFP，後來重測變成 INTP。",
+  "src": "Tenasia 報導",
+  "url": "https://www.tenasia.com/tv/2024040383594",
+  "when": "2024/4 Netflix Korea"
+ },
+ {
+  "slug": "cha-eun-woo",
+  "name": "車銀優",
+  "en": "Cha Eun-woo",
+  "who": "ASTRO 成員、演員",
+  "type": "INTJ",
+  "status": "self",
+  "alt": [],
+  "note": "在 W Korea 親手寫的個人檔案上填了 INTJ，還特別標註是「最近」的結果。",
+  "src": "W Korea",
+  "url": "https://www.wkorea.com/2022/10/19/%ec%b0%a8%ec%9d%80%ec%9a%b0%ea%b0%80-%ec%a7%81%ec%a0%91-%ec%93%b4-%ec%9e%90%ec%8b%a0%ec%9d%98-%ed%94%84%eb%a1%9c%ed%95%84/",
+  "when": "2022/10 W Korea"
+ },
+ {
+  "slug": "felix",
+  "name": "Felix",
+  "en": "Felix",
+  "who": "Stray Kids 成員",
+  "type": "ENFJ",
+  "status": "self",
+  "alt": [],
+  "note": "接受 Singles 雜誌專訪時說 MBTI 從 ENFP 變成 ENFJ，而且很喜歡現在這個類型。",
+  "src": "Soompi 報導",
+  "url": "https://www.soompi.com/article/1509273wpp/stray-kids-felix-talks-about-his-maturing-personality-member-hed-like-to-trade-voices-with-and-more",
+  "when": "2022/1 Singles"
+ },
+ {
+  "slug": "mark-zuckerberg",
+  "name": "祖克柏",
+  "en": "Mark Zuckerberg",
+  "who": "Meta 創辦人",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "INTJ"
+  ],
+  "note": "本人沒公開說過。INTJ 是人格測驗網站 Truity 等依他公開言行推測的說法，網路上流傳最廣。",
+  "src": "Truity 文章",
+  "url": "https://www.truity.com/blog/node/19528",
+  "when": ""
+ },
+ {
+  "slug": "jeff-bezos",
+  "name": "貝佐斯",
+  "en": "Jeff Bezos",
+  "who": "Amazon 創辦人",
+  "type": null,
+  "status": "rumor",
+  "alt": [
+   "ISTJ",
+   "INTJ"
+  ],
+  "note": "本人沒公開說過。Truity 把他歸為 ISTJ，網路上也常見 INTJ 的說法，都是旁人推測。",
+  "src": "Truity 文章",
+  "url": "https://www.truity.com/blog/node/19528",
+  "when": ""
  }
 ]
